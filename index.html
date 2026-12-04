@@ -207,7 +207,12 @@ function cerrarAdmin(){document.getElementById('pagina-admin').style.display='no
 function guardarTasa(){TASA_USD=parseInt(document.getElementById('a-tasa').value)||980;localStorage.setItem('kairos_tasa',TASA_USD);cargarTasa();alert('✅ Tasa guardada: '+TASA_USD);}
 function guardarProducto(){let nom=document.getElementById('a-nombre').value.trim();let pre=parseFloat(document.getElementById('a-precio').value);let img=FOTO_TEMP||"";if(!nom||!pre){alert('Pon nombre y precio');return;}if(EDITANDO>=0){PRODUCTOS[EDITANDO]={n:nom,p:pre,img:img||PRODUCTOS[EDITANDO].img};EDITANDO=-1;}else{PRODUCTOS.push({n:nom,p:pre,img:img});}guardarLocal();renderTienda();renderAdmin();document.getElementById('a-nombre').value='';document.getElementById('a-precio').value='';FOTO_TEMP='';alert('✅ Guardado');}
 function renderAdmin(){let f=(document.getElementById('a-buscar').value||'').toLowerCase();let div=document.getElementById('lista-admin');div.innerHTML='<b>'+PRODUCTOS.length+' productos</b>';PRODUCTOS.forEach((pr,i)=>{if(f && !pr.n.toLowerCase().includes(f))return;div.innerHTML+='<div class="admin-item"><img src="'+pr.img+'" onerror="this.style.display=\'none\'"><div style="flex:1"><b>'+pr.n+'</b><br>'+pr.p+' USD - '+(esGrande(pr.n)?'Grande 2,500':'Pequeño 1,200')+'</div><button style="background:#ffdd00" onclick="editarProducto('+i+')">✏️</button><button style="background:#ffdddd" onclick="borrarProducto('+i+')">🗑️</button></div>';});}
-function editarProducto(i){EDITANDO=i;document.getElementById('a-nombre').value=PRODUCTOS[i].n;document.getElementById('a-precio').value=PRODUCTOS[i].p;window.scrollTo(0,[STRIPPED]
+function editarProducto(i){EDITANDO=i;document.getElementById('a-nombre').value=PRODUCTOS[i].n;document.getElementById('a-precio').value=PRODUCTOS[i].p;function editarProducto(i){
+  EDITANDO=i;
+  document.getElementById('a-nombre').value=PRODUCTOS[i].n;
+  document.getElementById('a-precio').value=PRODUCTOS[i].p;
+  window.scrollTo(0,0);
+}
 function borrarProducto(i){if(!confirm('¿Borrar '+PRODUCTOS[i].n+'?'))return;PRODUCTOS.splice(i,1);guardarLocal();renderTienda();renderAdmin();}
 function cambiarCant(i,d){CANT_TEMP[i]=Math.max(1,(CANT_TEMP[i]||1)+d);document.getElementById('cant-'+i).innerText=CANT_TEMP[i];}
 function agregar(i){let pr=PRODUCTOS[i];let c=CANT_TEMP[i]||1;if(!CARRITO[pr.n])CARRITO[pr.n]={p:pr.p,cant:0};CARRITO[pr.n].cant+=c;actualizarCarrito();alert('✅ Agregaste '+c+' x '+pr.n);}
