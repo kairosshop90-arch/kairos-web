@@ -17,20 +17,20 @@ header p{color:#25D366;margin:5px 0 12px}
 .price{font-weight:bold}
 .btn{display:inline-block;background:#25D366;color:#fff;text-decoration:none;padding:8px 18px;border-radius:20px;font-weight:bold;margin-top:5px}
 #sin-resultado{display:none;text-align:center;padding:40px;font-size:18px;color:#555}
-#sami-btn{position:fixed;bottom:20px;right:20px;width:65px;height:65px;background:#25D366;border-radius:50%;border:none;font-size:32px;cursor:pointer;box-shadow:0 4px 15px rgba(0,0,0,.3);z-index:100}
-#sami-chat{position:fixed;bottom:95px;right:20px;width:320px;max-width:90vw;background:#fff;border-radius:15px;box-shadow:0 5px 25px rgba(0,0,0,.3);display:none;flex-direction:column;overflow:hidden;z-index:100}
-#sami-head{background:#111;color:#fff;padding:12px 15px;display:flex;justify-content:space-between;align-items:center}
-#sami-head b{font-size:16px}
-#sami-head span{font-size:12px;color:#25D366;display:block}
-#sami-msgs{height:280px;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;background:#f9f9f9}
+#kai-btn{position:fixed;bottom:20px;right:20px;width:65px;height:65px;background:#25D366;border-radius:50%;border:none;font-size:32px;cursor:pointer;box-shadow:0 4px 15px rgba(0,0,0,.3);z-index:9999}
+#kai-chat{position:fixed;bottom:95px;right:20px;width:320px;max-width:90vw;background:#fff;border-radius:15px;box-shadow:0 5px 25px rgba(0,0,0,.3);display:none;flex-direction:column;overflow:hidden;z-index:9999}
+#kai-head{background:#111;color:#fff;padding:12px 15px;display:flex;justify-content:space-between;align-items:center}
+#kai-head b{font-size:16px}
+#kai-head span{font-size:12px;color:#25D366;display:block}
+#kai-msgs{height:280px;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;background:#f9f9f9}
 .msg{padding:9px 12px;border-radius:12px;max-width:85%;font-size:14px;line-height:1.4}
 .msg.bot{background:#fff;border:1px solid #eee;align-self:flex-start}
 .msg.user{background:#25D366;color:#fff;align-self:flex-end}
 .quick{display:flex;gap:6px;flex-wrap:wrap;padding:8px;background:#fff}
 .quick button{background:#eee;border:none;padding:6px 10px;border-radius:15px;font-size:12px;cursor:pointer}
-#sami-input-area{display:flex;padding:10px;gap:6px;background:#fff;border-top:1px solid #eee}
-#sami-input{flex:1;padding:10px;border-radius:20px;border:1px solid #ddd;outline:none}
-#sami-send{background:#25D366;color:#fff;border:none;padding:10px 15px;border-radius:20px;cursor:pointer;font-weight:bold}
+#kai-input-area{display:flex;padding:10px;gap:6px;background:#fff;border-top:1px solid #eee}
+#kai-input{flex:1;padding:10px;border-radius:20px;border:1px solid #ddd;outline:none}
+#kai-send{background:#25D366;color:#fff;border:none;padding:10px 15px;border-radius:20px;cursor:pointer;font-weight:bold}
 </style>
 </head>
 <body>
@@ -63,21 +63,23 @@ header p{color:#25D366;margin:5px 0 12px}
 <div class="card"><img src="TV%20ROYAL%281%29.webp"><h3>TV Royal</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/15702171840?text=Me interesa el TV ROYAL">Pedir</a></div>
 </div>
 <div id="sin-resultado">No se encontró ningún producto 😕<br>Prueba con otra palabra</div>
-<button id="sami-btn" onclick="toggleSami()">💬</button>
-<div id="sami-chat">
-<div id="sami-head"><div><b>Sami 🤖</b><span>Asistente de KAIROS SHOP • En línea</span></div><span style="cursor:pointer;font-size:20px" onclick="toggleSami()">×</span></div>
-<div id="sami-msgs"><div class="msg bot">¡Hola! Soy Sami 🤖 de KAIROS SHOP. Pregúntame por productos, precios, envíos o cómo pedir. ¿Qué buscas hoy?</div></div>
+
+<button id="kai-btn" onclick="toggleKai()">💬</button>
+<div id="kai-chat">
+<div id="kai-head"><div><b>Kai 🤖</b><span>Asistente de KAIROS SHOP • En línea</span></div><span style="cursor:pointer;font-size:22px" onclick="toggleKai()">×</span></div>
+<div id="kai-msgs"><div class="msg bot">¡Hola! Soy Kai 🤖 de KAIROS SHOP. Pregúntame por productos, precios, envíos o cómo pedir. ¿Qué buscas hoy?</div></div>
 <div class="quick">
 <button onclick="quickAsk('¿Qué productos tienen?')">Productos</button>
 <button onclick="quickAsk('¿Cuánto cuesta?')">Precios</button>
 <button onclick="quickAsk('¿Hacen envíos?')">Envíos</button>
 <button onclick="quickAsk('¿Cómo pido?')">Cómo pedir</button>
 </div>
-<div id="sami-input-area">
-<input id="sami-input" placeholder="Escríbele a Sami..." onkeypress="if(event.key==='Enter') sendSami()">
-<button id="sami-send" onclick="sendSami()">Enviar</button>
+<div id="kai-input-area">
+<input id="kai-input" placeholder="Escríbele a Kai..." onkeypress="if(event.key==='Enter') sendKai()">
+<button id="kai-send" onclick="sendKai()">Enviar</button>
 </div>
 </div>
+
 <script>
 function buscar(){
 let texto = document.getElementById('buscador').value.toLowerCase();
@@ -90,28 +92,28 @@ else { c.style.display='none'; }
 });
 document.getElementById('sin-resultado').style.display = encontrados==0 ? 'block' : 'none';
 }
-function toggleSami(){
-let chat = document.getElementById('sami-chat');
+function toggleKai(){
+let chat = document.getElementById('kai-chat');
 chat.style.display = chat.style.display==='flex' ? 'none' : 'flex';
 }
-function quickAsk(t){ document.getElementById('sami-input').value=t; sendSami(); }
-function sendSami(){
-let input = document.getElementById('sami-input');
+function quickAsk(t){ document.getElementById('kai-input').value=t; sendKai(); }
+function sendKai(){
+let input = document.getElementById('kai-input');
 let texto = input.value.trim();
 if(!texto) return;
 addMsg(texto,'user');
 input.value='';
-setTimeout(()=>{ addMsg(respuestaSami(texto),'bot'); }, 400);
+setTimeout(()=>{ addMsg(respuestaKai(texto),'bot'); }, 400);
 }
 function addMsg(texto,tipo){
-let box = document.getElementById('sami-msgs');
+let box = document.getElementById('kai-msgs');
 let d = document.createElement('div');
 d.className='msg '+tipo; d.innerText=texto;
 box.appendChild(d); box.scrollTop=box.scrollHeight;
 }
-function respuestaSami(q){
+function respuestaKai(q){
 q=q.toLowerCase();
-if(q.includes('hola')||q.includes('buenas')) return '¡Hola! 👋 Soy Sami. Te puedo ayudar a buscar productos, decirte precios y cómo pedir. Escribe por ejemplo: "olla" o "envíos"';
+if(q.includes('hola')||q.includes('buenas')) return '¡Hola! 👋 Soy Kai. Te puedo ayudar a buscar productos, decirte precios y cómo pedir. Escribe por ejemplo: "olla" o "envíos"';
 if(q.includes('producto')||q.includes('tienen')||q.includes('venden')||q.includes('catalogo')) return 'Tenemos: Alarma, Arrocera, Batidoras, Bomba de Agua, Cafetera, Cocinas, Fogón, Frío, Sartén, Ollas (Micropresión, Multifuncional, Presión), TV Royal y más. Usa el buscador 🔍 de arriba.';
 if(q.includes('precio')||q.includes('cuesta')||q.includes('cuanto')||q.includes('vale')) return 'Los precios son a consultar porque cambian. Dale al botón verde "Pedir" del producto que te gusta y te escriben por WhatsApp con el precio actual.';
 if(q.includes('envio')||q.includes('envío')||q.includes('domicilio')||q.includes('entrega')||q.includes('habana')) return 'Sí, hacemos envíos en La Habana 🚚. Escríbenos por WhatsApp al +1 (570) 217-1840 y coordinamos la entrega.';
@@ -123,7 +125,7 @@ if(q.includes('tv')||q.includes('televisor')) return 'Tenemos TV Royal 📺. Bus
 if(q.includes('frio')||q.includes('frío')) return 'Tenemos Frío y Frío 1. Busca "frio" arriba.';
 if(q.includes('whatsapp')||q.includes('numero')||q.includes('número')||q.includes('contacto')) return 'Nuestro WhatsApp es +1 (570) 217-1840. Dale a "Pedir" en cualquier producto y te abre el chat directo.';
 if(q.includes('gracias')) return '¡De nada! 😊 Aquí estoy para lo que necesites.';
-if(q.includes('sami')||q.includes('quien eres')) return 'Soy Sami 🤖, la asistente virtual de KAIROS SHOP. Te ayudo a encontrar productos rápido.';
+if(q.includes('kai')||q.includes('quien eres')) return 'Soy Kai 🤖, la asistente virtual de KAIROS SHOP. Te ayudo a encontrar productos rápido.';
 return 'Te entiendo. Usa el buscador 🔍 de arriba: escribe "olla", "tv", "cocina" o lo que busques y te sale al momento. O dale a "Pedir" y te atienden por WhatsApp al +1 (570) 217-1840.';
 }
 </script>
