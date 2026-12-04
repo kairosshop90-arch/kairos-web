@@ -166,7 +166,7 @@ let DB=null;
 try{ firebase.initializeApp(firebaseConfig); DB=firebase.firestore(); document.getElementById('estado-nube-inicio').textContent='☁️ Conectado a la nube - Las ventas se ven en el Admin'; document.getElementById('estado-nube-inicio').style.background='#d4edda'; }catch(e){ document.getElementById('estado-nube-inicio').textContent='⚠️ No se pudo conectar a la nube'; }
 let TASA_USD = 980;
 let TASA_CLA = 913;
-const CLAVE_ADMIN='kairos123';
+
 const COMISION_CHIQUITO = 1200;
 const COMISION_GRANDE = 2500;
 function esEquipoGrande(nombre){ let n = (nombre||'').toLowerCase(); if(n.includes('nevera') || n.includes('refriger') || n.includes('frio') || n.includes('frío')) return true; if(n.includes('triciclo')) return true; if(n.includes('motorina')) return true; if(n.includes('exhibidora')) return true; if(n.includes('cocina') && n.includes('4')) return true; if(n.includes('4 hornillas')) return true; return false; }
