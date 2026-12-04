@@ -237,17 +237,22 @@ function registrar(){ let n=document.getElementById('ini-nombre').value.trim(),a
 function cambiarUsuario(){localStorage.removeItem('kairos_usuario');document.getElementById('ini-nombre').value='';document.getElementById('ini-apellido').value='';document.getElementById('ini-telefono').value='';mostrarInicio();}
 // ===== BORRAR SEMANA NUEVO - NO BORRA EN FIREBASE, SOLO ESCONDE LO VIEJO =====
 function borrarSemana(){
+  alert('VOY A BORRAR - PASO 1');
   let total = getPedidos().length;
   if(total === 0){ alert('No hay nada que borrar, ya está en cero.'); return; }
   if(!confirm('⚠️ ¿SEGURO? Vas a borrar ' + total + ' vales. ¿Ya pagaste todo?')) return;
   if(!confirm('ÚLTIMA VEZ: ¿Borrar TODO y empezar en cero?')) return;
-  INICIO_SEMANA = Date.now();
+  INICIO_SEMANA = Date.now() + 5000;
   localStorage.setItem('kairos_inicio_semana', String(INICIO_SEMANA));
-  // Guardar también en la nube para que los gestores también vean en cero
+  TODOS_PEDIDOS = [];
+  localStorage.removeItem('kairos_pedidos');
   if(DB){ DB.collection('kairos_config').doc('semana').set({inicio: INICIO_SEMANA}).catch(()=>{}); }
-  renderPedidosAdmin();
-  verResumenComisiones();
+  document.getElementById('lista-pedidos-admin').innerHTML = '<div class="info">No hay pedidos todavía.</div>';
+  document.getElementById('resumen-comisiones').innerHTML = 'No hay pedidos todavía';
+  let el = document.getElementById('estado-nube-admin');
+  if(el){ el.textContent = '☁️ Conectado - 0 vales esta semana'; }
   alert('✅ Semana borrada. Ya estás en cero para la semana nueva.');
+
 }
 // Al entrar, leer la fecha de inicio de semana desde la nube también
 if(DB){ DB.collection('kairos_config').doc('semana').get().then(d=>{ if(d.exists && d.data().inicio){ INICIO_SEMANA = d.data().inicio; localStorage.setItem('kairos_inicio_semana', String(INICIO_SEMANA)); if(document.getElementById('pagina-admin').style.display==='block'){renderPedidosAdmin();verResumenComisiones();} } }).catch(()=>{}); }
