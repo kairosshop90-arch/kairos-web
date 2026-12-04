@@ -67,6 +67,7 @@ header h1{margin:0;font-size:30px} header p{color:#25D366;margin:5px 0 12px}
 <div class="info">🔒 Sin correo ni contraseña. Solo guardamos tu nombre. Si eres Gestor, verás tu comisión.</div>
 </div>
 <div id="inicio-existe" style="display:none"><p>👋 Hola, <b id="ini-hola"></b></p><button class="btn-pedido" onclick="entrarTienda()">🛒 ENTRAR A LA TIENDA</button><button class="btn-pedido" style="background:#555" onclick="cambiarUsuario()">Cambiar de usuario</button></div>
+<button class="btn-pedido" style="background:#111" onclick="abrirAdminInicio()">🔒 SOY EL ADMIN - ENTRAR</button>
 </div>
 
 <div id="pagina-tienda" style="display:none">
@@ -120,6 +121,7 @@ header h1{margin:0;font-size:30px} header p{color:#25D366;margin:5px 0 12px}
 <label>Buscar para editar / borrar</label><input id="a-buscar" placeholder="Ej: nevera" onkeyup="renderAdmin()"><div id="lista-admin"></div>
 <hr><label>Tasa Dólar</label><input id="a-tasa" type="number" value="980"><button class="btn-pedido" style="background:#111" onclick="guardarTasa()">💵 GUARDAR TASA</button>
 <button class="btn-pedido" style="background:#555" onclick="cerrarAdmin()">← VOLVER A LA TIENDA</button>
+<button class="btn-pedido" style="background:#999" onclick="volverInicio()">← VOLVER AL INICIO</button>
 </div>
 
 <button id="kai-btn" onclick="toggleKai()">💬</button>
@@ -133,7 +135,6 @@ let PRODUCTOS_DEF=[{n:"Alarma Solar",p:23,img:"ALARMA.webp"},{n:"Arrocera Estele
 let PRODUCTOS=JSON.parse(localStorage.getItem('kairos_productos')||JSON.stringify(PRODUCTOS_DEF));
 let MENSAJERIA=[["San Miguel",1000],["San Miguel lugares entrincados",1500],["Guanabacoa via blanca",2000],["Guanabacoa roble",2500],["Regla",2000],["Casa Blanca",2500],["Bahia",2500],["Cojimar",2500],["Alamar",2500],["Alamar zona 17",3000],["Camilo",2500],["Cotorro hasta el centro",2500],["Cotorro centro hasta paradero",3000],["Cotorro Santa Maria",3500],["Diez de Octubre",2000],["Lawton",2000],["Arroyo Naranjo",2500],["Puente de Calabazar",3000],["Reparto Electrico",2500],["Managua",4000],["Centro Habana",2000],["Habana Vieja",2000],["Cerro",2000],["Vedado",2000],["Plaza",2000],["Playa antes del paradero",3000],["Playa despues del paradero",3500],["Jaimanita",4000],["Santa Fe Playa",4500],["Marianao",3500],["La Lisa hasta calle 222",3500],["La Lisa despues de calle 222",4000],["Punta Brava",5000],["Valle Grande",5000],["San Agustin",4000],["Guanabo",6000],["Boyeros Alta Habana",3000],["Boyeros demas",4000],["Santiago de las Vegas",4500],["Wajay",5000],["El Chico",5000]];
 let CARRITO={};let CANT_TEMP={};let TOTAL_USD=0;let EDITANDO=-1;let FOTO_TEMP="";
-// === COMISION ===
 function esGrande(nombre){
 let n=nombre.toLowerCase();
 let claves=["tv","televisor","nevera","refrigerador","frio","frío","triciclo","motorina","planta","inversor","exhibidora","congelador","split","aire"];
@@ -145,13 +146,13 @@ return unit*cant;
 }
 function getPedidos(){try{return JSON.parse(localStorage.getItem('kairos_pedidos')||'[]')}catch(e){return[]}}
 function guardarPedidos(p){localStorage.setItem('kairos_pedidos',JSON.stringify(p))}
-// === SESION ===
 function getUsuario(){try{return JSON.parse(localStorage.getItem('kairos_usuario')||'null')}catch(e){return null}}
 function mostrarInicio(){let u=getUsuario();if(u){document.getElementById('inicio-nuevo').style.display='none';document.getElementById('inicio-existe').style.display='block';document.getElementById('ini-hola').innerText=u.nombre+' '+u.apellido+' ('+u.rol+')';}else{document.getElementById('inicio-nuevo').style.display='block';document.getElementById('inicio-existe').style.display='none';}document.getElementById('pagina-inicio').style.display='block';document.getElementById('pagina-tienda').style.display='none';document.getElementById('pagina-pedido').style.display='none';document.getElementById('pagina-admin').style.display='none';document.getElementById('pagina-comision').style.display='none';}
 function registrarse(){let nom=document.getElementById('ini-nombre').value.trim();let ape=document.getElementById('ini-apellido').value.trim();let tel=document.getElementById('ini-telefono').value.trim();let rol=document.getElementById('ini-rol').value;if(!nom||!ape||!tel){alert('Pon Nombre, Apellidos y Teléfono');return;}localStorage.setItem('kairos_usuario',JSON.stringify({nombre:nom,apellido:ape,telefono:tel,rol:rol}));entrarTienda();}
 function entrarTienda(){let u=getUsuario();if(!u){mostrarInicio();return;}document.getElementById('pagina-inicio').style.display='none';document.getElementById('pagina-tienda').style.display='block';document.getElementById('pagina-pedido').style.display='none';document.getElementById('pagina-admin').style.display='none';document.getElementById('pagina-comision').style.display='none';document.getElementById('sesion-texto').innerText='👤 '+u.nombre+' '+u.apellido+' • '+u.rol+' • '+u.telefono;window.scrollTo(0,0);}
 function cambiarUsuario(){document.getElementById('inicio-nuevo').style.display='block';document.getElementById('inicio-existe').style.display='none';let u=getUsuario();if(u){document.getElementById('ini-nombre').value=u.nombre;document.getElementById('ini-apellido').value=u.apellido;document.getElementById('ini-telefono').value=u.telefono;}}
 function cerrarSesion(){if(confirm('¿Cerrar sesión?')){localStorage.removeItem('kairos_usuario');mostrarInicio();}}
+function volverInicio(){document.getElementById('pagina-admin').style.display='none';mostrarInicio();}
 mostrarInicio();
 function guardarLocal(){localStorage.setItem('kairos_productos',JSON.stringify(PRODUCTOS));}
 function cargarTasa(){document.getElementById('texto-tasa').innerHTML='💵 DOLAR: '+TASA_USD+' CUP &nbsp;&nbsp; 💳 CLASICA: '+TASA_CLA+' CUP &nbsp;&nbsp; 📡 El Toque / CubaDivisa &nbsp;&nbsp; 💵 DOLAR: '+TASA_USD+' CUP &nbsp;&nbsp; 💳 CLASICA: '+TASA_CLA+' CUP';document.getElementById('a-tasa').value=TASA_USD;}
@@ -160,7 +161,6 @@ function renderTienda(){let grid=document.getElementById('grid');grid.innerHTML=
 renderTienda();
 let sel=document.getElementById('zona');MENSAJERIA.forEach(z=>{let o=document.createElement('option');o.text=z[0]+' - '+z[1]+' CUP';o.value=z[0]+' | '+z[1]+' CUP';sel.appendChild(o);});
 document.getElementById('a-foto').addEventListener('change',function(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=function(ev){FOTO_TEMP=ev.target.result;let p=document.getElementById('a-preview');p.src=FOTO_TEMP;p.style.display='block';};r.readAsDataURL(f);});
-// === PEDIDOS Y COMISION ===
 function verComision(){
 let u=getUsuario();if(!u)return;
 let pedidos=getPedidos().filter(p=>p.gestor===(u.nombre+' '+u.apellido));
@@ -184,8 +184,7 @@ document.getElementById('resumen-admin-comision').innerHTML=html;
 function renderPedidosAdmin(){
 let pedidos=getPedidos();let div=document.getElementById('lista-pedidos-admin');
 if(pedidos.length==0){div.innerHTML='<p>No hay pedidos todavía. Cuando un gestor haga un pedido, aparecerá aquí.</p>';return;}
-let html='';pedidos.slice().reverse().forEach((p,idxReal)=>{
-let idx=pedidos.length-1-pedidos.slice().reverse().indexOf(p);
+let html='';pedidos.slice().reverse().forEach((p)=>{
 let i=pedidos.indexOf(p);
 html+='<div class="pedido-item"><b>'+p.fecha+' - '+p.gestor+'</b><br>Cliente: '+p.cliente+' ('+p.telefono+')<br>Productos: '+p.productos+'<br>Total: '+p.totalUSD+' USD - A pagar: '+p.totalPagar+'<br>Comisión: <b>'+p.comision.toLocaleString()+' CUP</b> ('+(esGrande(p.productos)?'Grande':'Pequeño')+')<br>Estado: '+(p.estado==='confirmado'?'✅ Confirmado':'⏳ Pendiente')+'<br>';
 if(p.estado!=='confirmado')html+='<button class="btn-pedido" style="padding:10px;margin-top:8px" onclick="confirmarPedido('+i+')">✅ CONFIRMAR ENTREGA</button>';
@@ -202,12 +201,13 @@ let totalConf=getPedidos().filter(x=>x.gestor===p.gestor && x.estado==='confirma
 let msg='✅ *KAIROS SHOP - COMISIÓN*%0A%0AHola '+p.gestor+', tu pedido para '+p.cliente+' fue confirmado.%0A%0A📦 Producto: '+p.productos+'%0A💰 Comisión de este pedido: '+p.comision.toLocaleString()+' CUP%0A💰 Tu comisión total confirmada: '+totalConf.toLocaleString()+' CUP%0A%0AGracias por tu trabajo 🙏';
 window.open('https://wa.me/15702171840?text='+msg,'_blank');
 }
-function abrirAdmin(){let c=prompt('🔒 Contraseña de Admin:');if(c!==CLAVE_ADMIN){if(c!==null)alert('Contraseña incorrecta');return;}document.getElementById('pagina-tienda').style.display='none';document.getElementById('pagina-pedido').style.display='none';document.getElementById('pagina-admin').style.display='block';renderAdmin();renderPedidosAdmin();verResumenComisiones();window.scrollTo(0,0);}
+function abrirAdmin(){let c=prompt('🔒 Contraseña de Admin:');if(c!==CLAVE_ADMIN){if(c!==null)alert('Contraseña incorrecta');return;}document.getElementById('pagina-inicio').style.display='none';document.getElementById('pagina-tienda').style.display='none';document.getElementById('pagina-pedido').style.display='none';document.getElementById('pagina-admin').style.display='block';renderAdmin();renderPedidosAdmin();verResumenComisiones();window.scrollTo(0,0);}
+function abrirAdminInicio(){let c=prompt('🔒 Contraseña de Admin:');if(c!==CLAVE_ADMIN){if(c!==null)alert('Contraseña incorrecta');return;}document.getElementById('pagina-inicio').style.display='none';document.getElementById('pagina-tienda').style.display='none';document.getElementById('pagina-pedido').style.display='none';document.getElementById('pagina-admin').style.display='block';renderAdmin();renderPedidosAdmin();verResumenComisiones();window.scrollTo(0,0);}
 function cerrarAdmin(){document.getElementById('pagina-admin').style.display='none';document.getElementById('pagina-tienda').style.display='block';window.scrollTo(0,0);}
 function guardarTasa(){TASA_USD=parseInt(document.getElementById('a-tasa').value)||980;localStorage.setItem('kairos_tasa',TASA_USD);cargarTasa();alert('✅ Tasa guardada: '+TASA_USD);}
 function guardarProducto(){let nom=document.getElementById('a-nombre').value.trim();let pre=parseFloat(document.getElementById('a-precio').value);let img=FOTO_TEMP||"";if(!nom||!pre){alert('Pon nombre y precio');return;}if(EDITANDO>=0){PRODUCTOS[EDITANDO]={n:nom,p:pre,img:img||PRODUCTOS[EDITANDO].img};EDITANDO=-1;}else{PRODUCTOS.push({n:nom,p:pre,img:img});}guardarLocal();renderTienda();renderAdmin();document.getElementById('a-nombre').value='';document.getElementById('a-precio').value='';FOTO_TEMP='';alert('✅ Guardado');}
 function renderAdmin(){let f=(document.getElementById('a-buscar').value||'').toLowerCase();let div=document.getElementById('lista-admin');div.innerHTML='<b>'+PRODUCTOS.length+' productos</b>';PRODUCTOS.forEach((pr,i)=>{if(f && !pr.n.toLowerCase().includes(f))return;div.innerHTML+='<div class="admin-item"><img src="'+pr.img+'" onerror="this.style.display=\'none\'"><div style="flex:1"><b>'+pr.n+'</b><br>'+pr.p+' USD - '+(esGrande(pr.n)?'Grande 2,500':'Pequeño 1,200')+'</div><button style="background:#ffdd00" onclick="editarProducto('+i+')">✏️</button><button style="background:#ffdddd" onclick="borrarProducto('+i+')">🗑️</button></div>';});}
-function editarProducto(i){EDITANDO=i;document.getElementById('a-nombre').value=PRODUCTOS[i].n;document.getElementById('a-precio').value=PRODUCTOS[i].p;function editarProducto(i){
+function editarProducto(i){
   EDITANDO=i;
   document.getElementById('a-nombre').value=PRODUCTOS[i].n;
   document.getElementById('a-precio').value=PRODUCTOS[i].p;
