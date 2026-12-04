@@ -3,150 +3,54 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KAIROS SHOP</title>
+<title>KAIROS SHOP - Tienda</title>
 <style>
-*{box-sizing:border-box;font-family:Arial,sans-serif}
-body{margin:0;background:#f4f4f4;padding-bottom:90px}
-header{background:#111;color:#fff;padding:16px;text-align:center}
-header h1{margin:0;font-size:22px;letter-spacing:2px}
-header p{margin:4px 0 0;font-size:13px;color:#ccc}
-.grid{padding:12px;display:grid;gap:14px}
-.card{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.1)}
-.card img{width:100%;height:220px;object-fit:cover;display:block;background:#ddd}
-.info{padding:12px}
-.info h2{margin:0 0 4px;font-size:17px}
-.info p{margin:0;color:#555;font-size:13px}
-.price-row{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
-.price{font-size:20px;font-weight:bold}
-.comision{background:#e8f5e9;color:#1b5e20;padding:4px 8px;border-radius:20px;font-size:12px;font-weight:bold}
-.btn{width:100%;margin-top:10px;background:#25D366;border:0;padding:13px;border-radius:10px;font-size:16px;font-weight:bold;cursor:pointer}
-.disponible{color:#2e7d32;font-size:12px;font-weight:bold}
-
-/* Formulario */
-.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;overflow:auto}
-.modal-box{background:#fff;margin:20px auto;padding:18px;border-radius:14px;max-width:420px}
-.modal-box h3{margin-top:0}
-.modal-box input,.modal-box textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ddd;border-radius:8px;font-size:15px}
-.close{float:right;font-size:22px;cursor:pointer}
-.send{background:#25D366;border:0;width:100%;padding:14px;border-radius:10px;font-size:17px;font-weight:bold;margin-top:10px}
-
-/* Sami */
-#samiBtn{position:fixed;bottom:16px;right:16px;background:#111;color:#fff;border:0;padding:14px 18px;border-radius:30px;font-weight:bold;box-shadow:0 4px 12px rgba(0,0,0,.3);z-index:30;cursor:pointer}
-#samiChat{display:none;position:fixed;bottom:80px;right:12px;left:12px;max-width:380px;margin-left:auto;background:#fff;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.3);z-index:30;overflow:hidden}
-.sami-head{background:#111;color:#fff;padding:12px;font-weight:bold}
-.sami-body{padding:12px;max-height:300px;overflow:auto;font-size:14px}
-.sami-msg{background:#f1f1f1;padding:9px 11px;border-radius:10px;margin-bottom:8px}
-.sami-opt{width:100%;text-align:left;background:#eef;border:1px solid #ddd;padding:10px;border-radius:10px;margin:5px 0;cursor:pointer}
+body{font-family:Arial,sans-serif;background:#f4f4f4;margin:0;padding:0}
+header{background:#111;color:#fff;text-align:center;padding:25px 10px}
+header h1{margin:0;font-size:32px;letter-spacing:2px}
+header p{color:#25D366;margin:5px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:15px;padding:15px;max-width:1000px;margin:auto}
+.card{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.1);text-align:center;padding-bottom:12px}
+.card img{width:100%;height:160px;object-fit:cover}
+.card h3{font-size:14px;margin:10px 8px;min-height:36px;text-transform:uppercase}
+.price{color:#111;font-weight:bold;font-size:16px;margin:5px 0}
+.btn{display:inline-block;background:#25D366;color:#fff;text-decoration:none;padding:8px 18px;border-radius:20px;font-weight:bold;font-size:14px;margin-top:5px}
+footer{text-align:center;padding:20px;color:#777;font-size:13px}
 </style>
 </head>
 <body>
-
 <header>
 <h1>KAIROS SHOP</h1>
-<p>Catálogo para Gestores • Pedidos por WhatsApp</p>
+<p>Envíos en La Habana • Pide por WhatsApp</p>
 </header>
 
 <div class="grid">
 
-<!-- PRODUCTO 1 -->
-<div class="card">
-<img src="licuadora.jpg" alt="Licuadora DESMATT">
-<div class="info">
-<span class="disponible">● DISPONIBLE</span>
-<h2>Licuadora DESMATT 2en1</h2>
-<p>Vaso de Cristal • 5 Velocidades + Pulso • Acero Inoxidable</p>
-<div class="price-row"><span class="price">28 USD</span><span class="comision">Ganas: 1500 CUP</span></div>
-<button class="btn" onclick="abrirPedido('Licuadora DESMATT 2en1','28 USD')">HACER PEDIDO →</button>
-</div>
-</div>
-
-<!-- PRODUCTO 2 -->
-<div class="card">
-<img src="olla.jpg" alt="Olla Estelectric">
-<div class="info">
-<span class="disponible">● DISPONIBLE</span>
-<h2>Olla Eléctrica Estelectric 7L</h2>
-<p>1000W • 110V • 7 Litros • Ideal para la casa</p>
-<div class="price-row"><span class="price">48 USD</span><span class="comision">Ganas: 1500 CUP</span></div>
-<button class="btn" onclick="abrirPedido('Olla Eléctrica Estelectric 7L','48 USD')">HACER PEDIDO →</button>
-</div>
-</div>
-
-<!-- PRODUCTO 3 -->
-<div class="card">
-<img src="bomba.jpg" alt="Bomba de Agua">
-<div class="info">
-<span class="disponible">● DISPONIBLE</span>
-<h2>Bomba de Agua 1/2 HP</h2>
-<p>Sube agua rápido • Motor de Cobre • Para casa y tanque</p>
-<div class="price-row"><span class="price">34 USD</span><span class="comision">Ganas: 1500 CUP</span></div>
-<button class="btn" onclick="abrirPedido('Bomba de Agua 1/2 HP','34 USD')">HACER PEDIDO →</button>
-</div>
-</div>
+<div class="card"><img src="ALARMA.webp"><h3>Alarma</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/5350000000?text=Me interesa la ALARMA">Pedir</a></div>
+<div class="card"><img src="ARROCERA STRELECTRIC.webp"><h3>Arrocera Strelectric</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/5350000000?text=Me interesa la ARROCERA">Pedir</a></div>
+<div class="card"><img src="BATIDORA ROCA.webp"><h3>Batidora Roca</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/5350000000?text=Me interesa la BATIDORA ROCA">Pedir</a></div>
+<div class="card"><img src="BATIDORA UNIZUKI.webp"><h3>Batidora Unizuki</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/5350000000?text=Me interesa la BATIDORA UNIZUKI">Pedir</a></div>
+<div class="card"><img src="BOMBA DE AGUA.webp"><h3>Bomba de Agua</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/5350000000?text=Me interesa la BOMBA DE AGUA">Pedir</a></div>
+<div class="card"><img src="CAFETERA ROCA.webp"><h3>Cafetera Roca</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/5350000000?text=Me interesa la CAFETERA ROCA">Pedir</a></div>
+<div class="card"><img src="cajita lotus.webp"><h3>Cajita Lotus</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/5350000000?text=Me interesa la CAJITA LOTUS">Pedir</a></div>
+<div class="card"><img src="COCINA 1 HORNILLA INDUCCION.webp"><h3>Cocina 1 Hornilla Inducción</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/5350000000?text=Me interesa la COCINA 1 HORNILLA">Pedir</a></div>
+<div class="card"><img src="COCINA 2 HORNILLA INDUCCION.webp"><h3>Cocina 2 Hornilla Inducción</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/5350000000?text=Me interesa la COCINA 2 HORNILLA">Pedir</a></div>
+<div class="card"><img src="COCINA 2 HORNILLAS.webp"><h3>Cocina 2 Hornillas</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/5350000000?text=Me interesa la COCINA 2 HORNILLAS">Pedir</a></div>
+<div class="card"><img src="F26.webp"><h3>F26</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/5350000000?text=Me interesa la F26">Pedir</a></div>
+<div class="card"><img src="FOGON DE PETROLEO.webp"><h3>Fogón de Petróleo</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/5350000000?text=Me interesa el FOGON DE PETROLEO">Pedir</a></div>
+<div class="card"><img src="FRIO.webp"><h3>Frío</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/5350000000?text=Me interesa el FRIO">Pedir</a></div>
+<div class="card"><img src="FRIO-1.webp"><h3>Frío 1</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/5350000000?text=Me interesa el FRIO-1">Pedir</a></div>
+<div class="card"><img src="infrarrojo milexus.webp"><h3>Infrarrojo Milexus</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/5350000000?text=Me interesa el INFRARROJO">Pedir</a></div>
+<div class="card"><img src="JUEGO DE SARTEN.webp"><h3>Juego de Sartén</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/5350000000?text=Me interesa el JUEGO DE SARTEN">Pedir</a></div>
+<div class="card"><img src="OLLA DE MRICROPRESION.webp"><h3>Olla de Micropresión</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/5350000000?text=Me interesa la OLLA MICRO PRESION">Pedir</a></div>
+<div class="card"><img src="OLLA MULTIFUNCIOANL.webp"><h3>Olla Multifuncional</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/5350000000?text=Me interesa la OLLA MULTIFUNCIONAL">Pedir</a></div>
+<div class="card"><img src="OLLA MULTIFUNCIONAL.webp"><h3>Olla Multifuncional</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/5350000000?text=Me interesa la OLLA MULTIFUNCIONAL 2">Pedir</a></div>
+<div class="card"><img src="OLLA MULTIFUNCIONAL CON TAPA.webp"><h3>Olla Multifuncional con Tapa</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/5350000000?text=Me interesa la OLLA CON TAPA">Pedir</a></div>
+<div class="card"><img src="OLLA PRESION 5JT.webp"><h3>Olla Presión 5JT</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/5350000000?text=Me interesa la OLLA PRESION">Pedir</a></div>
+<div class="card"><img src="reina strelectric.webp"><h3>Reina Strelectric</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/5350000000?text=Me interesa la REINA">Pedir</a></div>
+<div class="card"><img src="TV ROYAL(1).webp"><h3>TV Royal</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/5350000000?text=Me interesa el TV ROYAL">Pedir</a></div>
 
 </div>
-
-<!-- MODAL PEDIDO -->
-<div class="modal" id="modal">
-<div class="modal-box">
-<span class="close" onclick="cerrar()">×</span>
-<h3 id="tituloPedido">Hacer Pedido</h3>
-<input id="nombre" placeholder="Nombre *">
-<input id="apellido" placeholder="Apellido *">
-<input id="direccion" placeholder="Dirección completa *">
-<input id="carnet" placeholder="Carnet de Identidad *">
-<input id="precio" readonly>
-<textarea id="vuelto" placeholder="Nota del vuelto: Ej: Paga con 50 USD, vuelto 22 USD..."></textarea>
-<button class="send" onclick="enviarWhatsApp()">ENVIAR PEDIDO POR WHATSAPP</button>
-<p style="font-size:12px;color:#666;text-align:center">Se enviará a KAIROS SHOP • +1 (570) 217-1840</p>
-</div>
-</div>
-
-<!-- SAMI -->
-<button id="samiBtn" onclick="toggleSami()">💬 SAMI • Ayuda</button>
-<div id="samiChat">
-<div class="sami-head">SAMI - Asistente KAIROS SHOP</div>
-<div class="sami-body" id="samiBody">
-<div class="sami-msg">Hola 👋 Soy Sami. Te ayudo con disponibles, comisiones y estado del pedido. ¿Qué quieres saber?</div>
-<button class="sami-opt" onclick="samiResp('disponibles')">📦 ¿Qué hay disponible?</button>
-<button class="sami-opt" onclick="samiResp('comision')">💰 ¿Cuánto gano por venta?</button>
-<button class="sami-opt" onclick="samiResp('pedido')">🚚 ¿Cómo va mi pedido?</button>
-<button class="sami-opt" onclick="samiResp('pago')">💳 ¿Cómo se paga?</button>
-</div>
-</div>
-
-<script>
-let productoActual='', precioActual='';
-function abrirPedido(prod, precio){
-productoActual=prod; precioActual=precio;
-document.getElementById('tituloPedido').innerText = prod;
-document.getElementById('precio').value = 'Precio: '+precio;
-document.getElementById('modal').style.display='block';
-}
-function cerrar(){document.getElementById('modal').style.display='none'}
-function enviarWhatsApp(){
-let n=document.getElementById('nombre').value;
-let a=document.getElementById('apellido').value;
-let d=document.getElementById('direccion').value;
-let c=document.getElementById('carnet').value;
-let v=document.getElementById('vuelto').value;
-if(!n||!a||!d||!c){alert('Falta Nombre, Apellido, Dirección o Carnet');return}
-let texto=`NUEVO PEDIDO - KAIROS SHOP%0A%0AProducto: ${productoActual}%0APrecio: ${precioActual}%0A%0ANombre: ${n} ${a}%0ADirección: ${d}%0ACarnet: ${c}%0ANota del vuelto: ${v || 'Sin nota'}%0A%0AComisión gestor: 1500 CUP`;
-window.open('https://wa.me/15702171840?text='+texto,'_blank');
-}
-function toggleSami(){
-let s=document.getElementById('samiChat');
-s.style.display = s.style.display==='block'?'none':'block';
-}
-function samiResp(tipo){
-let body=document.getElementById('samiBody');
-let msg='';
-if(tipo==='disponibles') msg='✅ DISPONIBLES HOY:<br>• Licuadora DESMATT - 28 USD<br>• Olla Estelectric 7L - 48 USD<br>• Bomba de Agua 1/2 HP - 34 USD';
-if(tipo==='comision') msg='💰 Ganas 1500 CUP por cada venta, en cualquiera de los 3 productos. Se paga al confirmar la entrega.';
-if(tipo==='pedido') msg='🚚 Para saber el estado de tu pedido, escríbenos tu nombre y carnet por WhatsApp al +1 (570) 217-1840 y te confirmamos.';
-if(tipo==='pago') msg='💳 Pagos: Transferencia, Efectivo USD, Efectivo EUR, Zelle USD. Mensajería a La Habana y alrededores con costo adicional.';
-let div=document.createElement('div'); div.className='sami-msg'; div.innerHTML=msg; body.appendChild(div);
-}
-</script>
+<footer>KAIROS SHOP © 2026 - La Habana</footer>
 </body>
 </html>
