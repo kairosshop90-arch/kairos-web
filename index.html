@@ -286,7 +286,37 @@ setUser({nombre:n,apellido:a,telefono:t,rol:r});entrarTienda();
 }
 function cambiarUsuario(){localStorage.removeItem('kairos_usuario');document.getElementById('ini-nombre').value='';document.getElementById('ini-apellido').value='';document.getElementById('ini-telefono').value='';mostrarInicio();}
 function entrarTienda(){
-let u=getUser();if(!u){mostrarInicio();return;}
+async function borrarSemana(){
+  alert('Botón tocado - voy a borrar');
+  let total = getPedidos().length;
+  if(total === 0){ alert('No hay nada que borrar, ya está en cero.'); return; }
+
+  if(!confirm('⚠️ ¿SEGURO? Vas a borrar ' + total + ' vales. ¿Ya pagaste todo?')) return;
+  if(!confirm('ÚLTIMA VEZ: ¿Borrar TODO y empezar en cero?')) return;
+
+  // 1. Borrar de la nube
+  if(DB){
+    try{
+      let snap = await DB.collection('kairos_pedidos').get();
+      let promesas = [];
+      snap.forEach(doc => { promesas.push(DB.collection('kairos_pedidos').doc(doc.id).delete()); });
+      await Promise.all(promesas);
+      alert('Nube borrada: ' + promesas.length + ' vales');
+    }catch(e){
+      alert('⚠️ ERROR: No pude borrar de la nube. Falta permiso de borrar en Firebase. Error: ' + e.message);
+      console.log(e);
+      return;
+    }
+  }
+
+  // 2. Borrar del teléfono
+  localStorage.removeItem('kairos_pedidos');
+  TODOS_PEDIDOS = [];
+  renderPedidosAdmin();
+  verResumenComisiones();
+  alert('✅ Semana borrada. Ya estás en cero.');
+}
+  let u=getUser();if(!u){mostrarInicio();return;}
 document.getElementById('pagina-inicio').style.display='none';
 document.getElementById('pagina-admin').style.display='none';
 document.getElementById('pagina-admin-login').style.display='none';
