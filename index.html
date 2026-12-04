@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>KAIROS SHOP</title>
 <style>
-body{font-family:Arial,sans-serif;background:#f4f4f4;margin:0}
+body{font-family:Arial,sans-serif;background:#f4f4f4;margin:0;padding-bottom:80px}
 header{background:#111;color:#fff;text-align:center;padding:20px 10px;position:sticky;top:0;z-index:10}
 header h1{margin:0;font-size:30px}
 header p{color:#25D366;margin:5px 0 12px}
@@ -17,6 +17,20 @@ header p{color:#25D366;margin:5px 0 12px}
 .price{font-weight:bold}
 .btn{display:inline-block;background:#25D366;color:#fff;text-decoration:none;padding:8px 18px;border-radius:20px;font-weight:bold;margin-top:5px}
 #sin-resultado{display:none;text-align:center;padding:40px;font-size:18px;color:#555}
+#sami-btn{position:fixed;bottom:20px;right:20px;width:65px;height:65px;background:#25D366;border-radius:50%;border:none;font-size:32px;cursor:pointer;box-shadow:0 4px 15px rgba(0,0,0,.3);z-index:100}
+#sami-chat{position:fixed;bottom:95px;right:20px;width:320px;max-width:90vw;background:#fff;border-radius:15px;box-shadow:0 5px 25px rgba(0,0,0,.3);display:none;flex-direction:column;overflow:hidden;z-index:100}
+#sami-head{background:#111;color:#fff;padding:12px 15px;display:flex;justify-content:space-between;align-items:center}
+#sami-head b{font-size:16px}
+#sami-head span{font-size:12px;color:#25D366;display:block}
+#sami-msgs{height:280px;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;background:#f9f9f9}
+.msg{padding:9px 12px;border-radius:12px;max-width:85%;font-size:14px;line-height:1.4}
+.msg.bot{background:#fff;border:1px solid #eee;align-self:flex-start}
+.msg.user{background:#25D366;color:#fff;align-self:flex-end}
+.quick{display:flex;gap:6px;flex-wrap:wrap;padding:8px;background:#fff}
+.quick button{background:#eee;border:none;padding:6px 10px;border-radius:15px;font-size:12px;cursor:pointer}
+#sami-input-area{display:flex;padding:10px;gap:6px;background:#fff;border-top:1px solid #eee}
+#sami-input{flex:1;padding:10px;border-radius:20px;border:1px solid #ddd;outline:none}
+#sami-send{background:#25D366;color:#fff;border:none;padding:10px 15px;border-radius:20px;cursor:pointer;font-weight:bold}
 </style>
 </head>
 <body>
@@ -25,43 +39,92 @@ header p{color:#25D366;margin:5px 0 12px}
 <p>Envíos en La Habana • Pide por WhatsApp</p>
 <input type="text" id="buscador" placeholder="🔍 Buscar producto... Ej: olla, tv, batidora" onkeyup="buscar()">
 </header>
-
 <div class="grid" id="grid">
-<div class="card"><img src="ALARMA.webp"><h3>Alarma</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/5350000000?text=Me interesa la ALARMA">Pedir</a></div>
-<div class="card"><img src="ARROECRA%20STRELCTRIC.webp"><h3>Arrocera</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/5350000000?text=Me interesa la ARROCERA">Pedir</a></div>
-<div class="card"><img src="BATIODRA%20ROCA.webp"><h3>Batidora Roca</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/5350000000?text=Me interesa la BATIDORA ROCA">Pedir</a></div>
-<div class="card"><img src="BATIODRA%20UNIZUKI.webp"><h3>Batidora Unizuki</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/5350000000?text=Me interesa la BATIDORA UNIZUKI">Pedir</a></div>
-<div class="card"><img src="BOMBA%20DE%20AGUA.webp"><h3>Bomba de Agua</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/5350000000?text=Me interesa la BOMBA">Pedir</a></div>
-<div class="card"><img src="CAFETERA%20ROCA.webp"><h3>Cafetera Roca</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/5350000000?text=Me interesa la CAFETERA">Pedir</a></div>
-<div class="card"><img src="cajita%20lotus.webp"><h3>Cajita Lotus</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/5350000000?text=Me interesa la CAJITA">Pedir</a></div>
-<div class="card"><img src="COCINA%201%20HORNILLA%20INDUCCION.webp"><h3>Cocina 1 Hornilla</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/5350000000?text=Me interesa la COCINA 1">Pedir</a></div>
-<div class="card"><img src="COCINA%202%20HORNILLA%20INDUCCION.webp"><h3>Cocina 2 Hornilla Inducción</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/5350000000?text=Me interesa la COCINA 2 INDUCCION">Pedir</a></div>
-<div class="card"><img src="COCINA%202%20HORNILLAS.webp"><h3>Cocina 2 Hornillas</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/5350000000?text=Me interesa la COCINA 2">Pedir</a></div>
-<div class="card"><img src="F26.webp"><h3>F26</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/5350000000?text=Me interesa la F26">Pedir</a></div>
-<div class="card"><img src="FOGON%20DE%20PETRLEO.webp"><h3>Fogón de Petróleo</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/5350000000?text=Me interesa el FOGON">Pedir</a></div>
-<div class="card"><img src="FRIO.webp"><h3>Frío</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/5350000000?text=Me interesa el FRIO">Pedir</a></div>
-<div class="card"><img src="FRIO-1.webp"><h3>Frío 1</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/5350000000?text=Me interesa el FRIO 1">Pedir</a></div>
-<div class="card"><img src="JUEGO%20DE%20SARTEN.webp"><h3>Juego de Sartén</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/5350000000?text=Me interesa el SARTEN">Pedir</a></div>
-<div class="card"><img src="OLLA%20DE%20MRICROPRESION.webp"><h3>Olla de Micropresión</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/5350000000?text=Me interesa la OLLA MICRO">Pedir</a></div>
-<div class="card"><img src="OLLA%20MULTIFUNCIOANL%201.webp"><h3>Olla Multifuncional 1</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/5350000000?text=Me interesa la OLLA MULTI 1">Pedir</a></div>
-<div class="card"><img src="OLLA%20MULTIFUNCIOANL.webp"><h3>Olla Multifuncional 2</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/5350000000?text=Me interesa la OLLA MULTI 2">Pedir</a></div>
-<div class="card"><img src="OLLA%20MULTIFUNCIONAL%20CON%20TAPA.webp"><h3>Olla Multifuncional con Tapa</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/5350000000?text=Me interesa la OLLA CON TAPA">Pedir</a></div>
-<div class="card"><img src="OLLA%20PRESION%20SJT.webp"><h3>Olla Presión SJT</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/5350000000?text=Me interesa la OLLA PRESION">Pedir</a></div>
-<div class="card"><img src="TV%20ROYAL%281%29.webp"><h3>TV Royal</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/5350000000?text=Me interesa el TV ROYAL">Pedir</a></div>
+<div class="card"><img src="ALARMA.webp"><h3>Alarma</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/15702171840?text=Me interesa la ALARMA">Pedir</a></div>
+<div class="card"><img src="ARROECRA%20STRELCTRIC.webp"><h3>Arrocera</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/15702171840?text=Me interesa la ARROCERA">Pedir</a></div>
+<div class="card"><img src="BATIODRA%20ROCA.webp"><h3>Batidora Roca</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/15702171840?text=Me interesa la BATIDORA ROCA">Pedir</a></div>
+<div class="card"><img src="BATIODRA%20UNIZUKI.webp"><h3>Batidora Unizuki</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/15702171840?text=Me interesa la BATIDORA UNIZUKI">Pedir</a></div>
+<div class="card"><img src="BOMBA%20DE%20AGUA.webp"><h3>Bomba de Agua</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/15702171840?text=Me interesa la BOMBA">Pedir</a></div>
+<div class="card"><img src="CAFETERA%20ROCA.webp"><h3>Cafetera Roca</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/15702171840?text=Me interesa la CAFETERA">Pedir</a></div>
+<div class="card"><img src="cajita%20lotus.webp"><h3>Cajita Lotus</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/15702171840?text=Me interesa la CAJITA">Pedir</a></div>
+<div class="card"><img src="COCINA%201%20HORNILLA%20INDUCCION.webp"><h3>Cocina 1 Hornilla</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/15702171840?text=Me interesa la COCINA 1">Pedir</a></div>
+<div class="card"><img src="COCINA%202%20HORNILLA%20INDUCCION.webp"><h3>Cocina 2 Hornilla Inducción</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/15702171840?text=Me interesa la COCINA 2 INDUCCION">Pedir</a></div>
+<div class="card"><img src="COCINA%202%20HORNILLAS.webp"><h3>Cocina 2 Hornillas</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/15702171840?text=Me interesa la COCINA 2">Pedir</a></div>
+<div class="card"><img src="F26.webp"><h3>F26</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/15702171840?text=Me interesa la F26">Pedir</a></div>
+<div class="card"><img src="FOGON%20DE%20PETRLEO.webp"><h3>Fogón de Petróleo</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/15702171840?text=Me interesa el FOGON">Pedir</a></div>
+<div class="card"><img src="FRIO.webp"><h3>Frío</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/15702171840?text=Me interesa el FRIO">Pedir</a></div>
+<div class="card"><img src="FRIO-1.webp"><h3>Frío 1</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/15702171840?text=Me interesa el FRIO 1">Pedir</a></div>
+<div class="card"><img src="JUEGO%20DE%20SARTEN.webp"><h3>Juego de Sartén</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/15702171840?text=Me interesa el SARTEN">Pedir</a></div>
+<div class="card"><img src="OLLA%20DE%20MRICROPRESION.webp"><h3>Olla de Micropresión</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/15702171840?text=Me interesa la OLLA MICRO">Pedir</a></div>
+<div class="card"><img src="OLLA%20MULTIFUNCIOANL%201.webp"><h3>Olla Multifuncional 1</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/15702171840?text=Me interesa la OLLA MULTI 1">Pedir</a></div>
+<div class="card"><img src="OLLA%20MULTIFUNCIOANL.webp"><h3>Olla Multifuncional 2</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/15702171840?text=Me interesa la OLLA MULTI 2">Pedir</a></div>
+<div class="card"><img src="OLLA%20MULTIFUNCIONAL%20CON%20TAPA.webp"><h3>Olla Multifuncional con Tapa</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/15702171840?text=Me interesa la OLLA CON TAPA">Pedir</a></div>
+<div class="card"><img src="OLLA%20PRESION%20SJT.webp"><h3>Olla Presión SJT</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/15702171840?text=Me interesa la OLLA PRESION">Pedir</a></div>
+<div class="card"><img src="TV%20ROYAL%281%29.webp"><h3>TV Royal</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/15702171840?text=Me interesa el TV ROYAL">Pedir</a></div>
 </div>
 <div id="sin-resultado">No se encontró ningún producto 😕<br>Prueba con otra palabra</div>
-
+<button id="sami-btn" onclick="toggleSami()">💬</button>
+<div id="sami-chat">
+<div id="sami-head"><div><b>Sami 🤖</b><span>Asistente de KAIROS SHOP • En línea</span></div><span style="cursor:pointer;font-size:20px" onclick="toggleSami()">×</span></div>
+<div id="sami-msgs"><div class="msg bot">¡Hola! Soy Sami 🤖 de KAIROS SHOP. Pregúntame por productos, precios, envíos o cómo pedir. ¿Qué buscas hoy?</div></div>
+<div class="quick">
+<button onclick="quickAsk('¿Qué productos tienen?')">Productos</button>
+<button onclick="quickAsk('¿Cuánto cuesta?')">Precios</button>
+<button onclick="quickAsk('¿Hacen envíos?')">Envíos</button>
+<button onclick="quickAsk('¿Cómo pido?')">Cómo pedir</button>
+</div>
+<div id="sami-input-area">
+<input id="sami-input" placeholder="Escríbele a Sami..." onkeypress="if(event.key==='Enter') sendSami()">
+<button id="sami-send" onclick="sendSami()">Enviar</button>
+</div>
+</div>
 <script>
 function buscar(){
-  let texto = document.getElementById('buscador').value.toLowerCase();
-  let cards = document.querySelectorAll('.card');
-  let encontrados = 0;
-  cards.forEach(c => {
-    let nombre = c.querySelector('h3').innerText.toLowerCase();
-    if(nombre.includes(texto)){ c.style.display='block'; encontrados++; }
-    else { c.style.display='none'; }
-  });
-  document.getElementById('sin-resultado').style.display = encontrados==0 ? 'block' : 'none';
+let texto = document.getElementById('buscador').value.toLowerCase();
+let cards = document.querySelectorAll('.card');
+let encontrados = 0;
+cards.forEach(c => {
+let nombre = c.querySelector('h3').innerText.toLowerCase();
+if(nombre.includes(texto)){ c.style.display='block'; encontrados++; }
+else { c.style.display='none'; }
+});
+document.getElementById('sin-resultado').style.display = encontrados==0 ? 'block' : 'none';
+}
+function toggleSami(){
+let chat = document.getElementById('sami-chat');
+chat.style.display = chat.style.display==='flex' ? 'none' : 'flex';
+}
+function quickAsk(t){ document.getElementById('sami-input').value=t; sendSami(); }
+function sendSami(){
+let input = document.getElementById('sami-input');
+let texto = input.value.trim();
+if(!texto) return;
+addMsg(texto,'user');
+input.value='';
+setTimeout(()=>{ addMsg(respuestaSami(texto),'bot'); }, 400);
+}
+function addMsg(texto,tipo){
+let box = document.getElementById('sami-msgs');
+let d = document.createElement('div');
+d.className='msg '+tipo; d.innerText=texto;
+box.appendChild(d); box.scrollTop=box.scrollHeight;
+}
+function respuestaSami(q){
+q=q.toLowerCase();
+if(q.includes('hola')||q.includes('buenas')) return '¡Hola! 👋 Soy Sami. Te puedo ayudar a buscar productos, decirte precios y cómo pedir. Escribe por ejemplo: "olla" o "envíos"';
+if(q.includes('producto')||q.includes('tienen')||q.includes('venden')||q.includes('catalogo')) return 'Tenemos: Alarma, Arrocera, Batidoras, Bomba de Agua, Cafetera, Cocinas, Fogón, Frío, Sartén, Ollas (Micropresión, Multifuncional, Presión), TV Royal y más. Usa el buscador 🔍 de arriba.';
+if(q.includes('precio')||q.includes('cuesta')||q.includes('cuanto')||q.includes('vale')) return 'Los precios son a consultar porque cambian. Dale al botón verde "Pedir" del producto que te gusta y te escriben por WhatsApp con el precio actual.';
+if(q.includes('envio')||q.includes('envío')||q.includes('domicilio')||q.includes('entrega')||q.includes('habana')) return 'Sí, hacemos envíos en La Habana 🚚. Escríbenos por WhatsApp al +1 (570) 217-1840 y coordinamos la entrega.';
+if(q.includes('como pido')||q.includes('cómo pido')||q.includes('pedir')||q.includes('comprar')) return 'Es fácil: 1) Busca el producto con la lupita 🔍 2) Dale a "Pedir" 3) Te abre el WhatsApp con el mensaje listo. ¡Y ya!';
+if(q.includes('olla')) return 'Tenemos varias ollas: Micropresión, Multifuncional 1 y 2, con Tapa y Presión SJT. Escribe "olla" en el buscador de arriba y te salen todas juntas.';
+if(q.includes('cocina')||q.includes('hornilla')) return 'Tenemos Cocina 1 Hornilla Inducción, Cocina 2 Hornillas Inducción y Cocina 2 Hornillas. Busca "cocina" arriba.';
+if(q.includes('batidora')) return 'Tenemos Batidora Roca y Batidora Unizuki. Busca "batidora" en el buscador.';
+if(q.includes('tv')||q.includes('televisor')) return 'Tenemos TV Royal 📺. Busca "tv" arriba y le das a Pedir.';
+if(q.includes('frio')||q.includes('frío')) return 'Tenemos Frío y Frío 1. Busca "frio" arriba.';
+if(q.includes('whatsapp')||q.includes('numero')||q.includes('número')||q.includes('contacto')) return 'Nuestro WhatsApp es +1 (570) 217-1840. Dale a "Pedir" en cualquier producto y te abre el chat directo.';
+if(q.includes('gracias')) return '¡De nada! 😊 Aquí estoy para lo que necesites.';
+if(q.includes('sami')||q.includes('quien eres')) return 'Soy Sami 🤖, la asistente virtual de KAIROS SHOP. Te ayudo a encontrar productos rápido.';
+return 'Te entiendo. Usa el buscador 🔍 de arriba: escribe "olla", "tv", "cocina" o lo que busques y te sale al momento. O dale a "Pedir" y te atienden por WhatsApp al +1 (570) 217-1840.';
 }
 </script>
 </body>
