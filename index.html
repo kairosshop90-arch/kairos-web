@@ -1,83 +1,152 @@
-<html><head><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>KAIROS-SHOP</title>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KAIROS SHOP</title>
 <style>
-body{margin:0;font-family:Arial;background:#0f172a;color:#fff;padding:14px}
-h1{color:#facc15;text-align:center} .tabs{display:flex;gap:10px} .tabs button{flex:1;padding:14px;border:0;border-radius:12px;font-weight:bold;font-size:16px}
-.act{background:#facc15} .noact{background:#334155;color:#fff}
-input{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:0;box-sizing:border-box}
-.btn{background:#25D366;color:#fff;border:0;padding:13px;width:100%;border-radius:12px;font-weight:bold;font-size:16px}
-.card{background:#1e293b;padding:14px;border-radius:16px;margin:12px 0}
-.card img{width:100%;height:220px;object-fit:cover;border-radius:12px}
-.card b{font-size:19px} .price{color:#facc15;font-size:22px;font-weight:bold}
-.wa{display:block;text-align:center;background:#25D366;color:#fff;padding:12px;border-radius:10px;text-decoration:none;font-weight:bold;margin-top:10px}
-.admin-card{background:#1e293b;padding:12px;border-radius:14px;margin:10px 0;display:flex;gap:10px;align-items:center}
-.admin-card img{width:70px;height:70px;object-fit:cover;border-radius:10px}
-.del{background:#ef4444;color:#fff;border:0;padding:8px;border-radius:8px} .edit{background:#f59e0b;border:0;padding:8px;border-radius:8px}
-</style></head><body>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#f4f4f4;padding-bottom:90px}
+header{background:#111;color:#fff;padding:16px;text-align:center}
+header h1{margin:0;font-size:22px;letter-spacing:2px}
+header p{margin:4px 0 0;font-size:13px;color:#ccc}
+.grid{padding:12px;display:grid;gap:14px}
+.card{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.card img{width:100%;height:220px;object-fit:cover;display:block;background:#ddd}
+.info{padding:12px}
+.info h2{margin:0 0 4px;font-size:17px}
+.info p{margin:0;color:#555;font-size:13px}
+.price-row{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.price{font-size:20px;font-weight:bold}
+.comision{background:#e8f5e9;color:#1b5e20;padding:4px 8px;border-radius:20px;font-size:12px;font-weight:bold}
+.btn{width:100%;margin-top:10px;background:#25D366;border:0;padding:13px;border-radius:10px;font-size:16px;font-weight:bold;cursor:pointer}
+.disponible{color:#2e7d32;font-size:12px;font-weight:bold}
 
-<h1>⚡ KAIROS-SHOP</h1>
-<div class="tabs">
-<button id="btnTienda" class="act" onclick="ver('tienda')">🛒 TIENDA</button>
-<button id="btnAdmin" class="noact" onclick="ver('admin')">⚙️ PANEL</button>
+/* Formulario */
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;overflow:auto}
+.modal-box{background:#fff;margin:20px auto;padding:18px;border-radius:14px;max-width:420px}
+.modal-box h3{margin-top:0}
+.modal-box input,.modal-box textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ddd;border-radius:8px;font-size:15px}
+.close{float:right;font-size:22px;cursor:pointer}
+.send{background:#25D366;border:0;width:100%;padding:14px;border-radius:10px;font-size:17px;font-weight:bold;margin-top:10px}
+
+/* Sami */
+#samiBtn{position:fixed;bottom:16px;right:16px;background:#111;color:#fff;border:0;padding:14px 18px;border-radius:30px;font-weight:bold;box-shadow:0 4px 12px rgba(0,0,0,.3);z-index:30;cursor:pointer}
+#samiChat{display:none;position:fixed;bottom:80px;right:12px;left:12px;max-width:380px;margin-left:auto;background:#fff;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.3);z-index:30;overflow:hidden}
+.sami-head{background:#111;color:#fff;padding:12px;font-weight:bold}
+.sami-body{padding:12px;max-height:300px;overflow:auto;font-size:14px}
+.sami-msg{background:#f1f1f1;padding:9px 11px;border-radius:10px;margin-bottom:8px}
+.sami-opt{width:100%;text-align:left;background:#eef;border:1px solid #ddd;padding:10px;border-radius:10px;margin:5px 0;cursor:pointer}
+</style>
+</head>
+<body>
+
+<header>
+<h1>KAIROS SHOP</h1>
+<p>Catálogo para Gestores • Pedidos por WhatsApp</p>
+</header>
+
+<div class="grid">
+
+<!-- PRODUCTO 1 -->
+<div class="card">
+<img src="licuadora.jpg" alt="Licuadora DESMATT">
+<div class="info">
+<span class="disponible">● DISPONIBLE</span>
+<h2>Licuadora DESMATT 2en1</h2>
+<p>Vaso de Cristal • 5 Velocidades + Pulso • Acero Inoxidable</p>
+<div class="price-row"><span class="price">28 USD</span><span class="comision">Ganas: 1500 CUP</span></div>
+<button class="btn" onclick="abrirPedido('Licuadora DESMATT 2en1','28 USD')">HACER PEDIDO →</button>
+</div>
 </div>
 
-<!-- TIENDA -->
-<div id="vistaTienda"></div>
+<!-- PRODUCTO 2 -->
+<div class="card">
+<img src="olla.jpg" alt="Olla Estelectric">
+<div class="info">
+<span class="disponible">● DISPONIBLE</span>
+<h2>Olla Eléctrica Estelectric 7L</h2>
+<p>1000W • 110V • 7 Litros • Ideal para la casa</p>
+<div class="price-row"><span class="price">48 USD</span><span class="comision">Ganas: 1500 CUP</span></div>
+<button class="btn" onclick="abrirPedido('Olla Eléctrica Estelectric 7L','48 USD')">HACER PEDIDO →</button>
+</div>
+</div>
 
-<!-- PANEL -->
-<div id="vistaAdmin" style="display:none">
-<h3>➕ Agregar / Editar</h3>
-<input id="nombre" placeholder="Nombre: Freidora 20 Litros">
-<input id="precio" placeholder="Precio USD: 82" type="number">
-<input id="desc" placeholder="Descripción">
-<input id="foto" placeholder="Link de foto">
-<input type="hidden" id="editId">
-<button class="btn" onclick="guardar()">💾 GUARDAR - YA SALE EN TIENDA</button>
-<button class="btn" style="background:#64748b;margin-top:8px" onclick="limpiar()">Limpiar</button>
-<h3>📦 Tus Productos</h3>
-<div id="listaAdmin"></div>
-<div style="display:flex;gap:10px;margin-top:20px"><a href="https://github.com" style="flex:1;text-align:center;background:#24292f;color:#fff;padding:12px;border-radius:10px;text-decoration:none">🐙 GitHub</a><a href="https://dashboard.render.com" style="flex:1;text-align:center;background:#5b21b6;color:#fff;padding:12px;border-radius:10px;text-decoration:none">🚀 Render</a></div>
+<!-- PRODUCTO 3 -->
+<div class="card">
+<img src="bomba.jpg" alt="Bomba de Agua">
+<div class="info">
+<span class="disponible">● DISPONIBLE</span>
+<h2>Bomba de Agua 1/2 HP</h2>
+<p>Sube agua rápido • Motor de Cobre • Para casa y tanque</p>
+<div class="price-row"><span class="price">34 USD</span><span class="comision">Ganas: 1500 CUP</span></div>
+<button class="btn" onclick="abrirPedido('Bomba de Agua 1/2 HP','34 USD')">HACER PEDIDO →</button>
+</div>
+</div>
+
+</div>
+
+<!-- MODAL PEDIDO -->
+<div class="modal" id="modal">
+<div class="modal-box">
+<span class="close" onclick="cerrar()">×</span>
+<h3 id="tituloPedido">Hacer Pedido</h3>
+<input id="nombre" placeholder="Nombre *">
+<input id="apellido" placeholder="Apellido *">
+<input id="direccion" placeholder="Dirección completa *">
+<input id="carnet" placeholder="Carnet de Identidad *">
+<input id="precio" readonly>
+<textarea id="vuelto" placeholder="Nota del vuelto: Ej: Paga con 50 USD, vuelto 22 USD..."></textarea>
+<button class="send" onclick="enviarWhatsApp()">ENVIAR PEDIDO POR WHATSAPP</button>
+<p style="font-size:12px;color:#666;text-align:center">Se enviará a KAIROS SHOP • +1 (570) 217-1840</p>
+</div>
+</div>
+
+<!-- SAMI -->
+<button id="samiBtn" onclick="toggleSami()">💬 SAMI • Ayuda</button>
+<div id="samiChat">
+<div class="sami-head">SAMI - Asistente KAIROS SHOP</div>
+<div class="sami-body" id="samiBody">
+<div class="sami-msg">Hola 👋 Soy Sami. Te ayudo con disponibles, comisiones y estado del pedido. ¿Qué quieres saber?</div>
+<button class="sami-opt" onclick="samiResp('disponibles')">📦 ¿Qué hay disponible?</button>
+<button class="sami-opt" onclick="samiResp('comision')">💰 ¿Cuánto gano por venta?</button>
+<button class="sami-opt" onclick="samiResp('pedido')">🚚 ¿Cómo va mi pedido?</button>
+<button class="sami-opt" onclick="samiResp('pago')">💳 ¿Cómo se paga?</button>
+</div>
 </div>
 
 <script>
-let productos = JSON.parse(localStorage.getItem('kairos_v2')||'[]');
-if(productos.length==0){
- productos=[
-  {id:1,nombre:'Freidora de Aire 20 Litros',precio:82,desc:'Sin aceite, fácil de limpiar',foto:'https://via.placeholder.com/400x300?text=Freidora'},
-  {id:2,nombre:'Olla Arrocera RUDEN',precio:22,desc:'Negra o Blanca',foto:'https://via.placeholder.com/400x300?text=Arrocera'},
-  {id:3,nombre:'Estufa 3 Quemadores',precio:22,desc:'Acero inoxidable',foto:'https://via.placeholder.com/400x300?text=Estufa'},
- ];
- guardar();
+let productoActual='', precioActual='';
+function abrirPedido(prod, precio){
+productoActual=prod; precioActual=precio;
+document.getElementById('tituloPedido').innerText = prod;
+document.getElementById('precio').value = 'Precio: '+precio;
+document.getElementById('modal').style.display='block';
 }
-function guardar(){localStorage.setItem('kairos_v2',JSON.stringify(productos)); mostrar();}
-function mostrar(){
- // TIENDA
- document.getElementById('vistaTienda').innerHTML = productos.map(p=>`
-  <div class="card"><img src="${p.foto}"><br><b>${p.nombre}</b><br><span style="color:#94a3b8">${p.desc}</span><br><span class="price">$${p.precio} USD</span>
-  <a class="wa" href="https://wa.me/15702171840?text=${encodeURIComponent('Hola Kairos, quiero: '+p.nombre+' $'+p.precio)}">📲 PEDIR POR WHATSAPP</a></div>`).join('') || '<p style="text-align:center">No hay productos todavía. Ve a PANEL y agrega uno.</p>';
- // ADMIN
- document.getElementById('listaAdmin').innerHTML = productos.map(p=>`
-  <div class="admin-card"><img src="${p.foto}"><div style="flex:1"><b>${p.nombre}</b><br>$${p.precio} - ${p.desc}</div><button class="edit" onclick="editar(${p.id})">Editar</button><button class="del" onclick="borrar(${p.id})">X</button></div>`).join('');
+function cerrar(){document.getElementById('modal').style.display='none'}
+function enviarWhatsApp(){
+let n=document.getElementById('nombre').value;
+let a=document.getElementById('apellido').value;
+let d=document.getElementById('direccion').value;
+let c=document.getElementById('carnet').value;
+let v=document.getElementById('vuelto').value;
+if(!n||!a||!d||!c){alert('Falta Nombre, Apellido, Dirección o Carnet');return}
+let texto=`NUEVO PEDIDO - KAIROS SHOP%0A%0AProducto: ${productoActual}%0APrecio: ${precioActual}%0A%0ANombre: ${n} ${a}%0ADirección: ${d}%0ACarnet: ${c}%0ANota del vuelto: ${v || 'Sin nota'}%0A%0AComisión gestor: 1500 CUP`;
+window.open('https://wa.me/15702171840?text='+texto,'_blank');
 }
-function ver(v){
- document.getElementById('vistaTienda').style.display = v=='tienda'?'block':'none';
- document.getElementById('vistaAdmin').style.display = v=='admin'?'block':'none';
- document.getElementById('btnTienda').className = v=='tienda'?'act':'noact';
- document.getElementById('btnAdmin').className = v=='admin'?'act':'noact';
+function toggleSami(){
+let s=document.getElementById('samiChat');
+s.style.display = s.style.display==='block'?'none':'block';
 }
-function guardarProd(){
- let n=document.getElementById('nombre').value, pr=document.getElementById('precio').value, d=document.getElementById('desc').value, f=document.getElementById('foto').value||'https://via.placeholder.com/400x300?text=Kairos';
- let id=document.getElementById('editId').value;
- if(!n||!pr){alert('Falta nombre y precio');return;}
- if(id){let p=productos.find(x=>x.id==id); p.nombre=n;p.precio=pr;p.desc=d;p.foto=f;}
- else{productos.push({id:Date.now(),nombre:n,precio:pr,desc:d,foto:f});}
- limpiar(); guardar(); alert('¡Listo! Ya salió en la TIENDA'); ver('tienda');
+function samiResp(tipo){
+let body=document.getElementById('samiBody');
+let msg='';
+if(tipo==='disponibles') msg='✅ DISPONIBLES HOY:<br>• Licuadora DESMATT - 28 USD<br>• Olla Estelectric 7L - 48 USD<br>• Bomba de Agua 1/2 HP - 34 USD';
+if(tipo==='comision') msg='💰 Ganas 1500 CUP por cada venta, en cualquiera de los 3 productos. Se paga al confirmar la entrega.';
+if(tipo==='pedido') msg='🚚 Para saber el estado de tu pedido, escríbenos tu nombre y carnet por WhatsApp al +1 (570) 217-1840 y te confirmamos.';
+if(tipo==='pago') msg='💳 Pagos: Transferencia, Efectivo USD, Efectivo EUR, Zelle USD. Mensajería a La Habana y alrededores con costo adicional.';
+let div=document.createElement('div'); div.className='sami-msg'; div.innerHTML=msg; body.appendChild(div);
 }
-// para que el boton llame a guardarProd
-document.querySelector('#vistaAdmin .btn').onclick = guardarProd;
-function editar(id){let p=productos.find(x=>x.id==id); document.getElementById('nombre').value=p.nombre; document.getElementById('precio').value=p.precio; document.getElementById('desc').value=p.desc; document.getElementById('foto').value=p.foto; document.getElementById('editId').value=id; ver('admin'); window.scrollTo(0,0);}
-function borrar(id){if(confirm('¿Borrar?')){productos=productos.filter(x=>x.id!=id); guardar();}}
-function limpiar(){['nombre','precio','desc','foto','editId'].forEach(i=>document.getElementById(i).value='');}
-mostrar();
 </script>
-</body></html>
+</body>
+</html>
