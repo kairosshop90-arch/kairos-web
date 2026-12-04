@@ -155,27 +155,23 @@ header p{color:#25D366;margin:5px 0 12px}
 </div>
 
 <script>
-// ============ PEGA AQUI TU CONFIG DE FIREBASE ============
+// ============ TU CONFIG YA PUESTA ============
 const firebaseConfig = {
-  apiKey: "PEGAR_AQUI_TU_APIKEY",
-  authDomain: "PEGAR_AQUI_TU_AUTHDOMAIN",
-  projectId: "PEGAR_AQUI_TU_PROJECTID",
-  storageBucket: "PEGAR_AQUI_TU_STORAGE",
-  messagingSenderId: "PEGAR_AQUI_TU_SENDER",
-  appId: "PEGAR_AQUI_TU_APPID"
+  apiKey: "AIzaSyBuGHcttC32lo7E06GA219R3LS2NuY01nM",
+  authDomain: "kairos-shop-8fcdc.firebaseapp.com",
+  projectId: "kairos-shop-8fcdc",
+  storageBucket: "kairos-shop-8fcdc.firebasestorage.app",
+  messagingSenderId: "545701788139",
+  appId: "1:545701788139:web:b48a655496a1fadc6081ae",
+  measurementId: "G-MD3KET4LE"
 };
 // ==========================================================
 let DB=null;
 try{
-  if(firebaseConfig.apiKey!=="PEGAR_AQUI_TU_APIKEY"){
-    firebase.initializeApp(firebaseConfig);
-    DB=firebase.firestore();
-    document.getElementById('estado-nube-inicio').textContent='☁️ Conectado a la nube - Las ventas se ven en el Admin';
-    document.getElementById('estado-nube-inicio').style.background='#d4edda';
-  }else{
-    document.getElementById('estado-nube-inicio').textContent='⚠️ Falta pegar tu config de Firebase - Ahora mismo solo guarda en este teléfono';
-    document.getElementById('estado-nube-inicio').style.background='#fff3cd';
-  }
+  firebase.initializeApp(firebaseConfig);
+  DB=firebase.firestore();
+  document.getElementById('estado-nube-inicio').textContent='☁️ Conectado a la nube - Las ventas se ven en el Admin';
+  document.getElementById('estado-nube-inicio').style.background='#d4edda';
 }catch(e){
   document.getElementById('estado-nube-inicio').textContent='⚠️ No se pudo conectar a la nube';
 }
@@ -214,7 +210,6 @@ function getUser(){try{return JSON.parse(localStorage.getItem('kairos_usuario')|
 function setUser(u){localStorage.setItem('kairos_usuario',JSON.stringify(u))}
 function getPedidos(){return TODOS_PEDIDOS.length?TODOS_PEDIDOS:JSON.parse(localStorage.getItem('kairos_pedidos')||'[]')}
 function setPedidosLocal(p){localStorage.setItem('kairos_pedidos',JSON.stringify(p));TODOS_PEDIDOS=p;}
-// Escuchar nube en tiempo real
 function escucharNube(){
   if(!DB || ESCUCHANDO) return;
   ESCUCHANDO=true;
@@ -411,7 +406,7 @@ let comision = u && u.rol==='gestor' ? Math.round(totalUSD*0.08*100)/100 : 0;
 if(u && u.rol==='gestor'){
   let nuevo={id:Date.now(),gestor:u.nombre+' '+u.apellido,gestorTel:u.telefono,rol:'gestor',cliente:nom,clienteTel:tel,direccion:dir,productos:lista,total:totalUSD,comision:comision,estado:'pendiente',fecha:new Date().toLocaleString(),creado:Date.now()};
   if(DB){
-    try{await DB.collection('kairos_pedidos').add(nuevo);}catch(e){alert('Se guardó en este teléfono pero no en la nube. Revisa tu config de Firebase.');let ps=getPedidos();ps.unshift(nuevo);setPedidosLocal(ps);}
+    try{await DB.collection('kairos_pedidos').add(nuevo);}catch(e){alert('Se guardó en este teléfono pero no en la nube. Revisa que creaste Firestore.');let ps=getPedidos();ps.unshift(nuevo);setPedidosLocal(ps);}
   }else{
     let ps=getPedidos();ps.unshift(nuevo);setPedidosLocal(ps);
   }
