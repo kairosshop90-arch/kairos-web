@@ -21,7 +21,7 @@ header p{color:#25D366;margin:5px 0 12px}
 .cant{display:flex;justify-content:center;align-items:center;gap:8px;margin:8px 0}
 .cant button{width:32px;height:32px;border-radius:50%;border:1px solid #ddd;background:#f4f4f4;font-size:18px;cursor:pointer}
 .cant b{font-size:16px;min-width:20px}
-.btn{display:inline-block;background:#25D366;color:#fff;text-decoration:none;padding:8px 18px;border-radius:20px;font-weight:bold;margin-top:4px;cursor:pointer;border:none;width:100%}
+.btn{display:inline-block;background:#25D366;color:#fff;padding:8px 18px;border-radius:20px;font-weight:bold;margin-top:4px;cursor:pointer;border:none;width:100%}
 #sin-resultado{display:none;text-align:center;padding:40px}
 #barra-tasa{background:#25D366;color:#fff;overflow:hidden;white-space:nowrap;padding:9px 0;font-size:14px;font-weight:bold}
 #barra-tasa span{display:inline-block;padding-left:100%;animation:mover 18s linear infinite}
@@ -32,6 +32,7 @@ header p{color:#25D366;margin:5px 0 12px}
 .btn-pedido{background:#25D366;color:#fff;border:none;width:100%;padding:15px;border-radius:10px;font-size:17px;font-weight:bold;margin-top:20px;cursor:pointer}
 .info{background:#f0f8ff;padding:10px;border-radius:10px;font-size:13px;margin-top:10px}
 .resumen{background:#f9f9f9;border:1px solid #eee;border-radius:10px;padding:12px;font-size:14px;line-height:1.6}
+.total-box{background:#eafff0;border:2px solid #25D366;border-radius:10px;padding:12px;font-size:15px;line-height:1.6;margin-top:10px}
 #kai-btn{position:fixed;bottom:20px;right:20px;width:65px;height:65px;background:#25D366;border-radius:50%;border:none;font-size:32px;cursor:pointer;z-index:9999}
 #kai-chat{position:fixed;bottom:95px;right:20px;width:330px;max-width:92vw;background:#fff;border-radius:15px;box-shadow:0 5px 25px rgba(0,0,0,.3);display:none;flex-direction:column;overflow:hidden;z-index:9999}
 #kai-head{background:#111;color:#fff;padding:12px 15px;display:flex;justify-content:space-between}
@@ -66,7 +67,15 @@ header p{color:#25D366;margin:5px 0 12px}
 <label>Direccion exacta *</label><input id="direccion" placeholder="Calle, #, entre calles, reparto">
 <label>Zona de Mensajeria *</label><select id="zona"></select>
 <div class="info">⚠️ Equipos grandes se cobra doble. 3 o mas equipos se cobra doble. Neveras 11 y 16 pies: doble + 500. Exhibidoras: doble + 1000. Frios 15 pies en adelante: +800.</div>
-<label>¿Como vas a pagar? *</label><select id="moneda"><option>MN en efectivo</option><option>MN por Transferencia (+15%)</option><option>USD en efectivo</option><option>Euro en efectivo (1 Euro = 1 USD)</option><option>MN por Tarjeta Clasica (+20%)</option></select>
+<label>¿Como vas a pagar? *</label>
+<select id="moneda" onchange="actualizarTotal()">
+<option>MN en efectivo</option>
+<option>MN por Transferencia (+15%)</option>
+<option>USD en efectivo</option>
+<option>Euro en efectivo (1 Euro = 1 USD)</option>
+<option>Por Tarjeta Clasica (1 USD = 1.20 Clasica)</option>
+</select>
+<div class="total-box" id="total-box">Total: calculando...</div>
 <label>¿Como lo quieres? *</label><select id="entrega"><option>Envio a domicilio</option><option>Recoger en tienda</option></select>
 <label>¿Necesitas vuelto?</label><select id="vuelto" onchange="document.getElementById('caja-vuelto').style.display=this.value.includes('Si')?'block':'none'"><option>No necesito vuelto</option><option>Si, necesito vuelto</option></select>
 <div id="caja-vuelto" style="display:none"><label>¿Con cuanto vas a pagar?</label><input id="paga_con" placeholder="Ej: 20000 CUP"></div>
@@ -78,7 +87,7 @@ header p{color:#25D366;margin:5px 0 12px}
 <button id="kai-btn" onclick="toggleKai()">💬</button>
 <div id="kai-chat">
 <div id="kai-head"><div><b>Kai 🤖</b><br><span style="font-size:12px;color:#25D366">Asistente de KAIROS SHOP</span></div><span style="cursor:pointer;font-size:22px" onclick="toggleKai()">×</span></div>
-<div id="kai-msgs"><div class="msg bot">¡Hola! Soy Kai 🤖. Pregúntame: "¿Cuánto vale la nevera en MN por transferencia?" o "¿Cuánto cuesta el envío a San Miguel?"</div></div>
+<div id="kai-msgs"><div class="msg bot">¡Hola! Soy Kai 🤖. Pregúntame: "¿Cuánto vale la nevera en MN por transferencia?" o "¿Cuánto vale en clásica?"</div></div>
 <div class="quick"><button onclick="quickAsk('¿Qué productos tienen?')">Productos</button><button onclick="quickAsk('¿A cómo está el dólar?')">Tasa hoy</button><button onclick="quickAsk('¿Cómo puedo pagar?')">Pagos</button><button onclick="quickAsk('¿Cuánto cuesta el envío?')">Mensajería</button></div>
 <div id="kai-input-area"><input id="kai-input" placeholder="Ej: ¿Cuánto vale la olla en MN?" onkeypress="if(event.key==='Enter')sendKai()"><button id="kai-send" onclick="sendKai()">Enviar</button></div>
 </div>
@@ -111,6 +120,7 @@ let MENSAJERIA = [
 ];
 let CARRITO = {};
 let CANT_TEMP = {};
+let TOTAL_USD = 0;
 function cargarTasa(){document.getElementById('texto-tasa').innerHTML='💵 DOLAR: '+TASA_USD+' CUP &nbsp;&nbsp; 💳 TARJETA CLASICA: '+TASA_CLA+' CUP &nbsp;&nbsp; 📡 Fuente: El Toque / CubaDivisa &nbsp;&nbsp; 💵 DOLAR: '+TASA_USD+' CUP &nbsp;&nbsp; 💳 CLASICA: '+TASA_CLA+' CUP &nbsp;&nbsp; 📡 Fuente: El Toque / CubaDivisa';}
 cargarTasa();
 let grid=document.getElementById('grid');
@@ -122,28 +132,41 @@ let sel=document.getElementById('zona');
 MENSAJERIA.forEach(z=>{let o=document.createElement('option');o.text=z[0]+' - '+z[1]+' CUP';o.value=z[0]+' | '+z[1]+' CUP';sel.appendChild(o);});
 let o2=document.createElement('option');o2.text='Fuera de La Habana - Preguntar';o2.value='Fuera de La Habana - Preguntar';sel.appendChild(o2);
 function cambiarCant(i,d){CANT_TEMP[i]=Math.max(1,CANT_TEMP[i]+d);document.getElementById('cant-'+i).innerText=CANT_TEMP[i];}
-function agregar(i){
-let pr=PRODUCTOS[i];let c=CANT_TEMP[i];
-if(!CARRITO[pr.n]) CARRITO[pr.n]={p:pr.p,cant:0};
-CARRITO[pr.n].cant+=c;
-actualizarCarrito();
-alert('✅ Agregaste '+c+' x '+pr.n+' al carrito');
+function agregar(i){let pr=PRODUCTOS[i];let c=CANT_TEMP[i];if(!CARRITO[pr.n]) CARRITO[pr.n]={p:pr.p,cant:0};CARRITO[pr.n].cant+=c;actualizarCarrito();alert('✅ Agregaste '+c+' x '+pr.n+' al carrito');}
+function actualizarCarrito(){let total=0;for(let k in CARRITO) total+=CARRITO[k].cant;document.getElementById('num-carrito').innerText=total;}
+function calcularTotales(usd){
+let mnEfectivo=usd*(TASA_USD+10);
+let mnTrans=mnEfectivo*1.15;
+let clasica=usd*1.20;
+return {mnEfectivo:mnEfectivo,mnTrans:mnTrans,clasica:clasica};
 }
-function actualizarCarrito(){
-let total=0;for(let k in CARRITO) total+=CARRITO[k].cant;
-document.getElementById('num-carrito').innerText=total;
+function actualizarTotal(){
+let t=calcularTotales(TOTAL_USD);
+let moneda=document.getElementById('moneda').value;
+let texto='🧾 <b>Total productos: '+TOTAL_USD+' USD</b><br>';
+texto+='💵 MN en efectivo: '+fmt(t.mnEfectivo)+' CUP<br>';
+texto+='💳 MN por Transferencia: '+fmt(t.mnTrans)+' CUP<br>';
+texto+='💳 Por Clásica: '+t.clasica.toFixed(2)+' Clásica (1 USD = 1.20 Clásica)<br><br>';
+if(moneda.includes('efectivo') && moneda.includes('MN')) texto+='<b>👉 Vas a pagar: '+fmt(t.mnEfectivo)+' CUP</b>';
+else if(moneda.includes('Transferencia')) texto+='<b>👉 Vas a pagar: '+fmt(t.mnTrans)+' CUP</b>';
+else if(moneda.includes('Clasica')) texto+='<b>👉 Vas a pagar: '+t.clasica.toFixed(2)+' Clásica</b>';
+else if(moneda.includes('Euro')) texto+='<b>👉 Vas a pagar: '+TOTAL_USD+' Euros</b>';
+else texto+='<b>👉 Vas a pagar: '+TOTAL_USD+' USD</b>';
+document.getElementById('total-box').innerHTML=texto;
 }
 function terminarPedido(){
 let total=0,totalUSD=0,html='';
 for(let k in CARRITO){let it=CARRITO[k];total+=it.cant;totalUSD+=it.cant*it.p;html+='• '+k+' x'+it.cant+' = '+(it.cant*it.p)+' USD <button onclick="quitarItem(\''+k+'\')" style="border:none;background:#ffdddd;border-radius:8px;cursor:pointer">❌</button><br>';}
 if(total==0){alert('Tu carrito está vacío. Marca un producto primero.');return;}
+TOTAL_USD=totalUSD;
 html+='<br><b>Total: '+total+' productos - '+totalUSD+' USD</b>';
 document.getElementById('resumen-carrito').innerHTML=html;
 document.getElementById('pagina-tienda').style.display='none';
 document.getElementById('pagina-pedido').style.display='block';
+actualizarTotal();
 window.scrollTo(0,0);
 }
-function quitarItem(nombre){delete CARRITO[nombre];actualizarCarrito();terminarPedido();if(Object.keys(CARRITO).length==0){volverTienda();}}
+function quitarItem(nombre){delete CARRITO[nombre];actualizarCarrito();if(Object.keys(CARRITO).length==0){volverTienda();return;}terminarPedido();}
 function volverTienda(){document.getElementById('pagina-pedido').style.display='none';document.getElementById('pagina-tienda').style.display='block';window.scrollTo(0,0);}
 function buscar(){let t=document.getElementById('buscador').value.toLowerCase();let c=0;document.querySelectorAll('.card').forEach(card=>{let n=card.querySelector('h3').innerText.toLowerCase();if(n.includes(t)){card.style.display='block';c++}else card.style.display='none'});document.getElementById('sin-resultado').style.display=c==0?'block':'none';}
 function enviarPedido(){
@@ -151,7 +174,14 @@ let nom=document.getElementById('nombre').value,car=document.getElementById('car
 if(!nom||!car||!tel||!dir){alert('Llena Nombre, Carnet, Telefono y Direccion');return;}
 let lista='',totalUSD=0;
 for(let k in CARRITO){let it=CARRITO[k];totalUSD+=it.cant*it.p;lista+=k+' x'+it.cant+' = '+(it.cant*it.p)+' USD%0A';}
-let m='🛒 *NUEVO PEDIDO KAIROS SHOP*%0A%0A📦 *PRODUCTOS:*%0A'+lista+'💰 *Total Productos:* '+totalUSD+' USD%0A👤 *Cliente:* '+nom+'%0A🪪 *Carnet:* '+car+'%0A📞 *Telefono:* '+tel+'%0A📍 *Direccion:* '+dir+'%0A🚚 *Zona Mensajeria:* '+zona+'%0A💰 *Paga en:* '+mon+'%0A📦 *Entrega:* '+ent+'%0A💵 *Vuelto:* '+vue+(paga?' - Paga con: '+paga:'')+'%0A📝 *Nota:* '+(nota?nota:'Sin nota');
+let t=calcularTotales(totalUSD);
+let totalTexto='';
+if(mon.includes('MN en efectivo')) totalTexto=fmt(t.mnEfectivo)+' CUP';
+else if(mon.includes('Transferencia')) totalTexto=fmt(t.mnTrans)+' CUP';
+else if(mon.includes('Clasica')) totalTexto=t.clasica.toFixed(2)+' Clasica';
+else if(mon.includes('Euro')) totalTexto=totalUSD+' Euros';
+else totalTexto=totalUSD+' USD';
+let m='🛒 *NUEVO PEDIDO KAIROS SHOP*%0A%0A📦 *PRODUCTOS:*%0A'+lista+'💰 *Total Productos:* '+totalUSD+' USD%0A💵 *Total a Pagar ('+mon+'): '+totalTexto+'%0A👤 *Cliente:* '+nom+'%0A🪪 *Carnet:* '+car+'%0A📞 *Telefono:* '+tel+'%0A📍 *Direccion:* '+dir+'%0A🚚 *Zona Mensajeria:* '+zona+'%0A💰 *Paga en:* '+mon+'%0A📦 *Entrega:* '+ent+'%0A💵 *Vuelto:* '+vue+(paga?' - Paga con: '+paga:'')+'%0A📝 *Nota:* '+(nota?nota:'Sin nota');
 window.open('https://wa.me/15702171840?text='+m,'_blank');
 }
 function toggleKai(){let ch=document.getElementById('kai-chat');ch.style.display=ch.style.display==='flex'?'none':'flex';}
@@ -170,20 +200,20 @@ for(let pr of PRODUCTOS){
 let claves=pr.n.toLowerCase().split(' ');
 let coincide=claves.some(k=>k.length>3 && q.includes(k));
 if(coincide && (q.includes('vale')||q.includes('cuesta')||q.includes('precio')||q.includes('cuanto'))){
-let base=pr.p*(TASA_USD+10);let trans=base*1.15;let clas=pr.p*(TASA_CLA+10)*1.20;
-if(q.includes('transferencia')) return pr.n+' vale '+pr.p+' USD. En MN por Transferencia: '+fmt(trans)+' CUP. (Calculo: '+pr.p+' x ('+TASA_USD+' + 10) + 15%)';
-if(q.includes('clasica')||q.includes('tarjeta')) return pr.n+' vale '+pr.p+' USD. En MN por Clasica: '+fmt(clas)+' CUP. (Calculo: '+pr.p+' x ('+TASA_CLA+' + 10) + 20%)';
-if(q.includes('moneda')||q.includes('mn')||q.includes('cup')||q.includes('pesos')) return pr.n+' vale '+pr.p+' USD. En MN: '+fmt(base)+' CUP. Por Transferencia: '+fmt(trans)+' CUP. Por Clasica: '+fmt(clas)+' CUP.';
-return pr.n+' vale '+pr.p+' USD. En MN: '+fmt(base)+' CUP. Por Transferencia: '+fmt(trans)+' CUP. Por Clasica: '+fmt(clas)+' CUP. ¿Como quieres pagar?';
+let t=calcularTotales(pr.p);
+if(q.includes('transferencia')) return pr.n+' vale '+pr.p+' USD. En MN por Transferencia: '+fmt(t.mnTrans)+' CUP. (Calculo: '+pr.p+' x ('+TASA_USD+' + 10) + 15%)';
+if(q.includes('clasica')||q.includes('tarjeta')) return pr.n+' vale '+pr.p+' USD. Por Clásica: '+t.clasica.toFixed(2)+' Clásica. (Calculo: '+pr.p+' x 1.20, 1 USD = 1.20 Clásica)';
+if(q.includes('moneda')||q.includes('mn')||q.includes('cup')||q.includes('pesos')) return pr.n+' vale '+pr.p+' USD. En MN efectivo: '+fmt(t.mnEfectivo)+' CUP. Por Transferencia: '+fmt(t.mnTrans)+' CUP. Por Clásica: '+t.clasica.toFixed(2)+' Clásica.';
+return pr.n+' vale '+pr.p+' USD. En MN efectivo: '+fmt(t.mnEfectivo)+' CUP. Por Transferencia: '+fmt(t.mnTrans)+' CUP. Por Clásica: '+t.clasica.toFixed(2)+' Clásica. ¿Como quieres pagar?';
 }
 }
-if(q.includes('dolar')||q.includes('tasa')||q.includes('cambio')) return 'Hoy: Dolar = '+TASA_USD+' CUP | Clasica = '+TASA_CLA+' CUP. Fuente: El Toque / CubaDivisa. Para MN le sumamos 10 a la tasa.';
-if(q.includes('pago')||q.includes('pagar')) return 'Aceptamos USD, Euro (1 Euro = 1 USD), MN en efectivo, MN por Transferencia (+15%) y MN por Clasica (+20%). Preguntame: "¿Cuanto vale la nevera en MN por transferencia?"';
+if(q.includes('dolar')||q.includes('tasa')||q.includes('cambio')) return 'Hoy: Dolar = '+TASA_USD+' CUP | Clasica = '+TASA_CLA+' CUP. Fuente: El Toque / CubaDivisa. Para MN le sumamos 10 a la tasa. Para Clásica: 1 USD = 1.20 Clásica.';
+if(q.includes('pago')||q.includes('pagar')) return 'Aceptamos USD, Euro (1 Euro = 1 USD), MN en efectivo (Dolar + 10), MN por Transferencia (+15%) y Clásica (1 USD = 1.20 Clásica). Preguntame: "¿Cuanto vale la nevera por clasica?"';
 if(q.includes('producto')||q.includes('tienen')||q.includes('venden')) return 'Tenemos: '+PRODUCTOS.map(p=>p.n).join(', ')+'. Preguntame el precio de cualquiera.';
-if(q.includes('hola')||q.includes('buenas')) return '¡Hola! Soy Kai. Dime que producto quieres y te digo el precio en dolar y en MN.';
+if(q.includes('hola')||q.includes('buenas')) return '¡Hola! Soy Kai. Dime que producto quieres y te digo el precio en dolar, en MN y en Clásica.';
 if(q.includes('como pido')||q.includes('pedir')) return 'Marca la cantidad con - y +, dale a Agregar, y cuando termines dale a Terminar Pedido arriba en el carrito.';
 if(q.includes('gracias')) return '¡De nada!';
-return 'Dime que quieres. Ej: "¿Cuanto vale la nevera en MN?" o "¿Cuanto cuesta el envio a Regla?"';
+return 'Dime que quieres. Ej: "¿Cuanto vale la nevera en MN?" o "¿Cuanto vale en clasica?" o "¿Cuanto cuesta el envio a Regla?"';
 }
 </script>
 </body>
