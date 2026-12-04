@@ -103,8 +103,9 @@ header p{color:#25D366;margin:5px 0 12px}
 <p style="font-size:13px">Ahora sí: la venta del gestor en su teléfono aparece aquí al instante.</p>
 <div id="lista-pedidos-admin"></div>
 <h3 style="text-align:left">➕ Agregar Pedido Manual</h3>
-<input id="man-gestor" placeholder="Nombre del Gestor (ej: Louis King)"><input id="man-cliente" placeholder="Nombre del Cliente"><input id="man-prod" placeholder="Producto"><input id="man-total" type="number" placeholder="Total USD"><input id="man-com" type="number" placeholder="Comisión USD">
+<input id="man-gestor" placeholder="Nombre del Gestor (ej: Louis King)"><input id="man-cliente" placeholder="Nombre del Cliente"><input id="man-prod" placeholder="Producto"><input id="man-total" type="number" placeholder="Total USD"><input id="man-com" type="number" placeholder="Comisión CUP - ej: 1200 o 2500">
 <button class="btn-pedido" style="background:#111" onclick="agregarManual()">✅ AGREGAR PEDIDO MANUAL</button>
+<div class="info">💰 Comisión: Equipos chiquitos = 1,200 CUP | Equipos grandes (Nevera, Triciclo, Motorina, Cocina 4 hornillas con horno) = 2,500 CUP. Siempre se paga en CUP.</div>
 <h3 style="text-align:left">📊 Resumen de Comisiones</h3>
 <div id="resumen-comisiones"></div>
 <input id="filtro-gestor" placeholder="Filtrar por Gestor"><button class="btn-pedido" style="background:#ffcc00;color:#111" onclick="verResumenComisiones()">🔍 VER RESUMEN</button>
@@ -178,6 +179,38 @@ try{
 let TASA_USD = 980;
 let TASA_CLA = 913;
 const CLAVE_ADMIN='kairos123';
+// ===== REGLA DE COMISION KAIROS - SIEMPRE EN CUP =====
+// Equipos chiquitos = 1200 CUP | Equipos grandes = 2500 CUP
+const COMISION_CHIQUITO = 1200;
+const COMISION_GRANDE = 2500;
+function esEquipoGrande(nombre){
+  let n = (nombre||'').toLowerCase();
+  // Grandes: nevera / refrigerador / frio, triciclo, motorina, cocina de 4 hornillas con horno, exhibidora
+  if(n.includes('nevera') || n.includes('refriger') || n.includes('frio') || n.includes('frío')) return true;
+  if(n.includes('triciclo')) return true;
+  if(n.includes('motorina')) return true;
+  if(n.includes('exhibidora')) return true;
+  // Cocina de 4 hornillas con horno - detecta "cocina" + "4"
+  if(n.includes('cocina') && n.includes('4')) return true;
+  if(n.includes('4 hornillas')) return true;
+  return false;
+}
+function comisionPorEquipo(nombre){
+  return esEquipoGrande(nombre) ? COMISION_GRANDE : COMISION_CHIQUITO;
+}
+function calcularComisionCUP(carrito){
+  let total = 0;
+  for(let k in carrito){
+    total += comisionPorEquipo(k) * carrito[k].cant;
+  }
+  return total;
+}
+// Vales viejos venian en USD (ej: 2.24). Si es menor de 100, era USD, lo convertimos a CUP para mostrarlo bien.
+function comisionCUP(p){
+  let c = p.comision || 0;
+  if(c > 0 && c < 100) return Math.round(c * 990);
+  return c;
+}
 let PRODUCTOS = [
 {n:"Alarma Solar",p:23,img:"ALARMA.webp"},
 {n:"Arrocera Estelectric",p:27,img:"ARROECRA STRELCTRIC.webp"},
@@ -305,17 +338,17 @@ let nombreCompleto=(u.nombre+' '+u.apellido).toLowerCase();
 let misPedidos=getPedidos().filter(p=>(p.gestor||'').toLowerCase()===nombreCompleto);
 let conf=misPedidos.filter(p=>p.estado==='confirmado');
 let pend=misPedidos.filter(p=>p.estado!=='confirmado');
-let totalConf=conf.reduce((s,p)=>s+(p.comision||0),0);
-let totalPend=pend.reduce((s,p)=>s+(p.comision||0),0);
-document.getElementById('gestor-resumen').innerHTML='✅ Confirmado: $'+totalConf.toLocaleString()+' USD | ⏳ Pendiente: $'+totalPend.toLocaleString()+' USD<br>Ventas: '+misPedidos.length;
+let totalConf=conf.reduce((s,p)=>s+comisionCUP(p),0);
+let totalPend=pend.reduce((s,p)=>s+comisionCUP(p),0);
+document.getElementById('gestor-resumen').innerHTML='✅ Confirmado: '+totalConf.toLocaleString()+' CUP | ⏳ Pendiente: '+totalPend.toLocaleString()+' CUP<br>Ventas: '+misPedidos.length;
 let box=document.getElementById('lista-vales-gestor');
 if(!misPedidos.length){box.innerHTML='<div class="info">No tienes vales todavía.</div>';return;}
-box.innerHTML=misPedidos.map(p=>'<div class="pedido-item"><b>'+p.cliente+'</b> - '+(p.fecha||'')+'<br>Total: $'+(p.total||0).toLocaleString()+' USD | Comisión: $'+(p.comision||0).toLocaleString()+' USD<br><span class="badge '+(p.estado==='confirmado'?'b-conf':'b-pend')+'">'+(p.estado==='confirmado'?'✅ ENTREGADO - CONFIRMADO POR ADMIN':'⏳ PENDIENTE - ESPERANDO CONFIRMACIÓN')+'</span></div>').join('');
+box.innerHTML=misPedidos.map(p=>'<div class="pedido-item"><b>'+p.cliente+'</b> - '+(p.fecha||'')+'<br>Total: $'+(p.total||0).toLocaleString()+' USD | Comisión: '+comisionCUP(p).toLocaleString()+' CUP<br><span class="badge '+(p.estado==='confirmado'?'b-conf':'b-pend')+'">'+(p.estado==='confirmado'?'✅ ENTREGADO - CONFIRMADO POR ADMIN':'⏳ PENDIENTE - ESPERANDO CONFIRMACIÓN')+'</span></div>').join('');
 }
 function renderPedidosAdmin(){
 let pedidos=getPedidos();let box=document.getElementById('lista-pedidos-admin');
 if(!pedidos.length){box.innerHTML='<div class="info">No hay pedidos todavía. Cuando un gestor haga una venta desde su teléfono, aquí te aparece al instante.</div>';return;}
-box.innerHTML=pedidos.map(p=>'<div class="pedido-item"><b>'+p.cliente+'</b> - '+(p.fecha||'')+'<br>Gestor: <b>'+p.gestor+'</b><br>Total: <b>$'+(p.total||0).toLocaleString()+' USD</b> | Comisión: <b>$'+(p.comision||0).toLocaleString()+' USD</b><br><span class="badge '+(p.estado==='confirmado'?'b-conf':'b-pend')+'">'+(p.estado==='confirmado'?'✅ CONFIRMADO':'⏳ PENDIENTE')+'</span><br>'+(p.estado==='pendiente'?'<button class="btn-pedido" style="background:#111" onclick="confirmarPedidoAdmin(\''+(p._id||p.id)+'\')">✅ CONFIRMAR ENTREGA</button>':'')+'<button class="btn-pedido" style="background:#555" onclick="enviarComision(\''+(p._id||p.id)+'\')">📲 ENVIAR COMISIÓN POR WHATSAPP</button></div>').join('');
+box.innerHTML=pedidos.map(p=>'<div class="pedido-item"><b>'+p.cliente+'</b> - '+(p.fecha||'')+'<br>Gestor: <b>'+p.gestor+'</b><br>Total: <b>$'+(p.total||0).toLocaleString()+' USD</b> | Comisión: <b>'+comisionCUP(p).toLocaleString()+' CUP</b><br><span class="badge '+(p.estado==='confirmado'?'b-conf':'b-pend')+'">'+(p.estado==='confirmado'?'✅ CONFIRMADO':'⏳ PENDIENTE')+'</span><br>'+(p.estado==='pendiente'?'<button class="btn-pedido" style="background:#111" onclick="confirmarPedidoAdmin(\''+(p._id||p.id)+'\')">✅ CONFIRMAR ENTREGA</button>':'')+'<button class="btn-pedido" style="background:#555" onclick="enviarComision(\''+(p._id||p.id)+'\')">📲 ENVIAR COMISIÓN POR WHATSAPP</button></div>').join('');
 }
 async function confirmarPedidoAdmin(id){
 let p=getPedidos().find(x=>String(x._id||x.id)===String(id));if(!p)return;
@@ -323,22 +356,23 @@ p.estado='confirmado';
 if(DB && p._id){try{await DB.collection('kairos_pedidos').doc(p._id).update({estado:'confirmado'});}catch(e){}}
 setPedidosLocal(getPedidos());renderPedidosAdmin();verResumenComisiones();
 let tel=(p.gestorTel||'').replace(/\D/g,'');
-let msg='✅ *KAIROS - VALE CONFIRMADO*%0A%0AHola '+p.gestor+', tu vale de '+p.cliente+' fue CONFIRMADO por el Admin.%0A📦 Producto ENTREGADO.%0A💰 Tu comisión es: $'+(p.comision||0).toLocaleString()+' USD%0A%0ARevisa tu Panel de Gestor, ya te sale en verde como CONFIRMADO.';
+let msg='✅ *KAIROS - VALE CONFIRMADO*%0A%0AHola '+p.gestor+', tu vale de '+p.cliente+' fue CONFIRMADO por el Admin.%0A📦 Producto ENTREGADO.%0A💰 Tu comisión es: '+comisionCUP(p).toLocaleString()+' CUP%0A%0ARevisa tu Panel de Gestor, ya te sale en verde como CONFIRMADO.';
 if(tel.length>=10){window.open('https://wa.me/'+tel+'?text='+msg,'_blank');}
 alert('✅ Confirmado. Al gestor ya le sale en su Panel como ENTREGADO y le mandaste el WhatsApp.');
 }
-function enviarComision(id){let p=getPedidos().find(x=>String(x._id||x.id)===String(id));if(!p)return;let tel=(p.gestorTel||'').replace(/\D/g,'');if(tel.length<10)tel='15702171840';let msg='✅ *KAIROS - COMISIÓN CONFIRMADA*%0A%0AHola '+p.gestor+', tu pedido de '+p.cliente+' fue CONFIRMADO.%0A💰 Tu comisión es: $'+(p.comision||0).toLocaleString()+' USD%0AEstado: ✅ CONFIRMADO';window.open('https://wa.me/'+tel+'?text='+msg,'_blank');}
+function enviarComision(id){let p=getPedidos().find(x=>String(x._id||x.id)===String(id));if(!p)return;let tel=(p.gestorTel||'').replace(/\D/g,'');if(tel.length<10)tel='15702171840';let msg='✅ *KAIROS - COMISIÓN CONFIRMADA*%0A%0AHola '+p.gestor+', tu pedido de '+p.cliente+' fue CONFIRMADO.%0A💰 Tu comisión es: '+comisionCUP(p).toLocaleString()+' CUP%0AEstado: ✅ CONFIRMADO';window.open('https://wa.me/'+tel+'?text='+msg,'_blank');}
 async function agregarManual(){
 let g=document.getElementById('man-gestor').value.trim(),c=document.getElementById('man-cliente').value.trim(),pr=document.getElementById('man-prod').value.trim(),t=parseFloat(document.getElementById('man-total').value||0),co=parseFloat(document.getElementById('man-com').value||0);
 if(!g||!c||!t){alert('Llena Gestor, Cliente y Total');return;}
+if(!co){ co = esEquipoGrande(pr) ? COMISION_GRANDE : COMISION_CHIQUITO; }
 let nuevo={id:Date.now(),gestor:g,gestorTel:'',rol:'gestor',cliente:c,clienteTel:'',direccion:'',productos:pr,total:t,comision:co,estado:'confirmado',fecha:new Date().toLocaleString(),creado:Date.now()};
 if(DB){try{let doc=await DB.collection('kairos_pedidos').add(nuevo);nuevo._id=doc.id;}catch(e){}}
 let ps=getPedidos();ps.unshift(nuevo);setPedidosLocal(ps);renderPedidosAdmin();verResumenComisiones();alert('Pedido manual agregado y confirmado');}
 function verResumenComisiones(){
 let ps=getPedidos();let filtro=(document.getElementById('filtro-gestor')?document.getElementById('filtro-gestor').value.trim().toLowerCase():'');
 let box=document.getElementById('resumen-comisiones');if(!ps.length){box.innerHTML='No hay pedidos todavía';return;}
-let res={};ps.forEach(p=>{if(filtro && !(p.gestor||'').toLowerCase().includes(filtro))return;if(!res[p.gestor])res[p.gestor]={total:0,com:0,pend:0,conf:0,ventas:0};res[p.gestor].total+=(p.total||0);res[p.gestor].com+=(p.comision||0);res[p.gestor].ventas++;if(p.estado==='confirmado')res[p.gestor].conf+=(p.comision||0);else res[p.gestor].pend+=(p.comision||0);});
-let h='';Object.keys(res).forEach(g=>{let r=res[g];h+='<div class="pedido-item"><b>'+g+'</b><br>Ventas: '+r.ventas+' | Total vendido: $'+r.total.toLocaleString()+' USD<br>✅ Confirmado: $'+r.conf.toLocaleString()+' USD | ⏳ Pendiente: $'+r.pend.toLocaleString()+' USD<br><b>Total Comisión: $'+r.com.toLocaleString()+' USD</b></div>';});
+let res={};ps.forEach(p=>{if(filtro && !(p.gestor||'').toLowerCase().includes(filtro))return;if(!res[p.gestor])res[p.gestor]={total:0,com:0,pend:0,conf:0,ventas:0};res[p.gestor].total+=(p.total||0);res[p.gestor].com+=comisionCUP(p);res[p.gestor].ventas++;if(p.estado==='confirmado')res[p.gestor].conf+=comisionCUP(p);else res[p.gestor].pend+=comisionCUP(p);});
+let h='';Object.keys(res).forEach(g=>{let r=res[g];h+='<div class="pedido-item"><b>'+g+'</b><br>Ventas: '+r.ventas+' | Total vendido: $'+r.total.toLocaleString()+' USD<br>✅ Confirmado: '+r.conf.toLocaleString()+' CUP | ⏳ Pendiente: '+r.pend.toLocaleString()+' CUP<br><b>Total Comisión: '+r.com.toLocaleString()+' CUP</b></div>';});
 box.innerHTML=h||'Sin resultados para ese gestor';
 }
 function volverTienda(){document.getElementById('pagina-pedido').style.display='none';document.getElementById('pagina-gestor').style.display='none';document.getElementById('pagina-admin').style.display='none';entrarTienda();}
@@ -402,9 +436,14 @@ else if(mon.includes('Clasica')) totalTexto=t.clasica.toFixed(2)+' Clasica';
 else if(mon.includes('Euro')) totalTexto=totalUSD+' Euros';
 else totalTexto=totalUSD+' USD';
 let u=getUser();
-let comision = u && u.rol==='gestor' ? Math.round(totalUSD*0.08*100)/100 : 0;
+// ===== COMISION FIJA EN CUP - 1200 chiquito / 2500 grande =====
+let comision = 0;
 if(u && u.rol==='gestor'){
-  let nuevo={id:Date.now(),gestor:u.nombre+' '+u.apellido,gestorTel:u.telefono,rol:'gestor',cliente:nom,clienteTel:tel,direccion:dir,productos:lista,total:totalUSD,comision:comision,estado:'pendiente',fecha:new Date().toLocaleString(),creado:Date.now()};
+  comision = calcularComisionCUP(CARRITO);
+}
+let fechaVale = new Date().toLocaleString('es-ES',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+if(u && u.rol==='gestor'){
+  let nuevo={id:Date.now(),gestor:u.nombre+' '+u.apellido,gestorTel:u.telefono,rol:'gestor',cliente:nom,clienteTel:tel,direccion:dir,productos:lista,total:totalUSD,comision:comision,estado:'pendiente',fecha:fechaVale,creado:Date.now()};
   if(DB){
     try{await DB.collection('kairos_pedidos').add(nuevo);}catch(e){alert('Se guardó en este teléfono pero no en la nube. Revisa que creaste Firestore.');let ps=getPedidos();ps.unshift(nuevo);setPedidosLocal(ps);}
   }else{
@@ -412,8 +451,8 @@ if(u && u.rol==='gestor'){
   }
   alert('✅ Vale guardado en la nube. Al Admin ya le aparece en su resumen como PENDIENTE.');
 }
-let m='🛒 *NUEVO PEDIDO KAIROS SHOP*%0A%0A📦 *PRODUCTOS:*%0A'+lista+'💰 *Total Productos:* '+totalUSD+' USD%0A💵 *Total a Pagar ('+mon+'): '+totalTexto+'%0A👤 *Cliente:* '+nom+'%0A🪪 *Carnet:* '+car+'%0A📞 *Telefono:* '+tel+'%0A📍 *Direccion:* '+dir+'%0A🚚 *Zona Mensajeria:* '+zona+'%0A💰 *Paga en:* '+mon+'%0A📦 *Entrega:* '+ent+'%0A💵 *Vuelto:* '+vue+(paga?' - Paga con: '+paga:'')+'%0A📝 *Nota:* '+(nota?nota:'Sin nota');
-if(u && u.rol==='gestor'){m+='%0A%0A💼 *Gestor:* '+u.nombre+' '+u.apellido+'%0A💰 *Comisión Gestor (8%):* '+ comision +' USD';}
+let m='🛒 *NUEVO PEDIDO KAIROS SHOP*%0A📅 *Fecha:* '+encodeURIComponent(fechaVale)+'%0A%0A📦 *PRODUCTOS:*%0A'+lista+'💰 *Total Productos:* '+totalUSD+' USD%0A💵 *Total a Pagar ('+mon+'): '+totalTexto+'%0A👤 *Cliente:* '+nom+'%0A🪪 *Carnet:* '+car+'%0A📞 *Telefono:* '+tel+'%0A📍 *Direccion:* '+dir+'%0A🚚 *Zona Mensajeria:* '+zona+'%0A💰 *Paga en:* '+mon+'%0A📦 *Entrega:* '+ent+'%0A💵 *Vuelto:* '+vue+(paga?' - Paga con: '+paga:'')+'%0A📝 *Nota:* '+(nota?nota:'Sin nota');
+if(u && u.rol==='gestor'){m+='%0A%0A💼 *Gestor:* '+u.nombre+' '+u.apellido+'%0A💰 *Comisión Gestor:* '+comision.toLocaleString()+' CUP';}
 window.open('https://wa.me/15702171840?text='+m,'_blank');
 }
 function toggleKai(){let ch=document.getElementById('kai-chat');ch.style.display=ch.style.display==='flex'?'none':'flex';}
