@@ -1,224 +1,220 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>KAIROS</title>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KAIROS SHOP</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial;background:#f4f4f4;color:#222}
-.header{background:#ffcc00;padding:12px 15px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
-.logo{font-weight:900;font-size:26px}.logo span{color:#d32f2f}
-.wrap{max-width:900px;margin:0 auto;padding:12px}
-.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:0 2px 8px #0001}
-h2{margin:5px 0}input,select{width:100%;padding:11px;margin:6px 0;border:1px solid #ddd;border-radius:10px;font-size:15px}
-.btn-pedido{width:100%;padding:13px;border:0;border-radius:10px;background:#25D366;color:#fff;font-weight:900;font-size:16px;margin:8px 0;cursor:pointer}
-.btn-pedido.gris{background:#555}.btn-pedido.amarillo{background:#ffcc00;color:#111}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.prod{border:1px solid #eee;border-radius:12px;padding:10px;text-align:center;background:#fff}
-.prod b{display:block}.prod .precio{color:#d32f2f;font-weight:900}.prod .com{font-size:12px;color:#0a7}
-.cant{display:flex;gap:6px;justify-content:center;margin-top:8px}.cant button{width:32px;height:32px;border-radius:8px;border:1px solid #ddd;background:#fff;font-size:18px;cursor:pointer}
-.sesion-bar{background:#111;color:#fff;padding:10px 14px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px}
-.sesion-bar button{border:0;border-radius:8px;padding:8px 12px;cursor:pointer;font-weight:800}
-.info{background:#fffbe6;border:1px solid #ffe08a;padding:10px;border-radius:10px;font-size:13px;margin:8px 0}
-.pedido-item{border:1px solid #eee;border-radius:10px;padding:10px;margin:8px 0}
-.badge{display:inline-block;padding:3px 8px;border-radius:20px;font-size:12px;font-weight:800}
-.b-pend{background:#fff3cd}.b-conf{background:#d4edda}
-@media(max-width:600px){.grid{grid-template-columns:1fr 1fr}}
-</style></head>
+body{font-family:Arial,sans-serif;background:#f4f4f4;margin:0;padding-bottom:80px}
+header{background:#111;color:#fff;text-align:center;padding:20px 10px;position:sticky;top:0;z-index:10}
+header h1{margin:0;font-size:30px}
+header p{color:#25D366;margin:5px 0 12px}
+#buscador{width:90%;max-width:400px;padding:12px 15px;border-radius:25px;border:none;font-size:16px;outline:none}
+.top-bar{display:flex;justify-content:center;gap:10px;margin-top:12px}
+#btn-carrito{background:#25D366;color:#fff;border:none;padding:10px 18px;border-radius:25px;font-weight:bold;font-size:15px;cursor:pointer}
+#btn-carrito span{background:#fff;color:#25D366;padding:2px 8px;border-radius:12px;margin-left:5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:15px;padding:15px;max-width:1000px;margin:auto}
+.card{background:#fff;border-radius:12px;text-align:center;padding:12px;box-shadow:0 2px 8px rgba(0,0,0,.1);overflow:hidden}
+.card img{width:100%;height:160px;object-fit:cover;border-radius:8px}
+.card h3{font-size:14px;margin:8px;text-transform:uppercase;min-height:36px}
+.price{font-weight:bold}
+.cant{display:flex;justify-content:center;align-items:center;gap:8px;margin:8px 0}
+.cant button{width:32px;height:32px;border-radius:50%;border:1px solid #ddd;background:#f4f4f4;font-size:18px;cursor:pointer}
+.cant b{font-size:16px;min-width:20px}
+.btn{display:inline-block;background:#25D366;color:#fff;padding:8px 18px;border-radius:20px;font-weight:bold;margin-top:4px;cursor:pointer;border:none;width:100%}
+#sin-resultado{display:none;text-align:center;padding:40px}
+#barra-tasa{background:#25D366;color:#fff;overflow:hidden;white-space:nowrap;padding:9px 0;font-size:14px;font-weight:bold}
+#barra-tasa span{display:inline-block;padding-left:100%;animation:mover 18s linear infinite}
+@keyframes mover{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+#pagina-pedido{display:none;max-width:500px;margin:15px auto;background:#fff;padding:20px;border-radius:15px}
+#pagina-pedido label{font-weight:bold;font-size:14px;display:block;margin-top:12px}
+#pagina-pedido input,#pagina-pedido select,#pagina-pedido textarea{width:100%;padding:12px;margin-top:5px;border:1px solid #ddd;border-radius:10px;font-size:15px;box-sizing:border-box}
+.btn-pedido{background:#25D366;color:#fff;border:none;width:100%;padding:15px;border-radius:10px;font-size:17px;font-weight:bold;margin-top:20px;cursor:pointer}
+.info{background:#f0f8ff;padding:10px;border-radius:10px;font-size:13px;margin-top:10px}
+.resumen{background:#f9f9f9;border:1px solid #eee;border-radius:10px;padding:12px;font-size:14px;line-height:1.6}
+.total-box{background:#eafff0;border:2px solid #25D366;border-radius:10px;padding:12px;font-size:15px;line-height:1.6;margin-top:10px}
+#kai-btn{position:fixed;bottom:20px;right:20px;width:65px;height:65px;background:#25D366;border-radius:50%;border:none;font-size:32px;cursor:pointer;z-index:9999}
+#kai-chat{position:fixed;bottom:95px;right:20px;width:330px;max-width:92vw;background:#fff;border-radius:15px;box-shadow:0 5px 25px rgba(0,0,0,.3);display:none;flex-direction:column;overflow:hidden;z-index:9999}
+#kai-head{background:#111;color:#fff;padding:12px 15px;display:flex;justify-content:space-between}
+#kai-msgs{height:300px;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;background:#f9f9f9}
+.msg{padding:9px 12px;border-radius:12px;max-width:88%;font-size:14px;line-height:1.4}
+.msg.bot{background:#fff;border:1px solid #eee}
+.msg.user{background:#25D366;color:#fff;align-self:flex-end}
+.quick{display:flex;gap:6px;flex-wrap:wrap;padding:8px;background:#fff}
+.quick button{background:#eee;border:none;padding:6px 10px;border-radius:15px;font-size:12px;cursor:pointer}
+#kai-input-area{display:flex;padding:10px;gap:6px}
+#kai-input{flex:1;padding:10px;border-radius:20px;border:1px solid #ddd;outline:none}
+#kai-send{background:#25D366;color:#fff;border:none;padding:10px 15px;border-radius:20px;font-weight:bold}
+</style>
+</head>
 <body>
-<div class="header"><div class="logo">KAIROS <span>·</span> <small style="font-size:12px">Tienda</small></div><button onclick="abrirAdmin()" style="background:#111;color:#fff;border:0;padding:9px 12px;border-radius:9px;cursor:pointer;font-weight:800">🔒 ADMIN</button></div>
-<div class="wrap">
-
-<!-- INICIO -->
-<div id="pagina-inicio">
-<div class="card" style="text-align:center"><h1 style="font-size:38px;margin:0">KAIROS</h1><p>Todo lo que tu hogar necesita, con las mejores ofertas.</p>
-<div id="inicio-nuevo">
-<h2>👋 Bienvenido a KAIROS</h2><p>Regístrate para comprar o vender como Gestor</p>
-<input id="ini-nombre" placeholder="Nombre"><input id="ini-apellido" placeholder="Apellido"><input id="ini-telefono" placeholder="Teléfono (Ej: 5355...)">
-<select id="ini-rol"><option value="cliente">🛒 Soy Cliente - Quiero Comprar</option><option value="gestor">💼 Soy Gestor - Quiero Vender y Ganar Comisión</option></select>
-<button class="btn-pedido" style="background:#111" onclick="registrar()">✅ REGISTRARME Y ENTRAR</button>
-</div>
-<div id="inicio-existe" style="display:none"><h2 id="saludo-existe"></h2><p id="desc-existe"></p>
-<button class="btn-pedido" style="background:#111" onclick="entrarTienda()">🛒 ENTRAR A LA TIENDA</button>
-<button class="btn-pedido gris" onclick="cambiarUsuario()">🔄 CAMBIAR DE USUARIO</button></div>
-<div class="info">¿Eres el dueño? Entra por aquí abajo 👇</div>
-<button class="btn-pedido" style="background:#111" onclick="abrirAdmin()">🔒 SOY EL ADMIN - ENTRAR</button>
-</div>
+<div id="barra-tasa"><span id="texto-tasa">💵 Cargando...</span></div>
+<div id="pagina-tienda">
+<header><h1>KAIROS SHOP</h1><p>Envíos en La Habana • Pide por WhatsApp</p><input id="buscador" placeholder="🔍 Buscar... Ej: olla, tv, nevera" onkeyup="buscar()">
+<div class="top-bar"><button id="btn-carrito" onclick="terminarPedido()">🛒 Ver Carrito <span id="num-carrito">0</span></button></div>
+</header>
+<div class="grid" id="grid"></div>
+<div id="sin-resultado">No se encontró ningún producto 😕</div>
 </div>
 
-<!-- LOGIN ADMIN SIN PROMPT -->
-<div id="pagina-admin-login" style="display:none">
-<div class="card" style="text-align:center"><h2>🔒 Entrar como Admin</h2><p>Pon tu contraseña de Admin</p>
-<input id="admin-clave" type="password" placeholder="Contraseña de Admin">
-<button class="btn-pedido" style="background:#111" onclick="entrarAdmin()">🔓 ENTRAR AL PANEL</button>
-<button class="btn-pedido gris" onclick="volverDeAdminLogin()">← VOLVER</button>
-<div class="info">La contraseña ahora mismo es: <b>kairos123</b> todo en minúscula, sin espacios.</div></div>
+<div id="pagina-pedido">
+<h2 style="text-align:center">📝 Terminar Pedido<br><small>KAIROS SHOP</small></h2>
+<label>Tu Pedido:</label>
+<div class="resumen" id="resumen-carrito">Carrito vacío</div>
+<label>Nombre y Apellidos *</label><input id="nombre" placeholder="Ej: Juan Perez">
+<label>Carnet de Identidad *</label><input id="carnet" placeholder="Ej: 90010112345">
+<label>Telefono *</label><input id="telefono" placeholder="Ej: 51234567">
+<label>Direccion exacta *</label><input id="direccion" placeholder="Calle, #, entre calles, reparto">
+<label>Zona de Mensajeria *</label><select id="zona"></select>
+<div class="info">⚠️ Equipos grandes se cobra doble. 3 o mas equipos se cobra doble. Neveras 11 y 16 pies: doble + 500. Exhibidoras: doble + 1000. Frios 15 pies en adelante: +800.</div>
+<label>¿Como vas a pagar? *</label>
+<select id="moneda" onchange="actualizarTotal()">
+<option>MN en efectivo</option>
+<option>MN por Transferencia (+15%)</option>
+<option>USD en efectivo</option>
+<option>Euro en efectivo (1 Euro = 1 USD)</option>
+<option>Por Tarjeta Clasica (1 USD = 1.20 Clasica)</option>
+</select>
+<div class="total-box" id="total-box">Total: calculando...</div>
+<label>¿Como lo quieres? *</label><select id="entrega"><option>Envio a domicilio</option><option>Recoger en tienda</option></select>
+<label>¿Necesitas vuelto?</label><select id="vuelto" onchange="document.getElementById('caja-vuelto').style.display=this.value.includes('Si')?'block':'none'"><option>No necesito vuelto</option><option>Si, necesito vuelto</option></select>
+<div id="caja-vuelto" style="display:none"><label>¿Con cuanto vas a pagar?</label><input id="paga_con" placeholder="Ej: 20000 CUP"></div>
+<label>Nota para el repartidor (opcional)</label><textarea id="nota" rows="3" placeholder="Ej: Que venga despues de las 2 de la tarde"></textarea>
+<button class="btn-pedido" onclick="enviarPedido()">✅ ENVIAR PEDIDO POR WHATSAPP</button>
+<button class="btn-pedido" style="background:#555" onclick="volverTienda()">← SEGUIR COMPRANDO</button>
 </div>
 
-<!-- TIENDA -->
-<div id="pagina-tienda" style="display:none">
-<div class="sesion-bar"><span id="sesion-info"></span><span><button style="background:#ffcc00" onclick="verComisiones()">💰 Mis Comisiones</button> <button style="background:#fff" onclick="cerrarSesion()">🚪 Cerrar sesión</button></span></div>
-<div class="card"><h2>🛒 Productos KAIROS</h2><p id="info-rol"></p><div id="lista-productos" class="grid"></div></div>
-<div class="card"><h2>🧾 Mi Pedido</h2><div id="resumen-pedido">Vacío</div>
-<input id="cli-nombre" placeholder="Nombre del Cliente que recibe"><input id="cli-telefono" placeholder="Teléfono del Cliente"><input id="cli-direccion" placeholder="Dirección de Entrega">
-<button class="btn-pedido" onclick="generarVale()">✅ GENERAR VALE Y ENVIAR POR WHATSAPP</button>
-<div class="info">Al generar el vale, se guarda el pedido y se le manda a Louis por WhatsApp. Si eres Gestor, tu comisión queda pendiente hasta que el Admin la confirme.</div></div>
+<button id="kai-btn" onclick="toggleKai()">💬</button>
+<div id="kai-chat">
+<div id="kai-head"><div><b>Kai 🤖</b><br><span style="font-size:12px;color:#25D366">Asistente de KAIROS SHOP</span></div><span style="cursor:pointer;font-size:22px" onclick="toggleKai()">×</span></div>
+<div id="kai-msgs"><div class="msg bot">¡Hola! Soy Kai 🤖. Pregúntame: "¿Cuánto vale la nevera en MN por transferencia?" o "¿Cuánto vale en clásica?"</div></div>
+<div class="quick"><button onclick="quickAsk('¿Qué productos tienen?')">Productos</button><button onclick="quickAsk('¿A cómo está el dólar?')">Tasa hoy</button><button onclick="quickAsk('¿Cómo puedo pagar?')">Pagos</button><button onclick="quickAsk('¿Cuánto cuesta el envío?')">Mensajería</button></div>
+<div id="kai-input-area"><input id="kai-input" placeholder="Ej: ¿Cuánto vale la olla en MN?" onkeypress="if(event.key==='Enter')sendKai()"><button id="kai-send" onclick="sendKai()">Enviar</button></div>
 </div>
 
-<!-- COMISIONES -->
-<div id="pagina-comision" style="display:none"><div class="card"><h2>💰 Mis Comisiones</h2><div id="lista-comisiones"></div><button class="btn-pedido gris" onclick="volverTienda()">← VOLVER A LA TIENDA</button></div></div>
-
-<!-- ADMIN -->
-<div id="pagina-admin" style="display:none">
-<div class="sesion-bar"><span>👑 Panel Admin - Louis</span><button style="background:#fff" onclick="salirAdmin()">🚪 Salir del Admin</button></div>
-<div class="card"><h2>📦 Pedidos de Gestores - Confirmar Entrega</h2><div id="lista-pedidos-admin"></div></div>
-<div class="card"><h2>➕ Agregar Pedido Manual (si te llegó por WhatsApp y no sale aquí)</h2>
-<input id="man-gestor" placeholder="Nombre del Gestor (ej: Louis King)"><input id="man-cliente" placeholder="Nombre del Cliente"><input id="man-prod" placeholder="Producto (ej: Nevera Royal)"><input id="man-total" type="number" placeholder="Total de la venta"><input id="man-com" type="number" placeholder="Comisión del Gestor">
-<button class="btn-pedido" style="background:#111" onclick="agregarManual()">✅ AGREGAR PEDIDO MANUAL</button></div>
-<div class="card"><h2>📊 Resumen de Comisiones</h2><div id="resumen-comisiones"></div>
-<input id="filtro-gestor" placeholder="Filtrar por nombre del Gestor (ej: Louis King)"><button class="btn-pedido amarillo" onclick="verResumenComisiones()">🔍 VER RESUMEN</button></div>
-</div>
-
-</div>
 <script>
-const CLAVE_ADMIN='kairos123';
-const MI_WA='5355550199';
-const PRODUCTOS=[
-{id:1,nombre:'Nevera Royal 12 Pies',precio:95000,comision:2500},
-{id:2,nombre:'TV 43" Smart',precio:62000,comision:1800},
-{id:3,nombre:'Lavadora Automática',precio:78000,comision:2200},
-{id:4,nombre:'Colchón Matrimonial',precio:45000,comision:1200},
-{id:5,nombre:'Ventilador Recargable',precio:12500,comision:600},
-{id:6,nombre:'Olla Reina',precio:9800,comision:400},
-{id:7,nombre:'Freidora de Aire',precio:18900,comision:800},
-{id:8,nombre:'Cocina de Gas 4 Hornillas',precio:54000,comision:1600},
-{id:9,nombre:'Batidora',precio:6500,comision:300},
-{id:10,nombre:'Juego de Sábanas',precio:5200,comision:250},
-{id:11,nombre:'Split 1 Tonelada',precio:125000,comision:3500},
-{id:12,nombre:'Mueble de Cocina',precio:38000,comision:1100},
-{id:13,nombre:'Bicicleta Eléctrica',precio:145000,comision:4000},
-{id:14,nombre:'Celular Redmi',precio:48000,comision:1500},
-{id:15,nombre:'Audífonos Bluetooth',precio:4800,comision:250},
-{id:16,nombre:'Arrocera',precio:7200,comision:300},
-{id:17,nombre:'Plancha de Ropa',precio:5900,comision:250},
-{id:18,nombre:'Tanque de Agua 1000L',precio:29000,comision:900},
+let TASA_USD = 980;
+let TASA_CLA = 913;
+let PRODUCTOS = [
+{n:"Alarma Solar",p:23,img:"ALARMA.webp"},
+{n:"Arrocera Estelectric",p:27,img:"ARROECRA STRELCTRIC.webp"},
+{n:"Batidora Desmatt",p:28,img:"BATIODRA ROCA.webp"},
+{n:"Bomba de Agua Cofix",p:34,img:"BOMBA DE AGUA.webp"},
+{n:"Cocina Electrica 1h Premier",p:18,img:"COCINA 1 HORNILLA INDUCCION.webp"},
+{n:"Cocina Electrica 2h Premier",p:20,img:"COCINA 2 HORNILLAS.webp"},
+{n:"Cocina de Induccion 1h",p:25,img:"COCINA 1 HORNILLA INDUCCION.webp"},
+{n:"Cocina de Induccion 2h",p:47,img:"COCINA 2 HORNILLA INDUCCION.webp"},
+{n:"Fogon de Petroleo",p:78,img:"FOGON DE PETRLEO.webp"},
+{n:"Nevera Royal 3.5",p:220,img:"FRIO.webp"},
+{n:"Juego de Sartenes",p:20,img:"JUEGO DE SARTEN.webp"},
+{n:"Olla de Micro Presion",p:20,img:"OLLA DE MRICROPRESION.webp"},
+{n:"Olla Multifuncional con Vaporera",p:38,img:"OLLA MULTIFUNCIOANL 1.webp"},
+{n:"Olla de Presion SJT 5lt",p:28,img:"OLLA PRESION SJT.webp"},
+{n:"TV 32 Royal",p:154,img:"TV ROYAL(1).webp"},
+{n:"Ventilador Recargable F26",p:29.5,img:"F26.webp"},
+{n:"Cafetera Electrica Maf",p:25.5,img:"CAFETERA ROCA.webp"},
+{n:"Cajita Descodificadora Cuba",p:25,img:"cajita lotus.webp"}
 ];
-let carrito={};
-function getUser(){try{return JSON.parse(localStorage.getItem('kairos_usuario')||'null')}catch(e){return null}}
-function setUser(u){localStorage.setItem('kairos_usuario',JSON.stringify(u))}
-function getPedidos(){try{return JSON.parse(localStorage.getItem('kairos_pedidos')||'[]')}catch(e){return []}}
-function setPedidos(p){localStorage.setItem('kairos_pedidos',JSON.stringify(p))}
-function mostrarInicio(){
-document.getElementById('pagina-inicio').style.display='block';
+let MENSAJERIA = [
+["San Miguel",1000],["San Miguel lugares entrincados",1500],["Guanabacoa via blanca, debeche, reparto manana y centro",2000],["Guanabacoa roble, jata, mikito, naranjo",2500],["Guanabacoa puente de santa fe",3000],["Guanabacoa barreras, minas",4000],["Campo Florido",5000],["Regla",2000],["Casa Blanca",2500],["Bahia",2500],["Cojimar y Villa Panamericana",2500],["Alamar",2500],["Alamar zona 17, 18 y micro X",3000],["Camilo",2500],["Cotorro hasta el centro",2500],["Cotorro del centro hasta paradero",3000],["Cotorro Santa Maria del Rosario, al berro, loma de tierra",3500],["Cuatro Caminos Cotorro",4000],["Diez de Octubre vibora, monaco, santo suarez, sevillano",2000],["Lawton",2000],["Arroyo Naranjo mantilla, parraga, palma",2500],["Puente de Calabazar",3000],["Reparto Electrico",2500],["Managua",4000],["Las Guasimas",3500],["Centro Habana",2000],["Habana Vieja",2000],["Cerro",2000],["Cerro casino deportivo, ayestaran, boyero y camaguey",2500],["Vedado",2000],["Plaza",2000],["Playa antes del paradero",3000],["Playa despues del paradero",3500],["Jaimanita",4000],["Santa Fe Playa",4500],["Marianao",3500],["La Lisa hasta calle 222",3500],["La Lisa despues de calle 222",4000],["Altura de La Lisa",3500],["Punta Brava",5000],["Valle Grande",5000],["Arroyo Arena",4500],["San Agustin",4000],["Guanabo",6000],["Cien y Aldabo",3000],["Boyeros Alta Habana",3000],["Boyeros demas lugares",4000],["Santiago de las Vegas",4500],["Wajay",5000],["El Chico",5000]
+];
+let CARRITO = {};
+let CANT_TEMP = {};
+let TOTAL_USD = 0;
+function cargarTasa(){document.getElementById('texto-tasa').innerHTML='💵 DOLAR: '+TASA_USD+' CUP &nbsp;&nbsp; 💳 TARJETA CLASICA: '+TASA_CLA+' CUP &nbsp;&nbsp; 📡 Fuente: El Toque / CubaDivisa &nbsp;&nbsp; 💵 DOLAR: '+TASA_USD+' CUP &nbsp;&nbsp; 💳 CLASICA: '+TASA_CLA+' CUP &nbsp;&nbsp; 📡 Fuente: El Toque / CubaDivisa';}
+cargarTasa();
+let grid=document.getElementById('grid');
+PRODUCTOS.forEach((pr,i)=>{
+CANT_TEMP[i]=1;
+grid.innerHTML+='<div class="card"><img src="'+pr.img+'" onerror="this.style.display=\'none\'"><h3>'+pr.n+'</h3><div class="price">'+pr.p+' USD</div><div class="cant"><button onclick="cambiarCant('+i+',-1)">-</button><b id="cant-'+i+'">1</b><button onclick="cambiarCant('+i+',1)">+</button></div><button class="btn" onclick="agregar('+i+')">🛒 Agregar al Pedido</button></div>';
+});
+let sel=document.getElementById('zona');
+MENSAJERIA.forEach(z=>{let o=document.createElement('option');o.text=z[0]+' - '+z[1]+' CUP';o.value=z[0]+' | '+z[1]+' CUP';sel.appendChild(o);});
+let o2=document.createElement('option');o2.text='Fuera de La Habana - Preguntar';o2.value='Fuera de La Habana - Preguntar';sel.appendChild(o2);
+function cambiarCant(i,d){CANT_TEMP[i]=Math.max(1,CANT_TEMP[i]+d);document.getElementById('cant-'+i).innerText=CANT_TEMP[i];}
+function agregar(i){let pr=PRODUCTOS[i];let c=CANT_TEMP[i];if(!CARRITO[pr.n]) CARRITO[pr.n]={p:pr.p,cant:0};CARRITO[pr.n].cant+=c;actualizarCarrito();alert('✅ Agregaste '+c+' x '+pr.n+' al carrito');}
+function actualizarCarrito(){let total=0;for(let k in CARRITO) total+=CARRITO[k].cant;document.getElementById('num-carrito').innerText=total;}
+function calcularTotales(usd){
+let mnEfectivo=usd*(TASA_USD+10);
+let mnTrans=mnEfectivo*1.15;
+let clasica=usd*1.20;
+return {mnEfectivo:mnEfectivo,mnTrans:mnTrans,clasica:clasica};
+}
+function actualizarTotal(){
+let t=calcularTotales(TOTAL_USD);
+let moneda=document.getElementById('moneda').value;
+let texto='🧾 <b>Total productos: '+TOTAL_USD+' USD</b><br>';
+texto+='💵 MN en efectivo: '+fmt(t.mnEfectivo)+' CUP<br>';
+texto+='💳 MN por Transferencia: '+fmt(t.mnTrans)+' CUP<br>';
+texto+='💳 Por Clásica: '+t.clasica.toFixed(2)+' Clásica (1 USD = 1.20 Clásica)<br><br>';
+if(moneda.includes('efectivo') && moneda.includes('MN')) texto+='<b>👉 Vas a pagar: '+fmt(t.mnEfectivo)+' CUP</b>';
+else if(moneda.includes('Transferencia')) texto+='<b>👉 Vas a pagar: '+fmt(t.mnTrans)+' CUP</b>';
+else if(moneda.includes('Clasica')) texto+='<b>👉 Vas a pagar: '+t.clasica.toFixed(2)+' Clásica</b>';
+else if(moneda.includes('Euro')) texto+='<b>👉 Vas a pagar: '+TOTAL_USD+' Euros</b>';
+else texto+='<b>👉 Vas a pagar: '+TOTAL_USD+' USD</b>';
+document.getElementById('total-box').innerHTML=texto;
+}
+function terminarPedido(){
+let total=0,totalUSD=0,html='';
+for(let k in CARRITO){let it=CARRITO[k];total+=it.cant;totalUSD+=it.cant*it.p;html+='• '+k+' x'+it.cant+' = '+(it.cant*it.p)+' USD <button onclick="quitarItem(\''+k+'\')" style="border:none;background:#ffdddd;border-radius:8px;cursor:pointer">❌</button><br>';}
+if(total==0){alert('Tu carrito está vacío. Marca un producto primero.');return;}
+TOTAL_USD=totalUSD;
+html+='<br><b>Total: '+total+' productos - '+totalUSD+' USD</b>';
+document.getElementById('resumen-carrito').innerHTML=html;
 document.getElementById('pagina-tienda').style.display='none';
-document.getElementById('pagina-admin').style.display='none';
-document.getElementById('pagina-admin-login').style.display='none';
-document.getElementById('pagina-comision').style.display='none';
-let u=getUser();
-if(u){
-document.getElementById('inicio-nuevo').style.display='none';
-document.getElementById('inicio-existe').style.display='block';
-document.getElementById('saludo-existe').textContent='👋 Hola, '+u.nombre+' '+u.apellido;
-document.getElementById('desc-existe').textContent=u.rol==='gestor'?'Estás registrado como GESTOR 💼':'Estás registrado como CLIENTE 🛒';
-}else{
-document.getElementById('inicio-nuevo').style.display='block';
-document.getElementById('inicio-existe').style.display='none';
-}
-}
-function registrar(){
-let n=document.getElementById('ini-nombre').value.trim(),a=document.getElementById('ini-apellido').value.trim(),t=document.getElementById('ini-telefono').value.trim(),r=document.getElementById('ini-rol').value;
-if(!n||!a||!t){alert('Llena nombre, apellido y teléfono');return;}
-setUser({nombre:n,apellido:a,telefono:t,rol:r});entrarTienda();
-}
-function cambiarUsuario(){localStorage.removeItem('kairos_usuario');document.getElementById('ini-nombre').value='';document.getElementById('ini-apellido').value='';document.getElementById('ini-telefono').value='';mostrarInicio();}
-function entrarTienda(){
-let u=getUser();if(!u){mostrarInicio();return;}
-document.getElementById('pagina-inicio').style.display='none';
-document.getElementById('pagina-admin').style.display='none';
-document.getElementById('pagina-comision').style.display='none';
-document.getElementById('pagina-tienda').style.display='block';
-document.getElementById('sesion-info').textContent='👤 '+u.nombre+' '+u.apellido+' • '+(u.rol==='gestor'?'💼 GESTOR':'🛒 CLIENTE');
-document.getElementById('info-rol').textContent=u.rol==='gestor'?'Eres GESTOR: cada venta te da comisión.':'Eres CLIENTE: compra para ti.';
-renderProductos();renderCarrito();window.scrollTo(0,0);
-}
-// --- ESTE ES EL CERRAR SESION ARREGLADO, SIN CONFIRM ---
-function cerrarSesion(){
-localStorage.removeItem('kairos_usuario');
-sessionStorage.clear();
-document.getElementById('pagina-tienda').style.display='none';
-document.getElementById('pagina-admin').style.display='none';
-document.getElementById('pagina-comision').style.display='none';
-document.getElementById('pagina-admin-login').style.display='none';
-document.getElementById('pagina-inicio').style.display='block';
-document.getElementById('inicio-nuevo').style.display='block';
-document.getElementById('inicio-existe').style.display='none';
-document.getElementById('ini-nombre').value='';
-document.getElementById('ini-apellido').value='';
-document.getElementById('ini-telefono').value='';
-location.reload();
-}
-// --- ADMIN SIN PROMPT ---
-function abrirAdmin(){
-document.getElementById('pagina-inicio').style.display='none';
-document.getElementById('pagina-tienda').style.display='none';
-document.getElementById('pagina-comision').style.display='none';
-document.getElementById('pagina-admin').style.display='none';
-document.getElementById('pagina-admin-login').style.display='block';
+document.getElementById('pagina-pedido').style.display='block';
+actualizarTotal();
 window.scrollTo(0,0);
 }
-function abrirAdminInicio(){abrirAdmin();}
-function entrarAdmin(){
-let c=document.getElementById('admin-clave').value.trim();
-if(c!==CLAVE_ADMIN){alert('Contraseña incorrecta. Es kairos123');return;}
-document.getElementById('pagina-admin-login').style.display='none';
-document.getElementById('pagina-admin').style.display='block';
-renderPedidosAdmin();verResumenComisiones();window.scrollTo(0,0);
+function quitarItem(nombre){delete CARRITO[nombre];actualizarCarrito();if(Object.keys(CARRITO).length==0){volverTienda();return;}terminarPedido();}
+function volverTienda(){document.getElementById('pagina-pedido').style.display='none';document.getElementById('pagina-tienda').style.display='block';window.scrollTo(0,0);}
+function buscar(){let t=document.getElementById('buscador').value.toLowerCase();let c=0;document.querySelectorAll('.card').forEach(card=>{let n=card.querySelector('h3').innerText.toLowerCase();if(n.includes(t)){card.style.display='block';c++}else card.style.display='none'});document.getElementById('sin-resultado').style.display=c==0?'block':'none';}
+function enviarPedido(){
+let nom=document.getElementById('nombre').value,car=document.getElementById('carnet').value,tel=document.getElementById('telefono').value,dir=document.getElementById('direccion').value,zona=document.getElementById('zona').value,mon=document.getElementById('moneda').value,ent=document.getElementById('entrega').value,vue=document.getElementById('vuelto').value,paga=document.getElementById('paga_con').value,nota=document.getElementById('nota').value;
+if(!nom||!car||!tel||!dir){alert('Llena Nombre, Carnet, Telefono y Direccion');return;}
+let lista='',totalUSD=0;
+for(let k in CARRITO){let it=CARRITO[k];totalUSD+=it.cant*it.p;lista+=k+' x'+it.cant+' = '+(it.cant*it.p)+' USD%0A';}
+let t=calcularTotales(totalUSD);
+let totalTexto='';
+if(mon.includes('MN en efectivo')) totalTexto=fmt(t.mnEfectivo)+' CUP';
+else if(mon.includes('Transferencia')) totalTexto=fmt(t.mnTrans)+' CUP';
+else if(mon.includes('Clasica')) totalTexto=t.clasica.toFixed(2)+' Clasica';
+else if(mon.includes('Euro')) totalTexto=totalUSD+' Euros';
+else totalTexto=totalUSD+' USD';
+let m='🛒 *NUEVO PEDIDO KAIROS SHOP*%0A%0A📦 *PRODUCTOS:*%0A'+lista+'💰 *Total Productos:* '+totalUSD+' USD%0A💵 *Total a Pagar ('+mon+'): '+totalTexto+'%0A👤 *Cliente:* '+nom+'%0A🪪 *Carnet:* '+car+'%0A📞 *Telefono:* '+tel+'%0A📍 *Direccion:* '+dir+'%0A🚚 *Zona Mensajeria:* '+zona+'%0A💰 *Paga en:* '+mon+'%0A📦 *Entrega:* '+ent+'%0A💵 *Vuelto:* '+vue+(paga?' - Paga con: '+paga:'')+'%0A📝 *Nota:* '+(nota?nota:'Sin nota');
+window.open('https://wa.me/15702171840?text='+m,'_blank');
 }
-function volverDeAdminLogin(){document.getElementById('pagina-admin-login').style.display='none';mostrarInicio();}
-function salirAdmin(){document.getElementById('pagina-admin').style.display='none';mostrarInicio();}
-function renderProductos(){
-let h='';PRODUCTOS.forEach(p=>{
-let cant=carrito[p.id]||0;
-h+='<div class="prod"><b>'+p.nombre+'</b><div class="precio">$'+p.precio.toLocaleString()+'</div><div class="com">Comisión Gestor: $'+p.comision+'</div><div class="cant"><button onclick="cambiarCant('+p.id+',-1)">-</button><b>'+cant+'</b><button onclick="cambiarCant('+p.id+',1)">+</button></div></div>';
-});document.getElementById('lista-productos').innerHTML=h;
+function toggleKai(){let ch=document.getElementById('kai-chat');ch.style.display=ch.style.display==='flex'?'none':'flex';}
+function quickAsk(t){document.getElementById('kai-input').value=t;sendKai();}
+function sendKai(){let i=document.getElementById('kai-input');let tx=i.value.trim();if(!tx)return;addMsg(tx,'user');i.value='';setTimeout(()=>addMsg(respuestaKai(tx),'bot'),400);}
+function addMsg(tx,tipo){let b=document.getElementById('kai-msgs');let d=document.createElement('div');d.className='msg '+tipo;d.innerText=tx;b.appendChild(d);b.scrollTop=b.scrollHeight;}
+function fmt(n){return Math.round(n).toLocaleString('es-CU');}
+function respuestaKai(q){
+q=q.toLowerCase();
+for(let m of MENSAJERIA){
+let nombre=m[0].toLowerCase().split(' ')[0];
+if((q.includes('envio')||q.includes('mensajeria')||q.includes('domicilio')) && q.includes(nombre) && nombre.length>3) return 'El envio a '+m[0]+' cuesta '+fmt(m[1])+' CUP. Reglas: Equipos grandes doble. 3 o mas equipos doble. Neveras 11 y 16 pies: doble + 500. Exhibidoras: doble + 1000. Frios 15 pies en adelante: +800.';
 }
-function cambiarCant(id,d){carrito[id]=Math.max(0,(carrito[id]||0)+d);if(carrito[id]===0)delete carrito[id];renderProductos();renderCarrito();}
-function renderCarrito(){
-let items=Object.keys(carrito);if(!items.length){document.getElementById('resumen-pedido').innerHTML='Vacío';return;}
-let total=0,com=0,txt='';items.forEach(id=>{let p=PRODUCTOS.find(x=>x.id==id);let c=carrito[id];total+=p.precio*c;com+=p.comision*c;txt+='• '+p.nombre+' x'+c+' = $'+(p.precio*c).toLocaleString()+'<br>';});
-document.getElementById('resumen-pedido').innerHTML=txt+'<b>Total: $'+total.toLocaleString()+'</b><br>Comisión Gestor: $'+com.toLocaleString();
+if(q.includes('mensajeria')||q.includes('envio')) return 'Dime tu zona. Ej: "¿Cuanto cuesta el envio a San Miguel?" Equipos grandes y 3 o mas equipos se cobran doble.';
+for(let pr of PRODUCTOS){
+let claves=pr.n.toLowerCase().split(' ');
+let coincide=claves.some(k=>k.length>3 && q.includes(k));
+if(coincide && (q.includes('vale')||q.includes('cuesta')||q.includes('precio')||q.includes('cuanto'))){
+let t=calcularTotales(pr.p);
+if(q.includes('transferencia')) return pr.n+' vale '+pr.p+' USD. En MN por Transferencia: '+fmt(t.mnTrans)+' CUP. (Calculo: '+pr.p+' x ('+TASA_USD+' + 10) + 15%)';
+if(q.includes('clasica')||q.includes('tarjeta')) return pr.n+' vale '+pr.p+' USD. Por Clásica: '+t.clasica.toFixed(2)+' Clásica. (Calculo: '+pr.p+' x 1.20, 1 USD = 1.20 Clásica)';
+if(q.includes('moneda')||q.includes('mn')||q.includes('cup')||q.includes('pesos')) return pr.n+' vale '+pr.p+' USD. En MN efectivo: '+fmt(t.mnEfectivo)+' CUP. Por Transferencia: '+fmt(t.mnTrans)+' CUP. Por Clásica: '+t.clasica.toFixed(2)+' Clásica.';
+return pr.n+' vale '+pr.p+' USD. En MN efectivo: '+fmt(t.mnEfectivo)+' CUP. Por Transferencia: '+fmt(t.mnTrans)+' CUP. Por Clásica: '+t.clasica.toFixed(2)+' Clásica. ¿Como quieres pagar?';
 }
-function generarVale(){
-let u=getUser();let items=Object.keys(carrito);if(!items.length){alert('Agrega productos');return;}
-let cn=document.getElementById('cli-nombre').value.trim(),ct=document.getElementById('cli-telefono').value.trim(),cd=document.getElementById('cli-direccion').value.trim();
-if(!cn||!ct||!cd){alert('Llena nombre, teléfono y dirección del cliente');return;}
-let total=0,com=0,det='';items.forEach(id=>{let p=PRODUCTOS.find(x=>x.id==id);let c=carrito[id];total+=p.precio*c;com+=p.comision*c;det+='- '+p.nombre+' x'+c+' = $'+(p.precio*c).toLocaleString()+'%0A';});
-let pedidos=getPedidos();let nuevo={id:Date.now(),gestor:u.nombre+' '+u.apellido,gestorTel:u.telefono,rol:u.rol,cliente:cn,clienteTel:ct,direccion:cd,productos:det,total:total,comision:com,estado:'pendiente',fecha:new Date().toLocaleString()};
-pedidos.push(nuevo);setPedidos(pedidos);
-let msg='🧾 *NUEVO VALE KAIROS*%0A%0A👤 Gestor: '+u.nombre+' '+u.apellido+'%0A👤 Cliente: '+cn+'%0A📞 Cliente: '+ct+'%0A📍 '+cd+'%0A%0A'+det+'%0A💰 Total: $'+total.toLocaleString()+'%0A💼 Comisión Gestor: $'+com.toLocaleString()+'%0A%0AEstado: PENDIENTE DE CONFIRMAR';
-window.open('https://wa.me/'+MI_WA+'?text='+msg,'_blank');
-carrito={};renderProductos();renderCarrito();alert('Vale enviado y guardado. Queda PENDIENTE hasta que el Admin lo confirme.');
 }
-function renderPedidosAdmin(){
-let pedidos=getPedidos();let box=document.getElementById('lista-pedidos-admin');
-if(!pedidos.length){box.innerHTML='<div class="info">No hay pedidos todavía en este teléfono. Si el Gestor hizo la venta en otro teléfono, no sale aquí. Usa el botón de Agregar Pedido Manual abajo.</div>';return;}
-box.innerHTML=pedidos.slice().reverse().map(p=>'<div class="pedido-item"><b>'+p.cliente+'</b> - '+p.fecha+'<br>Gestor: <b>'+p.gestor+'</b><br>Total: <b>$'+p.total.toLocaleString()+'</b> | Comisión: <b>$'+p.comision.toLocaleString()+'</b><br><span class="badge '+(p.estado==='confirmado'?'b-conf':'b-pend')+'">'+(p.estado==='confirmado'?'✅ CONFIRMADO':'⏳ PENDIENTE')+'</span><br>'+(p.estado==='pendiente'?'<button class="btn-pedido" style="background:#111" onclick="confirmarPedido('+p.id+')">✅ CONFIRMAR ENTREGA</button>':'')+'<button class="btn-pedido gris" onclick="enviarComision('+p.id+')">📲 ENVIAR COMISIÓN POR WHATSAPP</button></div>').join('');
+if(q.includes('dolar')||q.includes('tasa')||q.includes('cambio')) return 'Hoy: Dolar = '+TASA_USD+' CUP | Clasica = '+TASA_CLA+' CUP. Fuente: El Toque / CubaDivisa. Para MN le sumamos 10 a la tasa. Para Clásica: 1 USD = 1.20 Clásica.';
+if(q.includes('pago')||q.includes('pagar')) return 'Aceptamos USD, Euro (1 Euro = 1 USD), MN en efectivo (Dolar + 10), MN por Transferencia (+15%) y Clásica (1 USD = 1.20 Clásica). Preguntame: "¿Cuanto vale la nevera por clasica?"';
+if(q.includes('producto')||q.includes('tienen')||q.includes('venden')) return 'Tenemos: '+PRODUCTOS.map(p=>p.n).join(', ')+'. Preguntame el precio de cualquiera.';
+if(q.includes('hola')||q.includes('buenas')) return '¡Hola! Soy Kai. Dime que producto quieres y te digo el precio en dolar, en MN y en Clásica.';
+if(q.includes('como pido')||q.includes('pedir')) return 'Marca la cantidad con - y +, dale a Agregar, y cuando termines dale a Terminar Pedido arriba en el carrito.';
+if(q.includes('gracias')) return '¡De nada!';
+return 'Dime que quieres. Ej: "¿Cuanto vale la nevera en MN?" o "¿Cuanto vale en clasica?" o "¿Cuanto cuesta el envio a Regla?"';
 }
-function confirmarPedido(id){let ps=getPedidos();let p=ps.find(x=>x.id===id);if(p){p.estado='confirmado';setPedidos(ps);renderPedidosAdmin();verResumenComisiones();alert('Pedido confirmado para '+p.gestor);}}
-function enviarComision(id){let ps=getPedidos();let p=ps.find(x=>x.id===id);if(!p)return;let tel=p.gestorTel.replace(/\D/g,'');if(tel.length<10)tel=MI_WA;let msg='✅ *KAIROS - COMISIÓN CONFIRMADA*%0A%0AHola '+p.gestor+', tu pedido de '+p.cliente+' fue CONFIRMADO.%0A💰 Tu comisión es: $'+p.comision.toLocaleString()+'%0AEstado: ✅ CONFIRMADO';window.open('https://wa.me/'+tel+'?text='+msg,'_blank');}
-function agregarManual(){
-let g=document.getElementById('man-gestor').value.trim(),c=document.getElementById('man-cliente').value.trim(),pr=document.getElementById('man-prod').value.trim(),t=parseInt(document.getElementById('man-total').value||0),co=parseInt(document.getElementById('man-com').value||0);
-if(!g||!c||!t){alert('Llena Gestor, Cliente y Total');return;}
-let ps=getPedidos();ps.push({id:Date.now(),gestor:g,gestorTel:'',rol:'gestor',cliente:c,clienteTel:'',direccion:'',productos:pr,total:t,comision:co,estado:'confirmado',fecha:new Date().toLocaleString()});setPedidos(ps);renderPedidosAdmin();verResumenComisiones();alert('Pedido manual agregado y confirmado');}
-function verResumenComisiones(){
-let ps=getPedidos();let filtro=(document.getElementById('filtro-gestor')?document.getElementById('filtro-gestor').value.trim().toLowerCase():'');
-let box=document.getElementById('resumen-comisiones');if(!ps.length){box.innerHTML='No hay pedidos todavía';return;}
-let res={};ps.forEach(p=>{if(filtro && !p.gestor.toLowerCase().includes(filtro))return;if(!res[p.gestor])res[p.gestor]={total:0,com:0,pend:0,conf:0,ventas:0};res[p.gestor].total+=p.total;res[p.gestor].com+=p.comision;res[p.gestor].ventas++;if(p.estado==='confirmado')res[p.gestor].conf+=p.comision;else res[p.gestor].pend+=p.comision;});
-let h='';Object.keys(res).forEach(g=>{let r=res[g];h+='<div class="pedido-item"><b>'+g+'</b><br>Ventas: '+r.ventas+' | Total vendido: $'+r.total.toLocaleString()+'<br>✅ Confirmado: $'+r.conf.toLocaleString()+' | ⏳ Pendiente: $'+r.pend.toLocaleString()+'<br><b>Total Comisión: $'+r.com.toLocaleString()+'</b></div>';});
-box.innerHTML=h||'Sin resultados para ese gestor';
-}
-function verComisiones(){
-let u=getUser();document.getElementById('pagina-tienda').style.display='none';document.getElementById('pagina-comision').style.display='block';
-let ps=getPedidos().filter(p=>p.gestor.toLowerCase()===(u.nombre+' '+u.apellido).toLowerCase());
-let box=document.getElementById('lista-comisiones');if(!ps.length){box.innerHTML='<div class="info">No tienes pedidos todavía en este teléfono. Si hiciste la venta en otro teléfono, no sale aquí.</div>';return;}
-box.innerHTML=ps.slice().reverse().map(p=>'<div class="pedido-item"><b>'+p.cliente+'</b> - '+p.fecha+'<br>Total: $'+p.total.toLocaleString()+' | Comisión: $'+p.comision.toLocaleString()+'<br><span class="badge '+(p.estado==='confirmado'?'b-conf':'b-pend')+'">'+(p.estado==='confirmado'?'✅ CONFIRMADO':'⏳ PENDIENTE')+'</span></div>').join('');
-}
-function volverTienda(){document.getElementById('pagina-comision').style.display='none';entrarTienda();}
-mostrarInicio();
-</script></body></html>
+</script>
+</body>
+</html>
