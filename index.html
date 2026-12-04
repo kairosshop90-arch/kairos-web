@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>KAIROS SHOP</title>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
 <style>
 body{font-family:Arial,sans-serif;background:#f4f4f4;margin:0;padding-bottom:80px}
 header{background:#111;color:#fff;text-align:center;padding:20px 10px;position:sticky;top:0;z-index:10}
@@ -79,8 +79,9 @@ header p{color:#25D366;margin:5px 0 12px}
 <button class="btn-pedido" style="background:#111" onclick="abrirAdmin()">🔒 SOY EL ADMIN - ENTRAR</button>
 </div>
 <div id="pagina-admin-login" class="pag" style="text-align:center">
-<h2>🔒 Entrar como Admin</h2><p>Pon tu contraseña</p>
-<input id="admin-clave" type="password" placeholder="Contraseña de Admin">
+<h2>🔒 Entrar como Admin</h2><p>Pon tu correo y contraseña de Firebase</p>
+<input id="admin-correo" type="email" placeholder="Correo Admin: kairosshop90@gmail.com">
+<input id="admin-pass" type="password" placeholder="Contraseña Admin">
 <button class="btn-pedido" style="background:#111" onclick="entrarAdmin()">🔓 ENTRAR AL PANEL</button>
 <button class="btn-pedido" style="background:#555" onclick="volverDeAdminLogin()">← VOLVER</button>
 </div>
@@ -166,7 +167,6 @@ let DB=null;
 try{ firebase.initializeApp(firebaseConfig); DB=firebase.firestore(); document.getElementById('estado-nube-inicio').textContent='☁️ Conectado a la nube - Las ventas se ven en el Admin'; document.getElementById('estado-nube-inicio').style.background='#d4edda'; }catch(e){ document.getElementById('estado-nube-inicio').textContent='⚠️ No se pudo conectar a la nube'; }
 let TASA_USD = 980;
 let TASA_CLA = 913;
-
 const COMISION_CHIQUITO = 1200;
 const COMISION_GRANDE = 2500;
 function esEquipoGrande(nombre){ let n = (nombre||'').toLowerCase(); if(n.includes('nevera') || n.includes('refriger') || n.includes('frio') || n.includes('frío')) return true; if(n.includes('triciclo')) return true; if(n.includes('motorina')) return true; if(n.includes('exhibidora')) return true; if(n.includes('cocina') && n.includes('4')) return true; if(n.includes('4 hornillas')) return true; return false; }
@@ -201,13 +201,11 @@ let CANT_TEMP = {};
 let TOTAL_USD = 0;
 let TODOS_PEDIDOS = [];
 let ESCUCHANDO = false;
-// === INICIO DE SEMANA - PARA BORRAR SIN BORRAR EN FIREBASE ===
 let INICIO_SEMANA = parseInt(localStorage.getItem('kairos_inicio_semana')||'0');
 function getUser(){try{return JSON.parse(localStorage.getItem('kairos_usuario')||'null')}catch(e){return null}}
 function setUser(u){localStorage.setItem('kairos_usuario',JSON.stringify(u))}
 function getPedidos(){
   let todos = TODOS_PEDIDOS.length?TODOS_PEDIDOS:JSON.parse(localStorage.getItem('kairos_pedidos')||'[]');
-  // Solo muestra los vales de esta semana (creado >= INICIO_SEMANA)
   return todos.filter(p => (p.creado||p.id||0) >= INICIO_SEMANA);
 }
 function setPedidosLocal(p){localStorage.setItem('kairos_pedidos',JSON.stringify(p));TODOS_PEDIDOS=p;}
@@ -236,7 +234,6 @@ if(u){ document.getElementById('inicio-nuevo').style.display='none'; document.ge
 }
 function registrar(){ let n=document.getElementById('ini-nombre').value.trim(),a=document.getElementById('ini-apellido').value.trim(),t=document.getElementById('ini-telefono').value.trim(),r=document.getElementById('ini-rol').value; if(!n||!a||!t){alert('Llena nombre, apellido y teléfono');return;} setUser({nombre:n,apellido:a,telefono:t,rol:r}); entrarTienda(); }
 function cambiarUsuario(){localStorage.removeItem('kairos_usuario');document.getElementById('ini-nombre').value='';document.getElementById('ini-apellido').value='';document.getElementById('ini-telefono').value='';mostrarInicio();}
-// ===== BORRAR SEMANA NUEVO - NO BORRA EN FIREBASE, SOLO ESCONDE LO VIEJO =====
 function borrarSemana(){
   alert('VOY A BORRAR - PASO 1');
   let total = getPedidos().length;
@@ -253,9 +250,7 @@ function borrarSemana(){
   let el = document.getElementById('estado-nube-admin');
   if(el){ el.textContent = '☁️ Conectado - 0 vales esta semana'; }
   alert('✅ Semana borrada. Ya estás en cero para la semana nueva.');
-
 }
-// Al entrar, leer la fecha de inicio de semana desde la nube también
 if(DB){ DB.collection('kairos_config').doc('semana').get().then(d=>{ if(d.exists && d.data().inicio){ INICIO_SEMANA = d.data().inicio; localStorage.setItem('kairos_inicio_semana', String(INICIO_SEMANA)); if(document.getElementById('pagina-admin').style.display==='block'){renderPedidosAdmin();verResumenComisiones();} } }).catch(()=>{}); }
 function entrarTienda(){
 let u=getUser();if(!u){mostrarInicio();return;}
@@ -270,9 +265,21 @@ window.scrollTo(0,0);
 }
 function cerrarSesion(){ localStorage.removeItem('kairos_usuario'); document.getElementById('pagina-tienda').style.display='none'; document.getElementById('pagina-admin').style.display='none'; document.getElementById('pagina-gestor').style.display='none'; document.getElementById('pagina-admin-login').style.display='none'; document.getElementById('pagina-pedido').style.display='none'; document.getElementById('pagina-inicio').style.display='block'; document.getElementById('inicio-nuevo').style.display='block'; document.getElementById('inicio-existe').style.display='none'; document.getElementById('ini-nombre').value=''; document.getElementById('ini-apellido').value=''; document.getElementById('ini-telefono').value=''; location.reload(); }
 function abrirAdmin(){ document.getElementById('pagina-inicio').style.display='none'; document.getElementById('pagina-tienda').style.display='none'; document.getElementById('pagina-pedido').style.display='none'; document.getElementById('pagina-gestor').style.display='none'; document.getElementById('pagina-admin').style.display='none'; document.getElementById('pagina-admin-login').style.display='block'; window.scrollTo(0,0); }
-function entrarAdmin(){ let c=document.getElementById('admin-clave').value.trim(); if(c!==CLAVE_ADMIN){alert('Contraseña incorrecta.');return;} document.getElementById('pagina-admin-login').style.display='none'; document.getElementById('pagina-admin').style.display='block'; escucharNube(); renderPedidosAdmin(); verResumenComisiones(); window.scrollTo(0,0); }
+function entrarAdmin(){
+  let email=document.getElementById('admin-correo').value.trim();
+  let pass=document.getElementById('admin-pass').value.trim();
+  if(!email||!pass){alert('Pon correo y contraseña');return;}
+  firebase.auth().signInWithEmailAndPassword(email,pass)
+    .then(()=>{
+      document.getElementById('pagina-admin-login').style.display='none';
+      document.getElementById('pagina-admin').style.display='block';
+      escucharNube(); renderPedidosAdmin(); verResumenComisiones();
+      window.scrollTo(0,0);
+    })
+    .catch((e)=>{alert('❌ Correo o contraseña incorrectos: '+e.message);});
+}
 function volverDeAdminLogin(){document.getElementById('pagina-admin-login').style.display='none';mostrarInicio();}
-function salirAdmin(){document.getElementById('pagina-admin').style.display='none';mostrarInicio();}
+function salirAdmin(){ try{firebase.auth().signOut();}catch(e){} document.getElementById('pagina-admin').style.display='none'; mostrarInicio(); }
 function abrirPanelGestor(){ let u=getUser(); document.getElementById('pagina-tienda').style.display='none'; document.getElementById('pagina-pedido').style.display='none'; document.getElementById('pagina-gestor').style.display='block'; document.getElementById('gestor-nombre').textContent='👤 '+u.nombre+' '+u.apellido; escucharNube(); renderPanelGestor(); window.scrollTo(0,0); }
 function renderPanelGestor(){ let u=getUser(); let nombreCompleto=(u.nombre+' '+u.apellido).toLowerCase(); let misPedidos=getPedidos().filter(p=>(p.gestor||'').toLowerCase()===nombreCompleto); let conf=misPedidos.filter(p=>p.estado==='confirmado'); let pend=misPedidos.filter(p=>p.estado!=='confirmado'); let totalConf=conf.reduce((s,p)=>s+comisionCUP(p),0); let totalPend=pend.reduce((s,p)=>s+comisionCUP(p),0); document.getElementById('gestor-resumen').innerHTML='✅ Confirmado: '+totalConf.toLocaleString()+' CUP | ⏳ Pendiente: '+totalPend.toLocaleString()+' CUP<br>Ventas: '+misPedidos.length; let box=document.getElementById('lista-vales-gestor'); if(!misPedidos.length){box.innerHTML='<div class="info">No tienes vales todavía.</div>';return;} box.innerHTML=misPedidos.map(p=>'<div class="pedido-item"><b>'+p.cliente+'</b> - '+(p.fecha||'')+'<br>Total: $'+(p.total||0).toLocaleString()+' USD | Comisión: '+comisionCUP(p).toLocaleString()+' CUP<br><span class="badge '+(p.estado==='confirmado'?'b-conf':'b-pend')+'">'+(p.estado==='confirmado'?'✅ ENTREGADO - CONFIRMADO POR ADMIN':'⏳ PENDIENTE - ESPERANDO CONFIRMACIÓN')+'</span></div>').join(''); }
 function renderPedidosAdmin(){ let pedidos=getPedidos(); let box=document.getElementById('lista-pedidos-admin'); if(!pedidos.length){box.innerHTML='<div class="info">No hay pedidos todavía. Cuando un gestor haga una venta desde su teléfono, aquí te aparece al instante.</div>';return;} box.innerHTML=pedidos.map(p=>'<div class="pedido-item"><b>'+p.cliente+'</b> - '+(p.fecha||'')+'<br>Gestor: <b>'+p.gestor+'</b><br>Total: <b>$'+(p.total||0).toLocaleString()+' USD</b> | Comisión: <b>'+comisionCUP(p).toLocaleString()+' CUP</b><br><span class="badge '+(p.estado==='confirmado'?'b-conf':'b-pend')+'">'+(p.estado==='confirmado'?'✅ CONFIRMADO':'⏳ PENDIENTE')+'</span><br>'+(p.estado==='pendiente'?'<button class="btn-pedido" style="background:#111" onclick="confirmarPedidoAdmin(\''+(p._id||p.id)+'\')">✅ CONFIRMAR ENTREGA</button>':'')+'<button class="btn-pedido" style="background:#555" onclick="enviarComision(\''+(p._id||p.id)+'\')">📲 ENVIAR COMISIÓN POR WHATSAPP</button></div>').join(''); }
