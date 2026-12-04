@@ -106,7 +106,12 @@ header p{color:#25D366;margin:5px 0 12px}
 <input id="man-gestor" placeholder="Nombre del Gestor (ej: Louis King)"><input id="man-cliente" placeholder="Nombre del Cliente"><input id="man-prod" placeholder="Producto"><input id="man-total" type="number" placeholder="Total USD"><input id="man-com" type="number" placeholder="Comisión CUP - ej: 1200 o 2500">
 <button class="btn-pedido" style="background:#111" onclick="agregarManual()">✅ AGREGAR PEDIDO MANUAL</button>
 <div class="info">💰 Comisión: Equipos chiquitos = 1,200 CUP | Equipos grandes (Nevera, Triciclo, Motorina, Cocina 4 hornillas con horno) = 2,500 CUP. Siempre se paga en CUP.</div>
-<h3 style="text-align:left">📊 Resumen de Comisiones</h3>
+<div style="background:#fff3cd;border:2px solid #ffcc00;border-radius:10px;padding:12px;margin:15px 0">
+<h3 style="margin:0">🧹 Limpieza Semanal</h3>
+<p style="font-size:13px;margin:5px 0">Cuando termines la semana y ya pagaste todo, dale aquí para borrar todos los vales y empezar la semana nueva en cero.</p>
+<button class="btn-pedido" style="background:#dc3545" onclick="borrarSemana()">🗑️ BORRAR TODOS LOS VALES DE LA SEMANA</button>
+</div>
+  <h3 style="text-align:left">📊 Resumen de Comisiones</h3>
 <div id="resumen-comisiones"></div>
 <input id="filtro-gestor" placeholder="Filtrar por Gestor"><button class="btn-pedido" style="background:#ffcc00;color:#111" onclick="verResumenComisiones()">🔍 VER RESUMEN</button>
 </div>
