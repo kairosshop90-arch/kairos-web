@@ -84,7 +84,6 @@ header p{color:#25D366;margin:5px 0 12px}
 <input id="admin-clave" type="password" placeholder="Contraseña de Admin">
 <button class="btn-pedido" style="background:#111" onclick="entrarAdmin()">🔓 ENTRAR AL PANEL</button>
 <button class="btn-pedido" style="background:#555" onclick="volverDeAdminLogin()">← VOLVER</button>
-
 </div>
 
 <div id="pagina-gestor" class="pag pag-wide" style="text-align:center">
@@ -111,7 +110,7 @@ header p{color:#25D366;margin:5px 0 12px}
 <p style="font-size:13px;margin:5px 0">Cuando termines la semana y ya pagaste todo, dale aquí para borrar todos los vales y empezar la semana nueva en cero.</p>
 <button class="btn-pedido" style="background:#dc3545" onclick="borrarSemana()">🗑️ BORRAR TODOS LOS VALES DE LA SEMANA</button>
 </div>
-  <h3 style="text-align:left">📊 Resumen de Comisiones</h3>
+<h3 style="text-align:left">📊 Resumen de Comisiones</h3>
 <div id="resumen-comisiones"></div>
 <input id="filtro-gestor" placeholder="Filtrar por Gestor"><button class="btn-pedido" style="background:#ffcc00;color:#111" onclick="verResumenComisiones()">🔍 VER RESUMEN</button>
 </div>
@@ -161,7 +160,6 @@ header p{color:#25D366;margin:5px 0 12px}
 </div>
 
 <script>
-// ============ TU CONFIG YA PUESTA ============
 const firebaseConfig = {
   apiKey: "AIzaSyBuGHcttC32lo7E06GA219R3LS2NuY01nM",
   authDomain: "kairos-shop-8fcdc.firebaseapp.com",
@@ -171,7 +169,6 @@ const firebaseConfig = {
   appId: "1:545701788139:web:b48a655496a1fadc6081ae",
   measurementId: "G-MD3KET4LE"
 };
-// ==========================================================
 let DB=null;
 try{
   firebase.initializeApp(firebaseConfig);
@@ -184,18 +181,14 @@ try{
 let TASA_USD = 980;
 let TASA_CLA = 913;
 const CLAVE_ADMIN='kairos123';
-// ===== REGLA DE COMISION KAIROS - SIEMPRE EN CUP =====
-// Equipos chiquitos = 1200 CUP | Equipos grandes = 2500 CUP
 const COMISION_CHIQUITO = 1200;
 const COMISION_GRANDE = 2500;
 function esEquipoGrande(nombre){
   let n = (nombre||'').toLowerCase();
-  // Grandes: nevera / refrigerador / frio, triciclo, motorina, cocina de 4 hornillas con horno, exhibidora
   if(n.includes('nevera') || n.includes('refriger') || n.includes('frio') || n.includes('frío')) return true;
   if(n.includes('triciclo')) return true;
   if(n.includes('motorina')) return true;
   if(n.includes('exhibidora')) return true;
-  // Cocina de 4 hornillas con horno - detecta "cocina" + "4"
   if(n.includes('cocina') && n.includes('4')) return true;
   if(n.includes('4 hornillas')) return true;
   return false;
@@ -210,7 +203,6 @@ function calcularComisionCUP(carrito){
   }
   return total;
 }
-// Vales viejos venian en USD (ej: 2.24). Si es menor de 100, era USD, lo convertimos a CUP para mostrarlo bien.
 function comisionCUP(p){
   let c = p.comision || 0;
   if(c > 0 && c < 100) return Math.round(c * 990);
@@ -285,16 +277,13 @@ if(!n||!a||!t){alert('Llena nombre, apellido y teléfono');return;}
 setUser({nombre:n,apellido:a,telefono:t,rol:r});entrarTienda();
 }
 function cambiarUsuario(){localStorage.removeItem('kairos_usuario');document.getElementById('ini-nombre').value='';document.getElementById('ini-apellido').value='';document.getElementById('ini-telefono').value='';mostrarInicio();}
-function entrarTienda(){
+// ===== FUNCION BORRAR SEMANA - AFUERA, SOLA, GLOBAL =====
 async function borrarSemana(){
   alert('Botón tocado - voy a borrar');
   let total = getPedidos().length;
   if(total === 0){ alert('No hay nada que borrar, ya está en cero.'); return; }
-
   if(!confirm('⚠️ ¿SEGURO? Vas a borrar ' + total + ' vales. ¿Ya pagaste todo?')) return;
   if(!confirm('ÚLTIMA VEZ: ¿Borrar TODO y empezar en cero?')) return;
-
-  // 1. Borrar de la nube
   if(DB){
     try{
       let snap = await DB.collection('kairos_pedidos').get();
@@ -304,19 +293,17 @@ async function borrarSemana(){
       alert('Nube borrada: ' + promesas.length + ' vales');
     }catch(e){
       alert('⚠️ ERROR: No pude borrar de la nube. Falta permiso de borrar en Firebase. Error: ' + e.message);
-      console.log(e);
       return;
     }
   }
-
-  // 2. Borrar del teléfono
   localStorage.removeItem('kairos_pedidos');
   TODOS_PEDIDOS = [];
   renderPedidosAdmin();
   verResumenComisiones();
   alert('✅ Semana borrada. Ya estás en cero.');
 }
-  let u=getUser();if(!u){mostrarInicio();return;}
+function entrarTienda(){
+let u=getUser();if(!u){mostrarInicio();return;}
 document.getElementById('pagina-inicio').style.display='none';
 document.getElementById('pagina-admin').style.display='none';
 document.getElementById('pagina-admin-login').style.display='none';
@@ -352,7 +339,7 @@ window.scrollTo(0,0);
 }
 function entrarAdmin(){
 let c=document.getElementById('admin-clave').value.trim();
-if(c!==CLAVE_ADMIN){alert('Contraseña incorrecta. Es kairos123');return;}
+if(c!==CLAVE_ADMIN){alert('Contraseña incorrecta.');return;}
 document.getElementById('pagina-admin-login').style.display='none';
 document.getElementById('pagina-admin').style.display='block';
 escucharNube();renderPedidosAdmin();verResumenComisiones();window.scrollTo(0,0);
@@ -471,7 +458,6 @@ else if(mon.includes('Clasica')) totalTexto=t.clasica.toFixed(2)+' Clasica';
 else if(mon.includes('Euro')) totalTexto=totalUSD+' Euros';
 else totalTexto=totalUSD+' USD';
 let u=getUser();
-// ===== COMISION FIJA EN CUP - 1200 chiquito / 2500 grande =====
 let comision = 0;
 if(u && u.rol==='gestor'){
   comision = calcularComisionCUP(CARRITO);
