@@ -17,6 +17,7 @@ header p{color:#25D366;margin:5px 0 12px}
 .price{font-weight:bold}
 .btn{display:inline-block;background:#25D366;color:#fff;text-decoration:none;padding:8px 18px;border-radius:20px;font-weight:bold;margin-top:5px}
 #sin-resultado{display:none;text-align:center;padding:40px;font-size:18px;color:#555}
+#barra-tasa{background:#25D366;color:#fff;text-align:center;padding:8px;font-size:14px;font-weight:bold}
 #kai-btn{position:fixed;bottom:20px;right:20px;width:65px;height:65px;background:#25D366;border-radius:50%;border:none;font-size:32px;cursor:pointer;box-shadow:0 4px 15px rgba(0,0,0,.3);z-index:9999}
 #kai-chat{position:fixed;bottom:95px;right:20px;width:320px;max-width:90vw;background:#fff;border-radius:15px;box-shadow:0 5px 25px rgba(0,0,0,.3);display:none;flex-direction:column;overflow:hidden;z-index:9999}
 #kai-head{background:#111;color:#fff;padding:12px 15px;display:flex;justify-content:space-between;align-items:center}
@@ -34,6 +35,7 @@ header p{color:#25D366;margin:5px 0 12px}
 </style>
 </head>
 <body>
+<div id="barra-tasa">💵 Cargando tasa... 💶</div>
 <header>
 <h1>KAIROS SHOP</h1>
 <p>Envíos en La Habana • Pide por WhatsApp</p>
@@ -52,8 +54,7 @@ header p{color:#25D366;margin:5px 0 12px}
 <div class="card"><img src="COCINA%202%20HORNILLAS.webp"><h3>Cocina 2 Hornillas</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/15702171840?text=Me interesa la COCINA 2">Pedir</a></div>
 <div class="card"><img src="F26.webp"><h3>F26</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/15702171840?text=Me interesa la F26">Pedir</a></div>
 <div class="card"><img src="FOGON%20DE%20PETRLEO.webp"><h3>Fogón de Petróleo</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/15702171840?text=Me interesa el FOGON">Pedir</a></div>
-<div class="card"><img src="FRIO.webp"><h3>Frío</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/15702171840?text=Me interesa el FRIO">Pedir</a></div>
-<div class="card"><img src="FRIO-1.webp"><h3>Frío 1</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/15702171840?text=Me interesa el FRIO 1">Pedir</a></div>
+<div class="card"><img src="FRIO.webp"><h3>Refrigerador</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/15702171840?text=Me interesa el REFRIGERADOR">Pedir</a></div>
 <div class="card"><img src="JUEGO%20DE%20SARTEN.webp"><h3>Juego de Sartén</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/15702171840?text=Me interesa el SARTEN">Pedir</a></div>
 <div class="card"><img src="OLLA%20DE%20MRICROPRESION.webp"><h3>Olla de Micropresión</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/15702171840?text=Me interesa la OLLA MICRO">Pedir</a></div>
 <div class="card"><img src="OLLA%20MULTIFUNCIOANL%201.webp"><h3>Olla Multifuncional 1</h3><div class="price">Consultar precio</div><a class="btn" href="https://wa.me/15702171840?text=Me interesa la OLLA MULTI 1">Pedir</a></div>
@@ -67,12 +68,14 @@ header p{color:#25D366;margin:5px 0 12px}
 <button id="kai-btn" onclick="toggleKai()">💬</button>
 <div id="kai-chat">
 <div id="kai-head"><div><b>Kai 🤖</b><span>Asistente de KAIROS SHOP • En línea</span></div><span style="cursor:pointer;font-size:22px" onclick="toggleKai()">×</span></div>
-<div id="kai-msgs"><div class="msg bot">¡Hola! Soy Kai 🤖 de KAIROS SHOP. Pregúntame por productos, precios, envíos o cómo pedir. ¿Qué buscas hoy?</div></div>
+<div id="kai-msgs"><div class="msg bot">¡Hola! Soy Kai 🤖 de KAIROS SHOP. Pregúntame por productos, precios, envíos, pagos o la tasa de hoy. ¿Qué buscas?</div></div>
 <div class="quick">
 <button onclick="quickAsk('¿Qué productos tienen?')">Productos</button>
 <button onclick="quickAsk('¿Cuánto cuesta?')">Precios</button>
 <button onclick="quickAsk('¿Hacen envíos?')">Envíos</button>
 <button onclick="quickAsk('¿Cómo pido?')">Cómo pedir</button>
+<button onclick="quickAsk('¿Cómo puedo pagar?')">Pagos</button>
+<button onclick="quickAsk('¿A cómo está el dólar?')">Tasa hoy</button>
 </div>
 <div id="kai-input-area">
 <input id="kai-input" placeholder="Escríbele a Kai..." onkeypress="if(event.key==='Enter') sendKai()">
@@ -81,6 +84,12 @@ header p{color:#25D366;margin:5px 0 12px}
 </div>
 
 <script>
+let TASA_USD = 980;
+let TASA_EUR = 1020;
+function cargarTasa(){
+document.getElementById('barra-tasa').innerHTML = '💵 1 USD = ' + TASA_USD + ' CUP &nbsp;|&nbsp; 💶 1 EUR = ' + TASA_EUR + ' CUP &nbsp;|&nbsp; Fuente: El Toque / CubaDivisa';
+}
+cargarTasa();
 function buscar(){
 let texto = document.getElementById('buscador').value.toLowerCase();
 let cards = document.querySelectorAll('.card');
@@ -113,20 +122,23 @@ box.appendChild(d); box.scrollTop=box.scrollHeight;
 }
 function respuestaKai(q){
 q=q.toLowerCase();
-if(q.includes('hola')||q.includes('buenas')) return '¡Hola! 👋 Soy Kai. Te puedo ayudar a buscar productos, decirte precios y cómo pedir. Escribe por ejemplo: "olla" o "envíos"';
-if(q.includes('producto')||q.includes('tienen')||q.includes('venden')||q.includes('catalogo')) return 'Tenemos: Alarma, Arrocera, Batidoras, Bomba de Agua, Cafetera, Cocinas, Fogón, Frío, Sartén, Ollas (Micropresión, Multifuncional, Presión), TV Royal y más. Usa el buscador 🔍 de arriba.';
+if(q.includes('hola')||q.includes('buenas')) return '¡Hola! 👋 Soy Kai. Te puedo ayudar con productos, precios, pagos, envíos y la tasa de hoy. Escribe "olla", "tasa" o "pagos".';
+if(q.includes('producto')||q.includes('tienen')||q.includes('venden')||q.includes('catalogo')) return 'Tenemos: Alarma, Arrocera, Batidoras, Bomba de Agua, Cafetera, Cocinas, Fogón, Refrigerador, Sartén, Ollas (Micropresión, Multifuncional, Presión), TV Royal y más. Usa el buscador 🔍 de arriba.';
 if(q.includes('precio')||q.includes('cuesta')||q.includes('cuanto')||q.includes('vale')) return 'Los precios son a consultar porque cambian. Dale al botón verde "Pedir" del producto que te gusta y te escriben por WhatsApp con el precio actual.';
 if(q.includes('envio')||q.includes('envío')||q.includes('domicilio')||q.includes('entrega')||q.includes('habana')) return 'Sí, hacemos envíos en La Habana 🚚. Escríbenos por WhatsApp al +1 (570) 217-1840 y coordinamos la entrega.';
 if(q.includes('como pido')||q.includes('cómo pido')||q.includes('pedir')||q.includes('comprar')) return 'Es fácil: 1) Busca el producto con la lupita 🔍 2) Dale a "Pedir" 3) Te abre el WhatsApp con el mensaje listo. ¡Y ya!';
+if(q.includes('pago')||q.includes('pagar')||q.includes('transferencia')||q.includes('efectivo')||q.includes('moneda')||q.includes('cup')||q.includes('mn')||q.includes('usd')) return 'Aceptamos 3 formas de pago 💰: 1) Moneda Nacional (MN) 2) USD 3) Euros. El Euro vale lo mismo que el Dólar: si algo cuesta 100 USD, en euros son 100 €. Si pagas en MN por transferencia, se le suma un 15% al precio. Escríbenos al +1 (570) 217-1840 y te confirmamos el total.';
+if(q.includes('dolar')||q.includes('dólar')||q.includes('tasa')||q.includes('cambio')||q.includes('a como')) return 'Hoy la tasa que usamos es: 💵 1 USD = ' + TASA_USD + ' CUP y 💶 1 EUR = ' + TASA_EUR + ' CUP. Recuerda: el Euro lo cobramos igual que el Dólar, y si pagas en MN por transferencia es +15%.';
+if(q.includes('euro')) return 'El Euro lo cobramos igual que el Dólar. Si algo cuesta 100 USD, en euros son 100 €. Hoy: 1 EUR = ' + TASA_EUR + ' CUP.';
 if(q.includes('olla')) return 'Tenemos varias ollas: Micropresión, Multifuncional 1 y 2, con Tapa y Presión SJT. Escribe "olla" en el buscador de arriba y te salen todas juntas.';
 if(q.includes('cocina')||q.includes('hornilla')) return 'Tenemos Cocina 1 Hornilla Inducción, Cocina 2 Hornillas Inducción y Cocina 2 Hornillas. Busca "cocina" arriba.';
 if(q.includes('batidora')) return 'Tenemos Batidora Roca y Batidora Unizuki. Busca "batidora" en el buscador.';
 if(q.includes('tv')||q.includes('televisor')) return 'Tenemos TV Royal 📺. Busca "tv" arriba y le das a Pedir.';
-if(q.includes('frio')||q.includes('frío')) return 'Tenemos Frío y Frío 1. Busca "frio" arriba.';
+if(q.includes('refrigerador')||q.includes('frio')||q.includes('frío')||q.includes('nevera')) return 'Tenemos Refrigerador. Busca "refrigerador" arriba y le das a Pedir.';
 if(q.includes('whatsapp')||q.includes('numero')||q.includes('número')||q.includes('contacto')) return 'Nuestro WhatsApp es +1 (570) 217-1840. Dale a "Pedir" en cualquier producto y te abre el chat directo.';
 if(q.includes('gracias')) return '¡De nada! 😊 Aquí estoy para lo que necesites.';
 if(q.includes('kai')||q.includes('quien eres')) return 'Soy Kai 🤖, la asistente virtual de KAIROS SHOP. Te ayudo a encontrar productos rápido.';
-return 'Te entiendo. Usa el buscador 🔍 de arriba: escribe "olla", "tv", "cocina" o lo que busques y te sale al momento. O dale a "Pedir" y te atienden por WhatsApp al +1 (570) 217-1840.';
+return 'Te entiendo. Usa el buscador 🔍 de arriba: escribe "olla", "tv", "cocina" o "refrigerador" y te sale al momento. O dale a "Pedir" y te atienden por WhatsApp al +1 (570) 217-1840.';
 }
 </script>
 </body>
