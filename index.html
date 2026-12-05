@@ -59,6 +59,13 @@ header p{color:#25D366;margin:5px 0 12px}
 .sesion-bar{background:#111;color:#fff;padding:10px 14px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;margin:10px 15px;flex-wrap:wrap;gap:8px;font-size:14px}
 .sesion-bar button{border:0;border-radius:8px;padding:8px 12px;cursor:pointer;font-weight:800}
 .estado-nube{font-size:12px;padding:5px 10px;border-radius:20px;display:inline-block;margin:5px}
+/* === CARTEL AGOTADO === */
+.foto-box{ position:relative; overflow:hidden; border-radius:8px; }
+.foto-box img{ width:100%; height:160px; object-fit:cover; border-radius:8px; display:block; }
+.cartel-agotado{ display:none; position:absolute; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.68); color:#fff; font-weight:900; font-size:22px; letter-spacing:2px; align-items:center; justify-content:center; text-align:center; }
+.card.agotado .cartel-agotado{ display:flex; }
+.card.agotado img{ filter:grayscale(100%); }
+.card.agotado .btn{ background:#999 !important; pointer-events:none; }
 </style>
 </head>
 <body>
@@ -96,6 +103,9 @@ header p{color:#25D366;margin:5px 0 12px}
 <h2>👑 Panel Admin - Louis V6 PRUEBA</h2>
 <div id="estado-nube-admin" class="estado-nube" style="background:#fff3cd">🔄 Conectando...</div>
 <button class="btn-pedido" style="background:#555" onclick="salirAdmin()">🚪 Salir del Admin</button>
+<h3 style="text-align:left">🚫 Productos Agotados</h3>
+<p style="font-size:13px">Toca el botón para poner / quitar el cartel de AGOTADO en la foto.</p>
+<div id="lista-agotados-admin"></div>
 <h3 style="text-align:left">📦 Vales / Pedidos - Resumen para Confirmar</h3>
 <p style="font-size:13px">Ahora sí: la venta del gestor en su teléfono aparece aquí al instante.</p>
 <div id="lista-pedidos-admin"></div>
@@ -273,7 +283,7 @@ function entrarAdmin(){
     .then(()=>{
       document.getElementById('pagina-admin-login').style.display='none';
       document.getElementById('pagina-admin').style.display='block';
-      escucharNube(); renderPedidosAdmin(); verResumenComisiones();
+      escucharNube(); renderPedidosAdmin(); verResumenComisiones(); renderListaAgotadosAdmin();
       window.scrollTo(0,0);
     })
     .catch((e)=>{alert('❌ Correo o contraseña incorrectos: '+e.message);});
@@ -290,13 +300,55 @@ function verResumenComisiones(){ let ps=getPedidos(); let filtro=(document.getEl
 function volverTienda(){document.getElementById('pagina-pedido').style.display='none';document.getElementById('pagina-gestor').style.display='none';document.getElementById('pagina-admin').style.display='none';entrarTienda();}
 function cargarTasa(){document.getElementById('texto-tasa').innerHTML='💵 DOLAR: '+TASA_USD+' CUP &nbsp;&nbsp; 💳 TARJETA CLASICA: '+TASA_CLA+' CUP &nbsp;&nbsp; 📡 Fuente: El Toque / CubaDivisa &nbsp;&nbsp; 💵 DOLAR: '+TASA_USD+' CUP &nbsp;&nbsp; 💳 CLASICA: '+TASA_CLA+' CUP &nbsp;&nbsp; 📡 Fuente: El Toque / CubaDivisa';}
 cargarTasa();
-let grid=document.getElementById('grid');
-PRODUCTOS.forEach((pr,i)=>{ CANT_TEMP[i]=1; grid.innerHTML+='<div class="card"><img src="'+pr.img+'" onerror="this.style.display=\'none\'"><h3>'+pr.n+'</h3><div class="price">'+pr.p+' USD</div><div class="cant"><button onclick="cambiarCant('+i+',-1)">-</button><b id="cant-'+i+'">1</b><button onclick="cambiarCant('+i+',1)">+</button></div><button class="btn" onclick="agregar('+i+')">🛒 Agregar al Pedido</button></div>'; });
+
+// === SISTEMA AGOTADO ===
+let AGOTADOS = {};
+try{ AGOTADOS = JSON.parse(localStorage.getItem('kairos_agotados')||'{}') }catch(e){ AGOTADOS={} }
+function guardarAgotados(){ localStorage.setItem('kairos_agotados', JSON.stringify(AGOTADOS)); }
+function renderProductos(){
+  let grid=document.getElementById('grid');
+  grid.innerHTML='';
+  PRODUCTOS.forEach((pr,i)=>{
+    CANT_TEMP[i]=1;
+    let estaAgotado = AGOTADOS[pr.n] ? true : false;
+    grid.innerHTML+=`<div class="card ${estaAgotado?'agotado':''}">
+      <div class="foto-box">
+        <img src="${pr.img}" onerror="this.style.display='none'">
+        <div class="cartel-agotado">AGOTADO</div>
+      </div>
+      <h3>${pr.n}</h3>
+      <div class="price">${pr.p} USD</div>
+      <div class="cant"><button onclick="cambiarCant(${i},-1)">-</button><b id="cant-${i}">1</b><button onclick="cambiarCant(${i},1)">+</button></div>
+      <button class="btn" onclick="agregar(${i})">${estaAgotado?'⛔ AGOTADO':'🛒 Agregar al Pedido'}</button>
+    </div>`;
+  });
+  renderListaAgotadosAdmin();
+}
+function renderListaAgotadosAdmin(){
+  let box = document.getElementById('lista-agotados-admin');
+  if(!box) return;
+  box.innerHTML = PRODUCTOS.map((pr, idx)=>{
+    let esta = AGOTADOS[pr.n] ? true : false;
+    return `<div style="display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid #eee;border-radius:10px;padding:10px;margin:6px 0;text-align:left">
+      <span><b>${pr.n}</b><br><small>${esta?'⛔ AGOTADO':'✅ Disponible'}</small></span>
+      <button onclick="toggleAgotado(${idx})" style="border:none;padding:8px 12px;border-radius:10px;font-weight:bold;cursor:pointer;background:${esta?'#25D366;color:#fff':'#dc3545;color:#fff'}">${esta?'✅ Poner Disponible':'⛔ Poner Agotado'}</button>
+    </div>`;
+  }).join('');
+}
+function toggleAgotado(idx){
+  let nombre = PRODUCTOS[idx].n;
+  if(AGOTADOS[nombre]){ delete AGOTADOS[nombre]; }
+  else{ AGOTADOS[nombre]=true; }
+  guardarAgotados();
+  renderProductos();
+}
+renderProductos();
+
 let sel=document.getElementById('zona');
 MENSAJERIA.forEach(z=>{let o=document.createElement('option');o.text=z[0]+' - '+z[1]+' CUP';o.value=z[0]+' | '+z[1]+' CUP';sel.appendChild(o);});
 let o2=document.createElement('option');o2.text='Fuera de La Habana - Preguntar';o2.value='Fuera de La Habana - Preguntar';sel.appendChild(o2);
 function cambiarCant(i,d){CANT_TEMP[i]=Math.max(1,CANT_TEMP[i]+d);document.getElementById('cant-'+i).innerText=CANT_TEMP[i];}
-function agregar(i){let pr=PRODUCTOS[i];let c=CANT_TEMP[i];if(!CARRITO[pr.n]) CARRITO[pr.n]={p:pr.p,cant:0};CARRITO[pr.n].cant+=c;actualizarCarrito();alert('✅ Agregaste '+c+' x '+pr.n+' al carrito');}
+function agregar(i){let pr=PRODUCTOS[i]; if(AGOTADOS[pr.n]){ alert('⛔ Este producto está AGOTADO'); return; } let c=CANT_TEMP[i];if(!CARRITO[pr.n]) CARRITO[pr.n]={p:pr.p,cant:0};CARRITO[pr.n].cant+=c;actualizarCarrito();alert('✅ Agregaste '+c+' x '+pr.n+' al carrito');}
 function actualizarCarrito(){let total=0;for(let k in CARRITO) total+=CARRITO[k].cant;document.getElementById('num-carrito').innerText=total;}
 function calcularTotales(usd){ let mnEfectivo=usd*(TASA_USD+10); let mnTrans=mnEfectivo*1.15; let clasica=usd*1.20; return {mnEfectivo:mnEfectivo,mnTrans:mnTrans,clasica:clasica}; }
 function actualizarTotal(){ let t=calcularTotales(TOTAL_USD); let moneda=document.getElementById('moneda').value; let texto='🧾 <b>Total productos: '+TOTAL_USD+' USD</b><br>'; texto+='💵 MN en efectivo: '+fmt(t.mnEfectivo)+' CUP<br>'; texto+='💳 MN por Transferencia: '+fmt(t.mnTrans)+' CUP<br>'; texto+='💳 Por Clásica: '+t.clasica.toFixed(2)+' Clásica (1 USD = 1.20 Clásica)<br><br>'; if(moneda.includes('efectivo') && moneda.includes('MN')) texto+='<b>👉 Vas a pagar: '+fmt(t.mnEfectivo)+' CUP</b>'; else if(moneda.includes('Transferencia')) texto+='<b>👉 Vas a pagar: '+fmt(t.mnTrans)+' CUP</b>'; else if(moneda.includes('Clasica')) texto+='<b>👉 Vas a pagar: '+t.clasica.toFixed(2)+' Clásica</b>'; else if(moneda.includes('Euro')) texto+='<b>👉 Vas a pagar: '+TOTAL_USD+' Euros</b>'; else texto+='<b>👉 Vas a pagar: '+TOTAL_USD+' USD</b>'; document.getElementById('total-box').innerHTML=texto; }
