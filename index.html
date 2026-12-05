@@ -202,19 +202,36 @@ if(!img.includes('.')){img=img+'.webp';}
 if(PRODUCTOS.find(x=>x.n.toLowerCase()===n.toLowerCase())){alert('Ya existe un producto con ese nombre: '+n);return;}
 let nuevo={n:n,p:p,img:img,d:d||'Producto de KAIROS SHOP. Pregunta por precio y disponibilidad.'};
 let nuevaLista=[...PRODUCTOS_EXTRA,nuevo];
-// 1. GUARDAR PRIMERO EN ESTE TELEFONO - NO ESPERAR A LA NUBE
 aplicarExtras(nuevaLista);
 document.getElementById('nuevo-nombre').value='';
 document.getElementById('nuevo-precio').value='';
 document.getElementById('nuevo-foto').value='';
 document.getElementById('nuevo-desc').value='';
-// 2. DESPUES INTENTAR LA NUBE, SIN BLOQUEAR
 if(DB){DB.collection('kairos_config').doc('productos').set({lista:nuevaLista}).then(()=>{console.log('Guardado en nube OK');}).catch(e=>{console.log('No se pudo en nube, pero ya quedó en este teléfono',e);});}
 alert('✅ Producto agregado: '+n+' - Ya sale en la tienda');
 }catch(e){alert('Error: '+e.message);}
 }
 async function eliminarProductoExtra(nombre){if(!confirm('¿Borrar '+nombre+' de la tienda?'))return;let nuevaLista=PRODUCTOS_EXTRA.filter(x=>x.n!==nombre);aplicarExtras(nuevaLista);if(DB){DB.collection('kairos_config').doc('productos').set({lista:nuevaLista}).catch(e=>{});}alert('🗑️ Borrado: '+nombre);}
-function renderListaExtraAdmin(){let box=document.getElementById('lista-productos-extra-admin');if(!box)return;if(!PRODUCTOS_EXTRA.length){box.innerHTML='<div class="info">Todavía no has agregado productos desde el Admin.</div>';return;}box.innerHTML=PRODUCTOS_EXTRA.map(pr=>'<div class="pedido-item"><b>'+pr.n+'</b> - $'+pr.p+' USD<br><small>'+pr.d+'</small><br><button class="btn-pedido" style="background:#dc3545;padding:8px;margin-top:8px" onclick="eliminarProductoExtra(\''+pr.n.replace(/'/g,"\\'")+'\')">🗑️ BORRAR ESTE PRODUCTO</button></div>').join('');}
+// --- NUEVO: EDITAR PRECIO ---
+async function editarProductoExtra(nombre){
+  let pr = PRODUCTOS_EXTRA.find(x=>x.n===nombre);
+  if(!pr) return;
+  let nuevo = prompt("Nuevo precio para " + pr.n + ":", pr.p);
+  if(!nuevo) return;
+  nuevo = parseFloat(nuevo);
+  if(!nuevo || nuevo <= 0){ alert("Pon un precio válido"); return; }
+  pr.p = nuevo;
+  let nuevaLista = [...PRODUCTOS_EXTRA];
+  aplicarExtras(nuevaLista);
+  if(DB){ DB.collection('kairos_config').doc('productos').set({lista:nuevaLista}).catch(e=>{}); }
+  alert("✅ Precio cambiado: " + pr.n + " ahora vale $" + nuevo + " USD");
+}
+function renderListaExtraAdmin(){
+  let box=document.getElementById('lista-productos-extra-admin');
+  if(!box) return;
+  if(!PRODUCTOS_EXTRA.length){box.innerHTML='<div class="info">Todavía no has agregado productos desde el Admin.</div>';return;}
+  box.innerHTML=PRODUCTOS_EXTRA.map(pr=>'<div class="pedido-item"><b>'+pr.n+'</b> - $'+pr.p+' USD<br><small>'+pr.d+'</small><br><button class="btn-pedido" style="background:#ffcc00;color:#111;padding:8px;margin-top:8px" onclick="editarProductoExtra(\''+pr.n.replace(/\'/g,"\\'")+'\')">✏️ EDITAR PRECIO</button> <button class="btn-pedido" style="background:#dc3545;padding:8px;margin-top:8px" onclick="eliminarProductoExtra(\''+pr.n.replace(/\'/g,"\\'")+'\')">🗑️ BORRAR ESTE PRODUCTO</button></div>').join('');
+}
 let MENSAJERIA=[["San Miguel",1000],["San Miguel lugares entrincados",1500],["Guanabacoa via blanca, debeche, reparto manana y centro",2000],["Guanabacoa roble, jata, mikito, naranjo",2500],["Guanabacoa puente de santa fe",3000],["Guanabacoa barreras, minas",4000],["Campo Florido",5000],["Regla",2000],["Casa Blanca",2500],["Bahia",2500],["Cojimar y Villa Panamericana",2500],["Alamar",2500],["Alamar zona 17, 18 y micro X",3000],["Camilo",2500],["Cotorro hasta el centro",2500],["Cotorro del centro hasta paradero",3000],["Cotorro Santa Maria del Rosario, al berro, loma de tierra",3500],["Cuatro Caminos Cotorro",4000],["Diez de Octubre vibora, monaco, santo suarez, sevillano",2000],["Lawton",2000],["Arroyo Naranjo mantilla, parraga, palma",2500],["Puente de Calabazar",3000],["Reparto Electrico",2500],["Managua",4000],["Las Guasimas",3500],["Centro Habana",2000],["Habana Vieja",2000],["Cerro",2000],["Cerro casino deportivo, ayestaran, boyero y camaguey",2500],["Vedado",2000],["Plaza",2000],["Playa antes del paradero",3000],["Playa despues del paradero",3500],["Jaimanita",4000],["Santa Fe Playa",4500],["Marianao",3500],["La Lisa hasta calle 222",3500],["La Lisa despues de calle 222",4000],["Altura de La Lisa",3500],["Punta Brava",5000],["Valle Grande",5000],["Arroyo Arena",4500],["San Agustin",4000],["Guanabo",6000],["Cien y Aldabo",3000],["Boyeros Alta Habana",3000],["Boyeros demas lugares",4000],["Santiago de las Vegas",4500],["Wajay",5000],["El Chico",5000]];
 let CARRITO={};let CANT_TEMP={};let TOTAL_USD=0;let TODOS_PEDIDOS=[];let ESCUCHANDO=false;let INICIO_SEMANA=parseInt(localStorage.getItem('kairos_inicio_semana')||'0');
 function getUser(){try{return JSON.parse(localStorage.getItem('kairos_usuario')||'null')}catch(e){return null}}
