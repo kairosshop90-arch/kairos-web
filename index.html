@@ -301,28 +301,27 @@ function volverTienda(){document.getElementById('pagina-pedido').style.display='
 function cargarTasa(){document.getElementById('texto-tasa').innerHTML='💵 DOLAR: '+TASA_USD+' CUP &nbsp;&nbsp; 💳 TARJETA CLASICA: '+TASA_CLA+' CUP &nbsp;&nbsp; 📡 Fuente: El Toque / CubaDivisa &nbsp;&nbsp; 💵 DOLAR: '+TASA_USD+' CUP &nbsp;&nbsp; 💳 CLASICA: '+TASA_CLA+' CUP &nbsp;&nbsp; 📡 Fuente: El Toque / CubaDivisa';}
 cargarTasa();
 
-// === SISTEMA AGOTADO ===
+// === SISTEMA AGOTADO EN LA NUBE ===
 let AGOTADOS = {};
 try{ AGOTADOS = JSON.parse(localStorage.getItem('kairos_agotados')||'{}') }catch(e){ AGOTADOS={} }
-function guardarAgotados(){ localStorage.setItem('kairos_agotados', JSON.stringify(AGOTADOS)); }
-function renderProductos(){
-  let grid=document.getElementById('grid');
-  grid.innerHTML='';
-  PRODUCTOS.forEach((pr,i)=>{
-    CANT_TEMP[i]=1;
-    let estaAgotado = AGOTADOS[pr.n] ? true : false;
-    grid.innerHTML+=`<div class="card ${estaAgotado?'agotado':''}">
-      <div class="foto-box">
-        <img src="${pr.img}" onerror="this.style.display='none'">
-        <div class="cartel-agotado">AGOTADO</div>
-      </div>
-      <h3>${pr.n}</h3>
-      <div class="price">${pr.p} USD</div>
-      <div class="cant"><button onclick="cambiarCant(${i},-1)">-</button><b id="cant-${i}">1</b><button onclick="cambiarCant(${i},1)">+</button></div>
-      <button class="btn" onclick="agregar(${i})">${estaAgotado?'⛔ AGOTADO':'🛒 Agregar al Pedido'}</button>
-    </div>`;
+
+function guardarAgotados(){
+  localStorage.setItem('kairos_agotados', JSON.stringify(AGOTADOS));
+  // Guardar en la nube para que lo vean todos los clientes
+  if(DB){
+    DB.collection('kairos_config').doc('agotados').set({ lista: AGOTADOS }).catch(e=>console.log('Error nube agotados', e));
+  }
+}
+
+// Escuchar la nube: si el admin lo pone agotado, al cliente le sale al instante
+if(DB){
+  DB.collection('kairos_config').doc('agotados').onSnapshot(doc=>{
+    if(doc.exists && doc.data().lista){
+      AGOTADOS = doc.data().lista;
+      localStorage.setItem('kairos_agotados', JSON.stringify(AGOTADOS));
+      renderProductos();
+    }
   });
-  renderListaAgotadosAdmin();
 }
 function renderListaAgotadosAdmin(){
   let box = document.getElementById('lista-agotados-admin');
