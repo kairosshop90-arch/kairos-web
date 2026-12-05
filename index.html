@@ -65,6 +65,7 @@ header p{color:#25D366;margin:5px 0 12px}
 .card.agotado .cartel-agotado{display:flex}
 .card.agotado img{filter:grayscale(100%)}
 .card.agotado .btn{background:#999!important;pointer-events:none}
+.input-precio{width:80px!important;padding:8px!important;font-size:15px!important;font-weight:bold;text-align:center}
 </style>
 </head>
 <body>
@@ -110,7 +111,7 @@ header p{color:#25D366;margin:5px 0 12px}
 <input id="nuevo-desc" placeholder="Características - Ej: Batería litio, 60km, 110V">
 <button class="btn-pedido" style="background:#25D366" onclick="agregarProductoAdmin()">✅ AGREGAR PRODUCTO A LA TIENDA</button>
 <h3 style="text-align:left">✏️ EDITAR PRECIO - TODOS LOS PRODUCTOS</h3>
-<p style="font-size:13px;text-align:left">Aquí puedes cambiar el precio de CUALQUIER producto, incluso Nevera, TV, Ventilador, etc. Se cambia al instante para todos.</p>
+<p style="font-size:13px;text-align:left">Escribe el precio nuevo en la cajita y dale a GUARDAR. Sin ventanita, directo.</p>
 <div id="lista-editar-todos"></div>
 <h3 style="text-align:left">🗑️ Productos Agregados desde el Admin</h3>
 <div id="lista-productos-extra-admin"></div>
@@ -247,23 +248,23 @@ function eliminarProductoExtraIdx(idx){
   alert('🗑️ Borrado: '+nombre);
 }
 window.eliminarProductoExtraIdx = eliminarProductoExtraIdx;
-// --- EDITAR PRECIO ARREGLADO - USA INDICE, NO NOMBRE ---
-window.editarPrecioTodos = function(idx){
+// --- NUEVO SISTEMA SIN PROMPT - CON CAJITA ---
+window.guardarPrecioTodos = function(idx){
   try{
     var pr = PRODUCTOS[idx];
     if(!pr){ alert('No se encontró el producto'); return; }
-    var nuevo = prompt("Nuevo precio para " + pr.n + " (actual: $" + pr.p + "):", pr.p);
-    if(nuevo===null || nuevo==="") return;
-    nuevo = parseFloat(nuevo);
-    if(!nuevo || nuevo <= 0){ alert("Pon un precio válido"); return; }
+    var input = document.getElementById('input-precio-'+idx);
+    if(!input){ alert('No se encontró la cajita'); return; }
+    var nuevo = parseFloat(input.value);
+    if(!nuevo || nuevo <= 0){ alert("Pon un precio válido, ej: 30"); return; }
     PRECIOS_EDITADOS[pr.n]=nuevo;
     localStorage.setItem('kairos_precios_editados',JSON.stringify(PRECIOS_EDITADOS));
     reconstruirProductos(); renderProductos(); renderListaEditarTodos(); renderListaExtraAdmin();
     if(DB){ DB.collection('kairos_config').doc('precios').set({mapa:PRECIOS_EDITADOS}).catch(function(e){console.log(e);}); }
-    alert("✅ Precio cambiado: " + pr.n + " ahora vale $" + nuevo + " USD");
-  }catch(e){ alert("Error al editar: "+e.message); }
+    alert("✅ Listo: " + pr.n + " ahora vale $" + nuevo + " USD");
+  }catch(e){ alert("Error: "+e.message); }
 };
-window.editarProductoExtra = window.editarPrecioTodos;
+window.editarPrecioTodos = window.guardarPrecioTodos;
 function renderListaEditarTodos(){
   var box=document.getElementById('lista-editar-todos');
   if(!box) return;
@@ -271,7 +272,7 @@ function renderListaEditarTodos(){
   var html='';
   for(var i=0;i<PRODUCTOS.length;i++){
     var pr=PRODUCTOS[i];
-    html+='<div class="pedido-item" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span><b>'+pr.n+'</b><br>$'+pr.p+' USD</span><button class="btn-pedido" style="background:#ffcc00;color:#111;padding:8px 14px;margin:0;width:auto" onclick="editarPrecioTodos('+i+')">✏️ EDITAR</button></div>';
+    html+='<div class="pedido-item"><b>'+pr.n+'</b><br><div style="display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap"><span>$</span><input id="input-precio-'+i+'" class="input-precio" type="number" value="'+pr.p+'"><button class="btn-pedido" style="background:#25D366;padding:10px 14px;margin:0;width:auto" onclick="guardarPrecioTodos('+i+')">✅ GUARDAR</button></div></div>';
   }
   box.innerHTML=html;
 }
@@ -283,9 +284,7 @@ function renderListaExtraAdmin(){
   for(var j=0;j<PRODUCTOS_EXTRA.length;j++){
     var prExtra=PRODUCTOS_EXTRA[j];
     var precioActual = PRECIOS_EDITADOS[prExtra.n]!==undefined ? PRECIOS_EDITADOS[prExtra.n] : prExtra.p;
-    var idxEnTodos = -1;
-    for(var k=0;k<PRODUCTOS.length;k++){ if(PRODUCTOS[k].n===prExtra.n){ idxEnTodos=k; break; } }
-    html+='<div class="pedido-item"><b>'+prExtra.n+'</b> - $'+precioActual+' USD<br><small>'+prExtra.d+'</small><br><button class="btn-pedido" style="background:#ffcc00;color:#111;padding:8px;margin-top:8px" onclick="editarPrecioTodos('+idxEnTodos+')">✏️ EDITAR PRECIO</button> <button class="btn-pedido" style="background:#dc3545;padding:8px;margin-top:8px" onclick="eliminarProductoExtraIdx('+j+')">🗑️ BORRAR ESTE PRODUCTO</button></div>';
+    html+='<div class="pedido-item"><b>'+prExtra.n+'</b> - $'+precioActual+' USD<br><small>'+prExtra.d+'</small><br><button class="btn-pedido" style="background:#dc3545;padding:8px;margin-top:8px" onclick="eliminarProductoExtraIdx('+j+')">🗑️ BORRAR ESTE PRODUCTO</button><div style="font-size:12px;color:#666;margin-top:4px">Para cambiar su precio usa la lista de arriba 👆</div></div>';
   }
   box.innerHTML=html;
 }
