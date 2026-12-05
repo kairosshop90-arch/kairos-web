@@ -102,7 +102,14 @@ header p{color:#25D366;margin:5px 0 12px}
 <h2>👑 Panel Admin - Louis V6 PRUEBA</h2>
 <div id="estado-nube-admin" class="estado-nube" style="background:#fff3cd">🔄 Conectando...</div>
 <button class="btn-pedido" style="background:#555" onclick="salirAdmin()">🚪 Salir del Admin</button>
-<h3 style="text-align:left">🚫 Productos Agotados</h3>
+<h3 style="text-align:left">➕ Agregar Producto Nuevo</h3>
+<input id="nuevo-nombre" placeholder="Nombre - Ej: Triciclo Eléctrico">
+<input id="nuevo-precio" type="number" placeholder="Precio USD - Ej: 850">
+<input id="nuevo-foto" placeholder="Nombre de la foto - Ej: TRICICLO.webp">
+<input id="nuevo-desc" placeholder="Características - Ej: Batería litio, 60km">
+<button class="btn-pedido" style="background:#25D366" onclick="agregarProductoAdmin()">✅ AGREGAR PRODUCTO A LA TIENDA</button>
+<div class="info">Primero sube la foto a GitHub con ese mismo nombre, después lo agregas aquí.</div>
+  <h3 style="text-align:left">🚫 Productos Agotados</h3>
 <p style="font-size:13px">Toca el botón para poner / quitar el cartel de AGOTADO en la foto.</p>
 <div id="lista-agotados-admin"></div>
 <h3 style="text-align:left">📦 Vales / Pedidos - Resumen para Confirmar</h3>
