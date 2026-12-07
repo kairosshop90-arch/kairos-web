@@ -43,6 +43,8 @@ small{color:#666}
 .totalRecoger{background:#0a7a42;color:#fff;padding:14px;border-radius:12px;text-align:center;font-size:17px;font-weight:bold;margin:10px 0;line-height:1.5}
 .vueltoBox{background:#fff3cd;padding:12px;border-radius:10px;border:1px solid #ffcc00;margin:10px 0}
 .fechaBox{background:#111;color:#fff;padding:10px;border-radius:10px;text-align:center;font-weight:bold}
+.finalizarTop{background:#0a7a42;color:#fff;padding:14px;border-radius:12px;text-align:center;font-weight:bold;font-size:17px;margin-bottom:10px}
+.finalizarTop button{width:100%;padding:13px;border:0;border-radius:9px;background:#fff;color:#0a7a42;font-weight:bold;font-size:17px;margin-top:6px}
 </style>
 </head>
 <body>
@@ -55,7 +57,14 @@ small{color:#666}
 </div>
 
 <div id="vistaCatalogo">
-<p style="text-align:center"><small>👋 Bienvenido a KAIROS. Mira el catálogo, agrega al carrito y finaliza tu pedido.</small></p>
+<p style="text-align:center"><small>👋 Bienvenido a KAIROS. Mira el catálogo, agrega al carrito y cuando termines dale FINALIZAR PEDIDO arriba.</small></p>
+
+<!-- BOTON FINALIZAR ARRIBA - SOLO SALE CUANDO YA HAY ALGO EN EL CARRITO -->
+<div id="btnFinalizarTop" class="finalizarTop hidden">
+<span id="textoFinalizarTop">🛒 Tienes 0 productos</span>
+<button onclick="irAFinalizar()">✅ FINALIZAR PEDIDO →</button>
+</div>
+
 <div id="barraCat" class="top"></div>
 <div id="lista"></div>
 <div id="avisoGestor" class="hidden" style="text-align:center;background:#e7f8ee;padding:10px;border-radius:10px"><b>✅ Estás como Gestor: <span id="nombreGestorCat"></span></b><br><small>Tus ventas se guardan con tu nombre.</small></div>
@@ -139,6 +148,7 @@ small{color:#666}
 </div>
 </div>
 
+<!-- HOJA DE PEDIDO - EMPIEZA OCULTA, SOLO SE ABRE AL DAR FINALIZAR -->
 <div id="overlayPedido" class="overlay hidden" onclick="if(event.target===this) cerrarPedido()">
 <div class="sheet">
 <div class="sheetHeader"><h3>📋 Hoja de Pedido</h3><button onclick="cerrarPedido()">X</button></div>
@@ -214,12 +224,17 @@ let tasa = parseFloat(localStorage.getItem('kairos_tasa')) || 980;
 let mensajeria = JSON.parse(localStorage.getItem('kairos_mensajeria')) || {
 'Centro Habana':300,'Habana Vieja':300,'Plaza de la Revolución':350,'Vedado':350,'Boyeros':600,'Arroyo Naranjo':500,'10 de Octubre':400,'Cerro':400,'Marianao':500,'Playa':500,'La Lisa':600,'Guanabacoa':500,'Regla':500,'San Miguel del Padrón':500,'Cotorro':600,'Habana del Este':600
 };
-let carrito = [];
+let carrito = JSON.parse(localStorage.getItem('kairos_carrito')) || [];
 let ventas = JSON.parse(localStorage.getItem('kairos_ventas')) || [];
 let gestorActual = JSON.parse(localStorage.getItem('kairos_gestor_actual')) || null;
 let adminActual = JSON.parse(localStorage.getItem('kairos_admin_actual')) || null;
 let filtroActual='Todos';
 function tasaFinal(){ return tasa + 10; }
+function fechaHoyTexto(){
+let h=new Date();
+return h.getDate()+'/'+(h.getMonth()+1)+'/'+h.getFullYear();
+}
+function guardarCarrito(){ localStorage.setItem('kairos_carrito', JSON.stringify(carrito)); }
 
 function irA(vista){
 document.getElementById('vistaCatalogo').classList.add('hidden');
@@ -286,19 +301,26 @@ let p=productos[i];
 let existe=carrito.find(c=>c.nombre===p.nombre);
 if(existe){existe.cant++;}
 else{carrito.push({nombre:p.nombre,precio:p.precio,foto:p.foto,cant:1});}
-actualizarCarritoFlotante();mostrar(filtroActual);
+guardarCarrito(); actualizarCarritoFlotante();mostrar(filtroActual);
 }
 function cambiarCantCarrito(idx,delta){
 carrito[idx].cant+=delta;
 if(carrito[idx].cant<=0) carrito.splice(idx,1);
-actualizarCarritoFlotante();renderCarrito();
+guardarCarrito(); actualizarCarritoFlotante();renderCarrito();
 }
 function actualizarCarritoFlotante(){
 let totalCant=carrito.reduce((a,b)=>a+b.cant,0);
 let totalUSD=carrito.reduce((a,b)=>a+b.precio*b.cant,0);
 let barra=document.getElementById('barraCarrito');
-if(totalCant>0){barra.classList.remove('hidden');document.getElementById('textoCarrito').innerText=`🛒 Carrito (${totalCant}) • $${totalUSD} USD`;}
-else{barra.classList.add('hidden');}
+let btnTop=document.getElementById('btnFinalizarTop');
+if(totalCant>0){
+barra.classList.remove('hidden');document.getElementById('textoCarrito').innerText=`🛒 Carrito (${totalCant}) • $${totalUSD} USD`;
+btnTop.classList.remove('hidden');document.getElementById('textoFinalizarTop').innerText=`🛒 Tienes ${totalCant} productos • $${totalUSD} USD - Cuando termines, dale FINALIZAR`;
+}
+else{
+barra.classList.add('hidden');
+btnTop.classList.add('hidden');
+}
 }
 function abrirCarrito(){document.getElementById('overlayCarrito').classList.remove('hidden');renderCarrito();}
 function cerrarCarrito(){document.getElementById('overlayCarrito').classList.add('hidden');}
@@ -309,18 +331,17 @@ html+=`<div class="cartItem"><img src="${encodeURI(c.foto)}" onerror="this.src='
 });
 document.getElementById('itemsCarrito').innerHTML=html||'<p>No hay productos.</p>';
 }
-function vaciarCarrito(){carrito=[];actualizarCarritoFlotante();renderCarrito();mostrar(filtroActual);}
+function vaciarCarrito(){carrito=[];guardarCarrito();actualizarCarritoFlotante();renderCarrito();mostrar(filtroActual);}
 function agregarOtroTel(){
 let div=document.createElement('div');
 div.innerHTML=`<input class="otroTel" placeholder="Otro número o fijo">`;
 document.getElementById('otrosTels').appendChild(div);
 }
 function irAFinalizar(){
-if(carrito.length===0) return alert('El carrito está vacío');
+if(carrito.length===0){ alert('Primero agrega productos al carrito. Todavía no has terminado de ver el catálogo.'); return; }
 cerrarCarrito();
 document.getElementById('overlayPedido').classList.remove('hidden');
-let hoy=new Date();
-document.getElementById('fechaDia').innerText='📅 Fecha del día: '+hoy.toLocaleDateString('es-CU',{day:'2-digit',month:'long',year:'numeric'});
+document.getElementById('fechaDia').innerText='📅 Fecha del día: '+fechaHoyTexto();
 let totalUSD=carrito.reduce((a,b)=>a+b.precio*b.cant,0);
 let detalle=carrito.map(c=>`<div class="row"><span>${c.cant}x ${c.nombre}</span><b>$${c.precio*c.cant} USD</b></div>`).join('');
 document.getElementById('resumenPedido').innerHTML=`<div class="totalBox"><h3 style="margin:0">Pedido</h3>${detalle}<hr><div class="row"><span><b>Total productos:</b></span><b>$${totalUSD} USD</b></div></div>`;
@@ -328,7 +349,8 @@ document.getElementById('totalUSDTexto').innerText='$'+totalUSD+' USD';
 document.getElementById('pagaUSD').value=0;
 document.getElementById('daUSD').value=0;
 document.getElementById('daCUP').value=0;
-document.getElementById('pFechaEntrega').value=hoy.toISOString().split('T')[0];
+let hoy=new Date();
+document.getElementById('pFechaEntrega').value=hoy.getFullYear()+'-'+String(hoy.getMonth()+1).padStart(2,'0')+'-'+String(hoy.getDate()).padStart(2,'0');
 calcularTodo();
 }
 function cerrarPedido(){document.getElementById('overlayPedido').classList.add('hidden');}
@@ -381,15 +403,15 @@ let notas=document.getElementById('pNotas').value;
 let pago=calcularTodo();
 let detalle=carrito.map(c=>`- ${c.cant}x ${c.nombre} $${c.precio} c/u = $${c.precio*c.cant} USD`).join('\n');
 let quien=gestorActual?`Gestor: ${gestorActual.nombre} (${gestorActual.telefono})`:`Cliente directo desde catálogo`;
-let hoy=new Date().toLocaleDateString();
+let hoy=fechaHoyTexto();
 let msg=`🛒 NUEVO PEDIDO KAIROS\n📅 Fecha: ${hoy}\n\n${quien}\nCliente: ${nombre}\nTeléfono: ${tel}\nOtros teléfonos: ${otros||'-'}\nMunicipio: ${muni}\nDirección: ${dir}\nFecha entrega: ${fechaEntrega||'A coordinar'}\nNotas: ${notas||'-'}\n\nPRODUCTOS:\n${detalle}\n\nTOTAL PRODUCTOS: $${pago.totalUSD} USD\nPAGA EN USD: $${pago.pagaUSD} USD\nRESTO EN USD: $${pago.restoUSD} USD\nRESTO EN CUP: $${pago.restoCUP.toLocaleString()} CUP (${pago.restoUSD} x ${tasaFinal()} = ${tasa}+10)\nMENSAJERÍA (${muni}): $${pago.costoMensajeria.toLocaleString()} CUP\n\n✅ ${pago.totalRecogerTexto}\n\n💵 VA A DAR: $${pago.daUSD} USD + $${document.getElementById('daCUP').value||0} CUP\n🔄 VUELTO: $${pago.vueltoCUP.toLocaleString()} CUP = $${pago.vueltoUSD.toFixed(2)} USD\n\n⚠️ No quedó guardado en la página, solo llega por WhatsApp.`;
 window.open('https://wa.me/535XXXXXXX?text='+encodeURIComponent(msg),'_blank');
 if(gestorActual){
-ventas.push({producto:carrito.map(c=>c.cant+'x '+c.nombre).join(', '),total:pago.totalUSD,totalCUP:pago.restoCUP,vendedor:gestorActual.nombre,fecha:new Date().toLocaleDateString()});
+ventas.push({producto:carrito.map(c=>c.cant+'x '+c.nombre).join(', '),total:pago.totalUSD,totalCUP:pago.restoCUP,vendedor:gestorActual.nombre,fecha:fechaHoyTexto()});
 localStorage.setItem('kairos_ventas',JSON.stringify(ventas));
 actualizarGestor();
 }
-carrito=[];actualizarCarritoFlotante();cerrarPedido();mostrar(filtroActual);
+carrito=[];guardarCarrito();actualizarCarritoFlotante();cerrarPedido();mostrar(filtroActual);
 alert('Pedido enviado por WhatsApp.');
 }
 function registrarGestor(){let n=document.getElementById('gNombre').value,t=document.getElementById('gTel').value,p=document.getElementById('gPass').value;if(!n||!t||!p) return alert('Llena todo');let users=JSON.parse(localStorage.getItem('kairos_gestores'))||[];users.push({nombre:n,telefono:t,pass:p});localStorage.setItem('kairos_gestores',JSON.stringify(users));gestorActual={nombre:n,telefono:t};localStorage.setItem('kairos_gestor_actual',JSON.stringify(gestorActual));alert('Gestor registrado: '+n);irA('gestor');}
