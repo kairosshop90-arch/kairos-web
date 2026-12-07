@@ -2,158 +2,172 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KAIROS SHOP - Oficial</title>
-<!-- SEGURIDAD: Solo permite scripts e imágenes de tu misma página -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none';">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KAIROS - Catálogo</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}
-body{margin:0;background:#f4f4f4;padding-bottom:90px}
-header{background:#111;color:#fff;padding:16px;text-align:center}
-header h1{margin:0;font-size:22px;letter-spacing:2px}
-header p{margin:4px 0 0;font-size:13px;color:#ccc}
-.aviso{background:#fff3cd;color:#856404;padding:10px 12px;font-size:13px;text-align:center;border-bottom:1px solid #ffe08a}
-.grid{padding:12px;display:grid;gap:14px}
-.card{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.1)}
-.card img{width:100%;height:220px;object-fit:cover;display:block;background:#ddd}
-.info{padding:12px}
-.info h2{margin:0 0 4px;font-size:17px}
-.info p{margin:0;color:#555;font-size:13px}
-.price-row{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
-.price{font-size:20px;font-weight:bold}
-.comision{background:#e8f5e9;color:#1b5e20;padding:4px 8px;border-radius:20px;font-size:12px;font-weight:bold}
-.btn{width:100%;margin-top:10px;background:#25D366;border:0;padding:13px;border-radius:10px;font-size:16px;font-weight:bold;cursor:pointer}
-.disponible{color:#2e7d32;font-size:12px;font-weight:bold}
-.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;overflow:auto}
-.modal-box{background:#fff;margin:20px auto;padding:18px;border-radius:14px;max-width:420px}
-.modal-box h3{margin-top:0}
-.modal-box input,.modal-box textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ddd;border-radius:8px;font-size:15px}
-.close{float:right;font-size:22px;cursor:pointer}
-.send{background:#25D366;border:0;width:100%;padding:14px;border-radius:10px;font-size:17px;font-weight:bold;margin-top:10px}
-#samiBtn{position:fixed;bottom:16px;right:16px;background:#111;color:#fff;border:0;padding:14px 18px;border-radius:30px;font-weight:bold;box-shadow:0 4px 12px rgba(0,0,0,.3);z-index:30;cursor:pointer}
-#samiChat{display:none;position:fixed;bottom:80px;right:12px;left:12px;max-width:380px;margin-left:auto;background:#fff;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.3);z-index:30;overflow:hidden}
-.sami-head{background:#111;color:#fff;padding:12px;font-weight:bold}
-.sami-body{padding:12px;max-height:300px;overflow:auto;font-size:14px}
-.sami-msg{background:#f1f1f1;padding:9px 11px;border-radius:10px;margin-bottom:8px;white-space:pre-line}
-.sami-opt{width:100%;text-align:left;background:#eef;border:1px solid #ddd;padding:10px;border-radius:10px;margin:5px 0;cursor:pointer}
-.priv{font-size:11px;color:#666;text-align:center;padding:10px}
+body{margin:0;background:#f6f6f6;padding:12px}
+h1{text-align:center;color:#0a7a42;margin:5px}
+.card{background:#fff;border-radius:12px;padding:12px;margin-bottom:12px}
+.card img{width:100%;height:190px;object-fit:cover;border-radius:10px;background:#eee}
+input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:9px}
+.btn{width:100%;padding:13px;border:0;border-radius:9px;background:#0a7a42;color:#fff;font-weight:bold;font-size:16px}
+.btn2{background:#111}
+.row{display:flex;justify-content:space-between;align-items:center}
+.badge{background:#e7f8ee;color:#0a7a42;padding:4px 8px;border-radius:20px;font-weight:bold;font-size:13px}
+.agotado{background:#ffe9e9;color:#c00}
+.hidden{display:none}
+.top{display:flex;gap:6px;margin-bottom:10px}
+.top button{flex:1;padding:10px;border:0;border-radius:8px;background:#ddd;font-weight:bold}
+.top button.on{background:#0a7a42;color:#fff}
+#preview{width:100%;height:160px;object-fit:cover;border-radius:10px;background:#eee;display:none;margin-top:6px}
+small{color:#666}
 </style>
 </head>
 <body>
 
-<header>
-<h1>KAIROS SHOP</h1>
-<p>Catálogo para Gestores • Pedidos por WhatsApp</p>
-</header>
-
-<div class="aviso">⚠️ ÚNICO NÚMERO OFICIAL: +1 (570) 217-1840<br>No hagas pedidos a ningún otro número.</div>
-
-<div class="grid">
-
-<div class="card">
-<img src="licuadora.jpg" alt="Licuadora DESMATT">
-<div class="info">
-<span class="disponible">● DISPONIBLE</span>
-<h2>Licuadora DESMATT 2en1</h2>
-<p>Vaso de Cristal • 5 Velocidades + Pulso • Acero Inoxidable</p>
-<div class="price-row"><span class="price">28 USD</span><span class="comision">Ganas: 1500 CUP</span></div>
-<button class="btn" onclick="abrirPedido('Licuadora DESMATT 2en1','28 USD')">HACER PEDIDO →</button>
-</div>
+<!-- REGISTRO -->
+<div id="pReg" class="card">
+<h1>KAIROS</h1>
+<p style="text-align:center"><small>Catálogo ligero • Fotos WEBP • Rápido</small></p>
+<h3>Regístrate</h3>
+<input id="rNombre" placeholder="Tu nombre">
+<input id="rTel" placeholder="Tu teléfono / WhatsApp">
+<select id="rRol"><option value="Cliente">Soy Cliente</option><option value="Gestor">Soy Gestor</option><option value="Admin">Soy Administrador</option></select>
+<input id="rPass" type="password" placeholder="Crea tu contraseña">
+<button class="btn" onclick="registrar()">REGISTRARME Y ENTRAR</button>
+<p style="text-align:center"><small>¿Ya tienes cuenta? <a href="#" onclick="showLogin()">Entrar</a></small></p>
 </div>
 
-<div class="card">
-<img src="olla.jpg" alt="Olla Estelectric">
-<div class="info">
-<span class="disponible">● DISPONIBLE</span>
-<h2>Olla Eléctrica Estelectric 7L</h2>
-<p>1000W • 110V • 7 Litros • Ideal para la casa</p>
-<div class="price-row"><span class="price">48 USD</span><span class="comision">Ganas: 1500 CUP</span></div>
-<button class="btn" onclick="abrirPedido('Olla Eléctrica Estelectric 7L','48 USD')">HACER PEDIDO →</button>
-</div>
-</div>
-
-<div class="card">
-<img src="bomba.jpg" alt="Bomba de Agua">
-<div class="info">
-<span class="disponible">● DISPONIBLE</span>
-<h2>Bomba de Agua 1/2 HP</h2>
-<p>Sube agua rápido • Motor de Cobre • Para casa y tanque</p>
-<div class="price-row"><span class="price">34 USD</span><span class="comision">Ganas: 1500 CUP</span></div>
-<button class="btn" onclick="abrirPedido('Bomba de Agua 1/2 HP','34 USD')">HACER PEDIDO →</button>
-</div>
+<!-- LOGIN -->
+<div id="pLog" class="card hidden">
+<h1>KAIROS</h1>
+<h3>Entrar</h3>
+<input id="lTel" placeholder="Tu teléfono">
+<input id="lPass" type="password" placeholder="Tu contraseña">
+<button class="btn" onclick="login()">ENTRAR</button>
+<p style="text-align:center"><small><a href="#" onclick="showReg()">Volver a registro</a></small></p>
 </div>
 
+<!-- CATALOGO -->
+<div id="pCat" class="hidden">
+<h1>KAIROS CATÁLOGO</h1>
+<p style="text-align:center"><small id="saludo"></small> • <a href="#" onclick="salir()">Salir</a></p>
+<div class="top"><button class="on" onclick="filtrar('Todos',this)">Todos</button><button onclick="filtrar('Comida',this)">Comida</button><button onclick="filtrar('Hogar',this)">Hogar</button><button onclick="filtrar('Aseo',this)">Aseo</button></div>
+<div id="lista"></div>
+
+<!-- PANEL ADMIN -->
+<div id="panelAdmin" class="card hidden">
+<h3>Panel Admin 👑 - Agregar Producto</h3>
+<input id="nNombre" placeholder="Nombre: Ej: Arrocera" oninput="autoFoto()">
+<input id="nPrecio" type="number" placeholder="Precio: Ej: 4500">
+<textarea id="nCarac" placeholder="Características: Ej: Arrocera Oster 1.8L, nueva"></textarea>
+<input id="nCant" type="number" placeholder="Cantidad: Ej: 5">
+<select id="nCat"><option>Comida</option><option>Hogar</option><option>Aseo</option></select>
+<input id="nFoto" placeholder="Foto en catalogo: Ej: arrocera.webp" oninput="previewFoto()">
+<img id="preview" src="">
+<p><small>La foto tiene que estar ya en la carpeta <b>catalogo/</b> en GitHub con ese mismo nombre. Ej: <b>catalogo/arrocera.webp</b></small></p>
+<button class="btn" onclick="agregar()">+ GUARDAR PRODUCTO</button>
+<button class="btn btn2" onclick="borrarTodo()" style="margin-top:6px">Borrar todos los productos de prueba</button>
 </div>
 
-<div class="modal" id="modal">
-<div class="modal-box">
-<span class="close" onclick="cerrar()">×</span>
-<h3 id="tituloPedido">Hacer Pedido</h3>
-<!-- ARREGLO: Ya NO se pide carnet aquí. Se pide solo en privado por WhatsApp después de confirmar -->
-<input id="nombre" placeholder="Nombre *" maxlength="40" autocomplete="off">
-<input id="apellido" placeholder="Apellido *" maxlength="40" autocomplete="off">
-<input id="direccion" placeholder="Dirección completa *" maxlength="120" autocomplete="off">
-<input id="precio" readonly>
-<textarea id="vuelto" placeholder="Nota del vuelto: Ej: Paga con 50 USD, vuelto 22 USD..." maxlength="200"></textarea>
-<button class="send" onclick="enviarWhatsApp()">ENVIAR PEDIDO POR WHATSAPP</button>
-<p style="font-size:12px;color:#666;text-align:center">Se enviará a KAIROS SHOP • +1 (570) 217-1840<br>NO compartimos tu dirección con nadie fuera del pedido.</p>
+<!-- PANEL GESTOR -->
+<div id="panelGestor" class="card hidden">
+<h3>Panel Gestor 💼</h3>
+<p id="misVentas">Mis ventas hoy: $0 • Mi comisión (10%): $0</p>
 </div>
 </div>
-
-<button id="samiBtn" onclick="toggleSami()">💬 SAMI • Ayuda</button>
-<div id="samiChat">
-<div class="sami-head">SAMI - Asistente KAIROS SHOP</div>
-<div class="sami-body" id="samiBody">
-<div class="sami-msg">Hola 👋 Soy Sami. Te ayudo con disponibles, comisiones y estado del pedido. ¿Qué quieres saber?</div>
-<button class="sami-opt" onclick="samiResp('disponibles')">📦 ¿Qué hay disponible?</button>
-<button class="sami-opt" onclick="samiResp('comision')">💰 ¿Cuánto gano por venta?</button>
-<button class="sami-opt" onclick="samiResp('pedido')">🚚 ¿Cómo va mi pedido?</button>
-<button class="sami-opt" onclick="samiResp('pago')">💳 ¿Cómo se paga?</button>
-</div>
-</div>
-
-<p class="priv">KAIROS SHOP solo usa tus datos para procesar tu pedido. Nunca pedimos carnet ni contraseña en esta página.</p>
 
 <script>
-let productoActual='', precioActual='';
-function abrirPedido(prod, precio){
-  productoActual=prod; precioActual=precio;
-  document.getElementById('tituloPedido').textContent = prod;
-  document.getElementById('precio').value = 'Precio: '+precio;
-  document.getElementById('modal').style.display='block';
-}
-function cerrar(){document.getElementById('modal').style.display='none'}
+let productos = JSON.parse(localStorage.getItem('kairos_prod')) || [
+{nombre:'Arrocera', precio:4500, cant:3, carac:'Arrocera Oster 1.8L, nueva', foto:'arrocera.webp', cat:'Hogar'},
+{nombre:'Pollo', precio:350, cant:20, carac:'Pollo fresco 1kg', foto:'pollo.webp', cat:'Comida'},
+{nombre:'Aceite', precio:850, cant:9, carac:'Aceite vegetal 1L', foto:'aceite.webp', cat:'Comida'},
+];
+let usuario = JSON.parse(localStorage.getItem('kairos_sesion'));
+let ventasHoy = JSON.parse(localStorage.getItem('kairos_ventas')) || [];
 
-// ARREGLO SEGURIDAD: Todo lo que escribe el usuario se codifica, no se ejecuta como código
-function limpiar(t){ return t.replace(/[<>"'&]/g,'').trim(); }
-
-function enviarWhatsApp(){
-  let n=limpiar(document.getElementById('nombre').value);
-  let a=limpiar(document.getElementById('apellido').value);
-  let d=limpiar(document.getElementById('direccion').value);
-  let v=limpiar(document.getElementById('vuelto').value);
-  if(!n||!a||!d){alert('Falta Nombre, Apellido o Dirección');return}
-  if(n.length<2 || a.length<2 || d.length<8){alert('Revisa los datos, están muy cortos');return}
-  let texto='NUEVO PEDIDO - KAIROS SHOP\n\nProducto: '+productoActual+'\nPrecio: '+precioActual+'\n\nNombre: '+n+' '+a+'\nDirección: '+d+'\nNota del vuelto: '+(v||'Sin nota')+'\n\nComisión gestor: 1500 CUP';
-  window.open('https://wa.me/15702171840?text='+encodeURIComponent(texto),'_blank');
+function autoFoto(){
+let n=document.getElementById('nNombre').value.trim().toLowerCase().replace(/ /g,'-').replace(/[á]/g,'a').replace(/[é]/g,'e').replace(/[í]/g,'i').replace(/[ó]/g,'o').replace(/[ú]/g,'u');
+if(n) document.getElementById('nFoto').value = n + '.webp';
+previewFoto();
 }
-function toggleSami(){
-  let s=document.getElementById('samiChat');
-  s.style.display = s.style.display==='block'?'none':'block';
+function previewFoto(){
+let f=document.getElementById('nFoto').value.trim();
+let img=document.getElementById('preview');
+if(!f){img.style.display='none';return;}
+img.src='catalogo/'+f;
+img.style.display='block';
+img.onerror=()=>{img.src='https://via.placeholder.com/600x300?text='+f+' no encontrada en catalogo/';}
 }
-function samiResp(tipo){
-  let body=document.getElementById('samiBody');
-  let msg='';
-  if(tipo==='disponibles') msg='✅ DISPONIBLES HOY:\n• Licuadora DESMATT - 28 USD\n• Olla Estelectric 7L - 48 USD\n• Bomba de Agua 1/2 HP - 34 USD';
-  if(tipo==='comision') msg='💰 Ganas 1500 CUP por cada venta, en cualquiera de los 3 productos. Se paga al confirmar la entrega.';
-  if(tipo==='pedido') msg='🚚 Para saber el estado de tu pedido, escríbenos tu nombre por WhatsApp al +1 (570) 217-1840 y te confirmamos.';
-  if(tipo==='pago') msg='💳 Pagos: Transferencia, Efectivo USD, Efectivo EUR, Zelle USD. Mensajería a La Habana y alrededores con costo adicional.';
-  // ARREGLO: textContent, no innerHTML. Así nadie puede meter <script>
-  let div=document.createElement('div');
-  div.className='sami-msg';
-  div.textContent=msg;
-  body.appendChild(div);
+function registrar(){
+let n=document.getElementById('rNombre').value, t=document.getElementById('rTel').value, r=document.getElementById('rRol').value, p=document.getElementById('rPass').value;
+if(!n||!t||!p) return alert('Llena todo');
+let users=JSON.parse(localStorage.getItem('kairos_users'))||[];
+users.push({nombre:n, telefono:t, rol:r, pass:p});
+localStorage.setItem('kairos_users', JSON.stringify(users));
+localStorage.setItem('kairos_sesion', JSON.stringify({nombre:n, telefono:t, rol:r}));
+entrar();
 }
+function login(){
+let t=document.getElementById('lTel').value, p=document.getElementById('lPass').value;
+let users=JSON.parse(localStorage.getItem('kairos_users'))||[];
+let u=users.find(x=>x.telefono===t && x.pass===p);
+if(!u) return alert('Teléfono o contraseña mal');
+localStorage.setItem('kairos_sesion', JSON.stringify(u)); entrar();
+}
+function entrar(){
+usuario=JSON.parse(localStorage.getItem('kairos_sesion'));
+if(!usuario) return;
+document.getElementById('pReg').classList.add('hidden');
+document.getElementById('pLog').classList.add('hidden');
+document.getElementById('pCat').classList.remove('hidden');
+document.getElementById('saludo').innerText='Hola '+usuario.nombre+' • '+usuario.rol;
+if(usuario.rol==='Admin') document.getElementById('panelAdmin').classList.remove('hidden');
+if(usuario.rol==='Gestor') document.getElementById('panelGestor').classList.remove('hidden');
+actualizarGestor(); mostrar();
+}
+function mostrar(filtro='Todos'){
+let html='';
+productos.forEach((p,i)=>{
+if(filtro!=='Todos' && p.cat!==filtro) return;
+let estado=p.cant<=0?'<span class="badge agotado">AGOTADO</span>':'<span class="badge">HAY '+p.cant+'</span>';
+let btn='';
+if(usuario.rol==='Cliente') btn=`<a href="https://wa.me/535XXXXXXX?text=Hola quiero ${p.nombre} $${p.precio}"><button class="btn">PEDIR POR WHATSAPP</button></a>`;
+else if(usuario.rol==='Gestor') btn=`<button class="btn" onclick="vender(${i})">VENDER - $${p.precio}</button>`;
+else btn=`<button class="btn" onclick="vender(${i})">VENDER</button> <button class="btn btn2" onclick="eliminar(${i})" style="margin-top:6px">ELIMINAR</button>`;
+html+=`<div class="card"><img loading="lazy" src="catalogo/${p.foto}" onerror="this.src='https://via.placeholder.com/600x300?text=${p.nombre}'"><div class="row"><b>${p.nombre}</b><b>$${p.precio}</b></div><p>${p.carac||''}</p><div class="row"><small>${p.cat}</small>${estado}</div><br>${btn}</div>`;
+});
+document.getElementById('lista').innerHTML=html||'<p style="text-align:center">No hay productos en esta categoría</p>';
+}
+function filtrar(c,btn){document.querySelectorAll('.top button').forEach(b=>b.classList.remove('on'));btn.classList.add('on');mostrar(c);}
+function vender(i){
+if(productos[i].cant<=0) return alert('Agotado');
+productos[i].cant--;
+let total=productos[i].precio;
+ventasHoy.push({producto:productos[i].nombre, total:total, vendedor:usuario.nombre, fecha:new Date().toLocaleDateString()});
+localStorage.setItem('kairos_prod', JSON.stringify(productos));
+localStorage.setItem('kairos_ventas', JSON.stringify(ventasHoy));
+actualizarGestor(); mostrar(); alert('Venta registrada: '+productos[i].nombre+' $'+total);
+}
+function actualizarGestor(){
+let mis=ventasHoy.filter(v=>v.vendedor===usuario.nombre);
+let tot=mis.reduce((a,b)=>a+b.total,0);
+document.getElementById('misVentas').innerText='Mis ventas hoy: $'+tot+' • Mi comisión (10%): $'+(tot*0.10).toFixed(0);
+}
+function agregar(){
+let n=document.getElementById('nNombre').value, pr=+document.getElementById('nPrecio').value, car=document.getElementById('nCarac').value, c=+document.getElementById('nCant').value||0, cat=document.getElementById('nCat').value, f=document.getElementById('nFoto').value.trim();
+if(!n||!pr||!f) return alert('Falta nombre, precio o foto');
+productos.push({nombre:n, precio:pr, cant:c, carac:car, foto:f, cat:cat});
+localStorage.setItem('kairos_prod', JSON.stringify(productos));
+mostrar(); alert('Producto guardado: '+n+' con foto catalogo/'+f);
+}
+function eliminar(i){if(confirm('¿Borrar '+productos[i].nombre+'?')){productos.splice(i,1);localStorage.setItem('kairos_prod', JSON.stringify(productos));mostrar();}}
+function borrarTodo(){if(confirm('¿Borrar todos?')){productos=[];localStorage.setItem('kairos_prod', JSON.stringify(productos));mostrar();}}
+function showLogin(){document.getElementById('pReg').classList.add('hidden');document.getElementById('pLog').classList.remove('hidden');}
+function showReg(){document.getElementById('pLog').classList.add('hidden');document.getElementById('pReg').classList.remove('hidden');}
+function salir(){localStorage.removeItem('kairos_sesion');location.reload();}
+if(usuario) entrar();
 </script>
 </body>
 </html>
