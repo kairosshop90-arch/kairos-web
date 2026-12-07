@@ -13,15 +13,19 @@ h1{text-align:center;color:#0a7a42;margin:5px}
 input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:9px}
 .btn{width:100%;padding:13px;border:0;border-radius:9px;background:#0a7a42;color:#fff;font-weight:bold;font-size:16px}
 .btn2{background:#111}
+.btnPlus{background:#0a7a42;color:#fff;font-weight:bold}
 .row{display:flex;justify-content:space-between;align-items:center}
 .badge{background:#e7f8ee;color:#0a7a42;padding:4px 8px;border-radius:20px;font-weight:bold;font-size:13px}
 .agotado{background:#ffe9e9;color:#c00}
 .hidden{display:none}
-.top{display:flex;gap:6px;margin-bottom:10px}
-.top button{flex:1;padding:10px;border:0;border-radius:8px;background:#ddd;font-weight:bold}
+.top{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto;padding-bottom:4px;white-space:nowrap}
+.top button{flex:0 0 auto;padding:10px 16px;border:0;border-radius:8px;background:#ddd;font-weight:bold;min-width:90px}
 .top button.on{background:#0a7a42;color:#fff}
 #preview{width:100%;height:160px;object-fit:cover;border-radius:10px;background:#eee;display:none;margin-top:6px}
 small{color:#666}
+.flexCat{display:flex;gap:6px}
+.flexCat select{flex:1}
+.flexCat button{width:55px;padding:12px;border:0;border-radius:9px;background:#0a7a42;color:#fff;font-size:20px;font-weight:bold}
 </style>
 </head>
 <body>
@@ -50,7 +54,7 @@ small{color:#666}
 <div id="pCat" class="hidden">
 <h1>KAIROS CATÁLOGO</h1>
 <p style="text-align:center"><small id="saludo"></small> • <a href="#" onclick="salir()">Salir</a></p>
-<div class="top"><button class="on" onclick="filtrar('Todos',this)">Todos</button><button onclick="filtrar('Comida',this)">Comida</button><button onclick="filtrar('Hogar',this)">Hogar</button><button onclick="filtrar('Aseo',this)">Aseo</button></div>
+<div id="barraCat" class="top"></div>
 <div id="lista"></div>
 
 <div id="panelAdmin" class="card hidden">
@@ -59,10 +63,16 @@ small{color:#666}
 <input id="nPrecio" type="number" placeholder="Precio: Ej: 4500">
 <textarea id="nCarac" placeholder="Características: Ej: Arrocera blanca, nueva"></textarea>
 <input id="nCant" type="number" placeholder="Cantidad: Ej: 5">
-<select id="nCat"><option>Comida</option><option>Hogar</option><option>Aseo</option></select>
+<label><small>Categoría:</small></label>
+<div class="flexCat">
+<select id="nCat"></select>
+<button onclick="agregarCategoria()">+</button>
+</div>
+<input id="nCatNueva" class="hidden" placeholder="Escribe categoría nueva: Ej: Batidoras">
+<button id="btnGuardarCat" class="btn btn2 hidden" onclick="guardarCategoriaNueva()" style="margin-bottom:6px">GUARDAR CATEGORÍA</button>
 <input id="nFoto" placeholder="Nombre exacto en GitHub: Ej: ARROECERA RUDEN BLANCA.webp" oninput="previewFoto()">
 <img id="preview" src="">
-<p><small>Escribe el nombre EXACTO como está subido en GitHub, con mayúsculas y espacios. La foto ya está en la raíz, no en carpeta.</small></p>
+<p><small>Escribe el nombre EXACTO como está subido en GitHub, con mayúsculas y espacios.</small></p>
 <button class="btn" onclick="agregar()">+ GUARDAR PRODUCTO</button>
 <button class="btn btn2" onclick="borrarTodo()" style="margin-top:6px">Borrar todos los productos de prueba</button>
 </div>
@@ -74,15 +84,46 @@ small{color:#666}
 </div>
 
 <script>
+let categorias = JSON.parse(localStorage.getItem('kairos_cat')) || ['Arroceras','Reinas','Ventiladores','Cafeteras','Smart TV','Aires','Cocinas','Estaciones de Energia'];
 let productos = JSON.parse(localStorage.getItem('kairos_prod')) || [
 {nombre:'Alarma', precio:1500, cant:10, carac:'Alarma para casa', foto:'ALARMA.webp', cat:'Hogar'},
-{nombre:'Arrocera Ruden Blanca', precio:4500, cant:3, carac:'Arrocera Ruden Blanca, nueva', foto:'ARROECERA RUDEN BLANCA.webp', cat:'Hogar'},
-{nombre:'Batidora Roca', precio:3200, cant:5, carac:'Batidora Roca', foto:'BATIODRA ROCA.webp', cat:'Hogar'},
-{nombre:'Pollo', precio:350, cant:20, carac:'Pollo fresco 1kg', foto:'POLLO.webp', cat:'Comida'},
+{nombre:'Arrocera Ruden Blanca', precio:4500, cant:3, carac:'Arrocera Ruden Blanca, nueva', foto:'ARROECERA RUDEN BLANCA.webp', cat:'Arroceras'},
+{nombre:'Batidora Roca', precio:3200, cant:5, carac:'Batidora Roca', foto:'BATIODRA ROCA.webp', cat:'Reinas'},
 ];
 let usuario = JSON.parse(localStorage.getItem('kairos_sesion'));
 let ventasHoy = JSON.parse(localStorage.getItem('kairos_ventas')) || [];
+let filtroActual = 'Todos';
 
+function renderCategorias(){
+let barra = document.getElementById('barraCat');
+let html = `<button class="${filtroActual==='Todos'?'on':''}" onclick="filtrar('Todos',this)">Todos</button>`;
+categorias.forEach(c=>{
+html += `<button class="${filtroActual===c?'on':''}" onclick="filtrar('${c}',this)">${c}</button>`;
+});
+html += `<button class="btnPlus" onclick="agregarCategoria()">+ Agregar</button>`;
+barra.innerHTML = html;
+let sel = document.getElementById('nCat');
+if(sel) sel.innerHTML = categorias.map(c=>`<option>${c}</option>`).join('');
+}
+function agregarCategoria(){
+let input = document.getElementById('nCatNueva');
+let btn = document.getElementById('btnGuardarCat');
+input.classList.remove('hidden');
+btn.classList.remove('hidden');
+input.focus();
+}
+function guardarCategoriaNueva(){
+let nueva = document.getElementById('nCatNueva').value.trim();
+if(!nueva) return alert('Escribe la categoría');
+if(categorias.includes(nueva)) return alert('Esa categoría ya existe');
+categorias.push(nueva);
+localStorage.setItem('kairos_cat', JSON.stringify(categorias));
+document.getElementById('nCatNueva').value='';
+document.getElementById('nCatNueva').classList.add('hidden');
+document.getElementById('btnGuardarCat').classList.add('hidden');
+renderCategorias();
+alert('Categoría agregada: '+nueva);
+}
 function previewFoto(){
 let f=document.getElementById('nFoto').value.trim();
 let img=document.getElementById('preview');
@@ -116,9 +157,10 @@ document.getElementById('pCat').classList.remove('hidden');
 document.getElementById('saludo').innerText='Hola '+usuario.nombre+' • '+usuario.rol;
 if(usuario.rol==='Admin') document.getElementById('panelAdmin').classList.remove('hidden');
 if(usuario.rol==='Gestor') document.getElementById('panelGestor').classList.remove('hidden');
-actualizarGestor(); mostrar();
+actualizarGestor(); renderCategorias(); mostrar();
 }
 function mostrar(filtro='Todos'){
+filtroActual = filtro;
 let html='';
 productos.forEach((p,i)=>{
 if(filtro!=='Todos' && p.cat!==filtro) return;
@@ -130,8 +172,9 @@ else btn=`<button class="btn" onclick="vender(${i})">VENDER</button> <button cla
 html+=`<div class="card"><img loading="lazy" src="${encodeURI(p.foto)}" onerror="this.src='https://via.placeholder.com/600x300?text=${encodeURIComponent(p.nombre)}'"><div class="row"><b>${p.nombre}</b><b>$${p.precio}</b></div><p>${p.carac||''}</p><div class="row"><small>${p.cat}</small>${estado}</div><br>${btn}</div>`;
 });
 document.getElementById('lista').innerHTML=html||'<p style="text-align:center">No hay productos en esta categoría</p>';
+renderCategorias();
 }
-function filtrar(c,btn){document.querySelectorAll('.top button').forEach(b=>b.classList.remove('on'));btn.classList.add('on');mostrar(c);}
+function filtrar(c,btn){mostrar(c);}
 function vender(i){
 if(productos[i].cant<=0) return alert('Agotado');
 productos[i].cant--;
@@ -139,7 +182,7 @@ let total=productos[i].precio;
 ventasHoy.push({producto:productos[i].nombre, total:total, vendedor:usuario.nombre, fecha:new Date().toLocaleDateString()});
 localStorage.setItem('kairos_prod', JSON.stringify(productos));
 localStorage.setItem('kairos_ventas', JSON.stringify(ventasHoy));
-actualizarGestor(); mostrar(); alert('Venta registrada: '+productos[i].nombre+' $'+total);
+actualizarGestor(); mostrar(filtroActual); alert('Venta registrada: '+productos[i].nombre+' $'+total);
 }
 function actualizarGestor(){
 let mis=ventasHoy.filter(v=>v.vendedor===usuario.nombre);
@@ -151,13 +194,14 @@ let n=document.getElementById('nNombre').value, pr=+document.getElementById('nPr
 if(!n||!pr||!f) return alert('Falta nombre, precio o foto');
 productos.push({nombre:n, precio:pr, cant:c, carac:car, foto:f, cat:cat});
 localStorage.setItem('kairos_prod', JSON.stringify(productos));
-mostrar(); alert('Producto guardado: '+n);
+mostrar(filtroActual); alert('Producto guardado: '+n+' en '+cat);
 }
-function eliminar(i){if(confirm('¿Borrar '+productos[i].nombre+'?')){productos.splice(i,1);localStorage.setItem('kairos_prod', JSON.stringify(productos));mostrar();}}
-function borrarTodo(){if(confirm('¿Borrar todos?')){productos=[];localStorage.setItem('kairos_prod', JSON.stringify(productos));mostrar();}}
+function eliminar(i){if(confirm('¿Borrar '+productos[i].nombre+'?')){productos.splice(i,1);localStorage.setItem('kairos_prod', JSON.stringify(productos));mostrar(filtroActual);}}
+function borrarTodo(){if(confirm('¿Borrar todos?')){productos=[];localStorage.setItem('kairos_prod', JSON.stringify(productos));mostrar(filtroActual);}}
 function showLogin(){document.getElementById('pReg').classList.add('hidden');document.getElementById('pLog').classList.remove('hidden');}
 function showReg(){document.getElementById('pLog').classList.add('hidden');document.getElementById('pReg').classList.remove('hidden');}
 function salir(){localStorage.removeItem('kairos_sesion');location.reload();}
+renderCategorias();
 if(usuario) entrar();
 </script>
 </body>
