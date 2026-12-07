@@ -1,3 +1,4 @@
+<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -15,7 +16,6 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc
 .btnSmall{padding:8px 14px;border:0;border-radius:8px;background:#eee;font-weight:bold;font-size:18px}
 .btnRojo{background:#c00;color:#fff}
 .btnGris{background:#999;color:#fff}
-.btnAmarillo{background:#ffcc00;color:#111}
 .row{display:flex;justify-content:space-between;align-items:center}
 .badge{background:#e7f8ee;color:#0a7a42;padding:4px 8px;border-radius:20px;font-weight:bold;font-size:13px}
 .agotado{background:#ffe9e9;color:#c00}
@@ -179,9 +179,8 @@ small{color:#666}
 <div id="tab-comisiones" class="tabAdmin">
 <div class="card">
 <h3>💰 Comisiones por Producto - SIEMPRE EN MN</h3>
-<p><small>Nombre del producto + comisión en MN que cobra el gestor. No importa si el cliente paga en USD, EUR, MLC, Clásica, Franco o Bizum, la comisión siempre es en MN. Toca el número y se guarda solo.</small></p>
+<p><small>Nombre del producto + comisión en MN. No importa si el cliente paga en USD, EUR, MLC, Clásica, Franco o Bizum, la comisión siempre es en MN.</small></p>
 <div id="listaComisionesAdmin"></div>
-<p><small>Ej: Si pones Alarma = 1200 MN, cuando el gestor venda 1 Alarma, su comisión es 1200 MN. Si vende 2, son 2400 MN.</small></p>
 </div>
 </div>
 
@@ -190,8 +189,7 @@ small{color:#666}
 <h3>💱 El Toque / Monedas</h3>
 <div id="estadoToqueAdmin"></div>
 <p><small><b>USD:</b> Único que trata de coger de El Toque / Cubadivisa automático. Si falla, te aviso y lo pones manual.</small></p>
-<p><small><b>EUR:</b> Es espejo del USD. Lo que valga el USD, vale el EUR.</small></p>
-<p><small><b>Las demás:</b> Tú las pones manual. Ej: MLC a 15, Clásica a 30, etc.</small></p>
+<p><small><b>EUR:</b> Es espejo del USD.</small></p>
 <div id="listaMonedasAdmin"></div>
 <hr>
 <h4>+ Agregar moneda nueva</h4>
@@ -199,7 +197,6 @@ small{color:#666}
 <input id="nuevaMonedaValor" type="number" placeholder="Valor en MN que tú la coges. Ej: 15">
 <input id="nuevaMonedaSimbolo" placeholder="Símbolo: Ej: $, €, etc. (opcional)">
 <button class="btn" onclick="agregarMoneda()">+ AGREGAR MONEDA</button>
-<p><small>Solo las monedas ACTIVAS salen en formas de pago y en el listón de arriba.</small></p>
 </div>
 </div>
 
@@ -226,7 +223,7 @@ small{color:#666}
 <div id="tab-gestores" class="tabAdmin">
 <div class="card">
 <h3>💼 Gestores y Ventas - Confirmar y Descuento</h3>
-<p><small>Cuando el cliente pagó y se entregó, toca ✅ CONFIRMAR. Si hay que descontar algo, toca ➖ DESCUENTO, pones cuánto en MN y por qué, y queda registrado. Todo en MN.</small></p>
+<p><small>Cuando el cliente pagó y se entregó, toca ✅ CONFIRMAR. Si hay que descontar, toca ➖ DESCUENTO en MN, pones cuánto y por qué.</small></p>
 <p><b id="resumenVentasAdmin"></b></p>
 <div id="listaGestoresAdmin"></div>
 <div id="listaVentasAdmin"></div>
@@ -292,7 +289,7 @@ small{color:#666}
 <input id="pFechaEntrega" type="date">
 
 <h3>💰 ¿En qué moneda vas a pagar?</h3>
-<p style="text-align:center"><small>Solo salen las monedas que están activas en el panel Admin.</small></p>
+<p style="text-align:center"><small>Solo salen las monedas activas en el panel Admin.</small></p>
 <div id="botonesPago" class="monedaBtns"></div>
 <p id="textoMonedaElegida" style="text-align:center;font-weight:bold;font-size:16px"></p>
 
@@ -359,6 +356,9 @@ let productos = JSON.parse(localStorage.getItem('kairos_prod')) || [
 {nombre:'Arrocera Ruden Blanca', precio:20, cant:3, carac:'Arrocera Ruden Blanca', foto:'ARROECERA RUDEN BLANCA.webp', cat:'Arroceras', agotado:false, comision:1200},
 {nombre:'Reina', precio:35, cant:5, carac:'Reina', foto:'REINA.webp', cat:'Reinas', agotado:false, comision:1500},
 ];
+// ARREGLO: Si el producto viene con comisión vieja en USD (ej: 2, 3) la pasamos a MN para que no salga $2 USD
+productos.forEach(p=>{ if(p.comision!==undefined && p.comision<=20) p.comision=1200; });
+localStorage.setItem('kairos_prod', JSON.stringify(productos));
 let monedasDefault = [
 {nombre:'USD', simbolo:'$', valor:980, activo:true, tipo:'auto_toque'},
 {nombre:'EUR', simbolo:'€', valor:980, activo:true, tipo:'espejo_usd'},
@@ -396,7 +396,7 @@ syncMonedas(); mostrarEstadoToque();
 }
 function mostrarEstadoToque(){
 let box=document.getElementById('avisoToqueBox'); if(box) box.innerHTML=`<div class="${toqueOK?'avisoToqueOk':'avisoToque'}">${toqueMsg}</div>`;
-let adm=document.getElementById('estadoToqueAdmin'); if(adm) adm.innerHTML=`<div class="${toqueOK?'avisoToqueOk':'avisoToque'}">${toqueMsg}<br><small>USD actual: ${getUSD()} MN | EUR espejo: ${getUSD()} MN | Fórmula: (USD + 10) = ${getTasaFinal()}</small></div>`;
+let adm=document.getElementById('estadoToqueAdmin'); if(adm) adm.innerHTML=`<div class="${toqueOK?'avisoToqueOk':'avisoToque'}">${toqueMsg}<br><small>USD actual: ${getUSD()} MN | EUR espejo: ${getUSD()} MN | Fórmula: (USD + 10) = ${getTasaFinal()} - El +10 es SOLO para MN, no para USD/EUR</small></div>`;
 }
 function actualizarTicker(){
 let activos=monedas.filter(m=>m.activo);
@@ -492,7 +492,6 @@ syncMonedas(); mostrarMonedasAdmin();
 document.getElementById('nuevaMonedaNombre').value=''; document.getElementById('nuevaMonedaValor').value=''; document.getElementById('nuevaMonedaSimbolo').value='';
 alert('Moneda agregada: '+n+' a '+v+' MN. Ya sale en formas de pago y en el listón.');
 }
-// COMISIONES SIEMPRE EN MN
 function mostrarComisionesAdmin(){
 let html='';
 productos.forEach((p,i)=>{
@@ -672,10 +671,11 @@ else if(texto){ aviso.classList.remove('hidden'); aviso.innerText='⚠️ No enc
 else { aviso.classList.add('hidden'); }
 actualizarSelectMensajeros(); calcularTodo();
 }
+// ARREGLO 0.20 - EL +10 ES SOLO PARA MN, NO PARA USD/EUR
 function convertirTotal(totalUSD, monedaNombre){
+if(monedaNombre==='USD' || monedaNombre==='EUR') return totalUSD;
 let mon=getMoneda(monedaNombre); if(!mon) return totalUSD;
-let tasaUSD=getTasaFinal();
-let totalMN=totalUSD*tasaUSD;
+let totalMN=totalUSD*getTasaFinal();
 if(mon.nombre==='MN') return totalMN;
 return totalMN / mon.valor;
 }
@@ -690,7 +690,11 @@ let paga=parseFloat(document.getElementById('pagaMoneda').value)||0;
 let da=parseFloat(document.getElementById('daMoneda').value)||0;
 document.getElementById('totalMonedaTexto').innerText='$'+totalEnMoneda.toLocaleString(undefined,{maximumFractionDigits:2})+' '+monedaElegida;
 document.getElementById('totalCUPTexto').innerText='$'+totalMN.toLocaleString()+' MN';
-document.getElementById('textoConversionMoneda').innerText=`${totalUSD} USD x ${getTasaFinal()} = ${totalMN.toLocaleString()} MN / ${mon.valor} (${monedaElegida}) = ${totalEnMoneda.toFixed(2)} ${monedaElegida}. EUR es espejo del USD.`;
+if(monedaElegida==='USD' || monedaElegida==='EUR'){
+document.getElementById('textoConversionMoneda').innerText=`${totalUSD} USD exacto - Sin +10. El +10 es solo para MN: ${totalUSD} x ${getTasaFinal()} = ${totalMN.toLocaleString()} MN.`;
+} else {
+document.getElementById('textoConversionMoneda').innerText=`${totalUSD} USD x ${getTasaFinal()} = ${totalMN.toLocaleString()} MN / ${mon.valor} (${monedaElegida}) = ${totalEnMoneda.toFixed(2)} ${monedaElegida}.`;
+}
 document.getElementById('muestraMuni').innerText=mensa.nombreLugar||document.getElementById('pMunicipio').value.trim()||'-';
 document.getElementById('muestraMensajeriaBase').innerText='$'+mensa.base.toLocaleString()+' MN';
 document.getElementById('muestraReglaMensajeria').innerText=mensa.regla;
@@ -702,6 +706,11 @@ let totalDado=paga+da;
 let totalArecogerEnMoneda=totalEnMoneda + (costoMensajeria / mon.valor);
 let vueltoEnMoneda=totalDado-totalArecogerEnMoneda;
 let vueltoMN=vueltoEnMoneda*mon.valor;
+if(monedaElegida==='USD' || monedaElegida==='EUR'){
+totalArecogerEnMoneda=totalEnMoneda;
+vueltoEnMoneda=totalDado-totalEnMoneda;
+vueltoMN=vueltoEnMoneda*getTasaFinal();
+}
 let muestraVuelto='', textoVuelto='';
 if(totalDado===0){ muestraVuelto='-'; textoVuelto='Pon con cuánto vas a pagar.'; }
 else if(vueltoEnMoneda<0){ muestraVuelto='Falta $'+Math.abs(vueltoEnMoneda).toFixed(2)+' '+monedaElegida+' ('+Math.abs(vueltoMN).toLocaleString()+' MN)'; textoVuelto='Falta dinero contando mensajería.'; }
