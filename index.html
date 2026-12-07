@@ -26,7 +26,6 @@ small{color:#666}
 </head>
 <body>
 
-<!-- REGISTRO -->
 <div id="pReg" class="card">
 <h1>KAIROS</h1>
 <p style="text-align:center"><small>Catálogo ligero • Fotos WEBP • Rápido</small></p>
@@ -39,7 +38,6 @@ small{color:#666}
 <p style="text-align:center"><small>¿Ya tienes cuenta? <a href="#" onclick="showLogin()">Entrar</a></small></p>
 </div>
 
-<!-- LOGIN -->
 <div id="pLog" class="card hidden">
 <h1>KAIROS</h1>
 <h3>Entrar</h3>
@@ -49,29 +47,26 @@ small{color:#666}
 <p style="text-align:center"><small><a href="#" onclick="showReg()">Volver a registro</a></small></p>
 </div>
 
-<!-- CATALOGO -->
 <div id="pCat" class="hidden">
 <h1>KAIROS CATÁLOGO</h1>
 <p style="text-align:center"><small id="saludo"></small> • <a href="#" onclick="salir()">Salir</a></p>
 <div class="top"><button class="on" onclick="filtrar('Todos',this)">Todos</button><button onclick="filtrar('Comida',this)">Comida</button><button onclick="filtrar('Hogar',this)">Hogar</button><button onclick="filtrar('Aseo',this)">Aseo</button></div>
 <div id="lista"></div>
 
-<!-- PANEL ADMIN -->
 <div id="panelAdmin" class="card hidden">
 <h3>Panel Admin 👑 - Agregar Producto</h3>
-<input id="nNombre" placeholder="Nombre: Ej: Arrocera" oninput="autoFoto()">
+<input id="nNombre" placeholder="Nombre: Ej: Arrocera Ruden Blanca">
 <input id="nPrecio" type="number" placeholder="Precio: Ej: 4500">
-<textarea id="nCarac" placeholder="Características: Ej: Arrocera Oster 1.8L, nueva"></textarea>
+<textarea id="nCarac" placeholder="Características: Ej: Arrocera blanca, nueva"></textarea>
 <input id="nCant" type="number" placeholder="Cantidad: Ej: 5">
 <select id="nCat"><option>Comida</option><option>Hogar</option><option>Aseo</option></select>
-<input id="nFoto" placeholder="Foto en catalogo: Ej: arrocera.webp" oninput="previewFoto()">
+<input id="nFoto" placeholder="Nombre exacto en GitHub: Ej: ARROECERA RUDEN BLANCA.webp" oninput="previewFoto()">
 <img id="preview" src="">
-<p><small>La foto tiene que estar ya en la carpeta <b>catalogo/</b> en GitHub con ese mismo nombre. Ej: <b>catalogo/arrocera.webp</b></small></p>
+<p><small>Escribe el nombre EXACTO como está subido en GitHub, con mayúsculas y espacios. La foto ya está en la raíz, no en carpeta.</small></p>
 <button class="btn" onclick="agregar()">+ GUARDAR PRODUCTO</button>
 <button class="btn btn2" onclick="borrarTodo()" style="margin-top:6px">Borrar todos los productos de prueba</button>
 </div>
 
-<!-- PANEL GESTOR -->
 <div id="panelGestor" class="card hidden">
 <h3>Panel Gestor 💼</h3>
 <p id="misVentas">Mis ventas hoy: $0 • Mi comisión (10%): $0</p>
@@ -80,25 +75,21 @@ small{color:#666}
 
 <script>
 let productos = JSON.parse(localStorage.getItem('kairos_prod')) || [
-{nombre:'Arrocera', precio:4500, cant:3, carac:'Arrocera Oster 1.8L, nueva', foto:'arrocera.webp', cat:'Hogar'},
-{nombre:'Pollo', precio:350, cant:20, carac:'Pollo fresco 1kg', foto:'pollo.webp', cat:'Comida'},
-{nombre:'Aceite', precio:850, cant:9, carac:'Aceite vegetal 1L', foto:'aceite.webp', cat:'Comida'},
+{nombre:'Alarma', precio:1500, cant:10, carac:'Alarma para casa', foto:'ALARMA.webp', cat:'Hogar'},
+{nombre:'Arrocera Ruden Blanca', precio:4500, cant:3, carac:'Arrocera Ruden Blanca, nueva', foto:'ARROECERA RUDEN BLANCA.webp', cat:'Hogar'},
+{nombre:'Batidora Roca', precio:3200, cant:5, carac:'Batidora Roca', foto:'BATIODRA ROCA.webp', cat:'Hogar'},
+{nombre:'Pollo', precio:350, cant:20, carac:'Pollo fresco 1kg', foto:'POLLO.webp', cat:'Comida'},
 ];
 let usuario = JSON.parse(localStorage.getItem('kairos_sesion'));
 let ventasHoy = JSON.parse(localStorage.getItem('kairos_ventas')) || [];
 
-function autoFoto(){
-let n=document.getElementById('nNombre').value.trim().toLowerCase().replace(/ /g,'-').replace(/[á]/g,'a').replace(/[é]/g,'e').replace(/[í]/g,'i').replace(/[ó]/g,'o').replace(/[ú]/g,'u');
-if(n) document.getElementById('nFoto').value = n + '.webp';
-previewFoto();
-}
 function previewFoto(){
 let f=document.getElementById('nFoto').value.trim();
 let img=document.getElementById('preview');
 if(!f){img.style.display='none';return;}
-img.src='catalogo/'+f;
+img.src=encodeURI(f);
 img.style.display='block';
-img.onerror=()=>{img.src='https://via.placeholder.com/600x300?text='+f+' no encontrada en catalogo/';}
+img.onerror=()=>{img.src='https://via.placeholder.com/600x300?text=No encontrada: '+f;}
 }
 function registrar(){
 let n=document.getElementById('rNombre').value, t=document.getElementById('rTel').value, r=document.getElementById('rRol').value, p=document.getElementById('rPass').value;
@@ -133,10 +124,10 @@ productos.forEach((p,i)=>{
 if(filtro!=='Todos' && p.cat!==filtro) return;
 let estado=p.cant<=0?'<span class="badge agotado">AGOTADO</span>':'<span class="badge">HAY '+p.cant+'</span>';
 let btn='';
-if(usuario.rol==='Cliente') btn=`<a href="https://wa.me/535XXXXXXX?text=Hola quiero ${p.nombre} $${p.precio}"><button class="btn">PEDIR POR WHATSAPP</button></a>`;
+if(usuario.rol==='Cliente') btn=`<a href="https://wa.me/535XXXXXXX?text=Hola quiero ${encodeURIComponent(p.nombre)} $${p.precio}"><button class="btn">PEDIR POR WHATSAPP</button></a>`;
 else if(usuario.rol==='Gestor') btn=`<button class="btn" onclick="vender(${i})">VENDER - $${p.precio}</button>`;
 else btn=`<button class="btn" onclick="vender(${i})">VENDER</button> <button class="btn btn2" onclick="eliminar(${i})" style="margin-top:6px">ELIMINAR</button>`;
-html+=`<div class="card"><img loading="lazy" src="catalogo/${p.foto}" onerror="this.src='https://via.placeholder.com/600x300?text=${p.nombre}'"><div class="row"><b>${p.nombre}</b><b>$${p.precio}</b></div><p>${p.carac||''}</p><div class="row"><small>${p.cat}</small>${estado}</div><br>${btn}</div>`;
+html+=`<div class="card"><img loading="lazy" src="${encodeURI(p.foto)}" onerror="this.src='https://via.placeholder.com/600x300?text=${encodeURIComponent(p.nombre)}'"><div class="row"><b>${p.nombre}</b><b>$${p.precio}</b></div><p>${p.carac||''}</p><div class="row"><small>${p.cat}</small>${estado}</div><br>${btn}</div>`;
 });
 document.getElementById('lista').innerHTML=html||'<p style="text-align:center">No hay productos en esta categoría</p>';
 }
@@ -160,7 +151,7 @@ let n=document.getElementById('nNombre').value, pr=+document.getElementById('nPr
 if(!n||!pr||!f) return alert('Falta nombre, precio o foto');
 productos.push({nombre:n, precio:pr, cant:c, carac:car, foto:f, cat:cat});
 localStorage.setItem('kairos_prod', JSON.stringify(productos));
-mostrar(); alert('Producto guardado: '+n+' con foto catalogo/'+f);
+mostrar(); alert('Producto guardado: '+n);
 }
 function eliminar(i){if(confirm('¿Borrar '+productos[i].nombre+'?')){productos.splice(i,1);localStorage.setItem('kairos_prod', JSON.stringify(productos));mostrar();}}
 function borrarTodo(){if(confirm('¿Borrar todos?')){productos=[];localStorage.setItem('kairos_prod', JSON.stringify(productos));mostrar();}}
