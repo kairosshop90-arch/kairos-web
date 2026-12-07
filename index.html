@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KAIROS - Catálogo</title>
+<title>KAIROS - Tienda</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}
 body{margin:0;background:#f6f6f6;padding:12px;padding-bottom:90px}
@@ -17,10 +17,15 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc
 .row{display:flex;justify-content:space-between;align-items:center}
 .badge{background:#e7f8ee;color:#0a7a42;padding:4px 8px;border-radius:20px;font-weight:bold;font-size:13px}
 .agotado{background:#ffe9e9;color:#c00}
-.hidden{display:none}
+.hidden{display:none !important}
 .top{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto;padding-bottom:4px;white-space:nowrap}
 .top button{flex:0 0 auto;padding:10px 16px;border:0;border-radius:8px;background:#ddd;font-weight:bold;min-width:90px}
 .top button.on{background:#0a7a42;color:#fff}
+.barraPrincipal{position:sticky;top:0;z-index:50;background:#fff;padding:10px;border-radius:12px;display:flex;gap:6px;margin-bottom:10px;box-shadow:0 2px 8px rgba(0,0,0,0.1)}
+.barraPrincipal button{flex:1;padding:12px;border:0;border-radius:10px;font-weight:bold;font-size:14px}
+.barraPrincipal .bCat{background:#0a7a42;color:#fff}
+.barraPrincipal .bCarrito{background:#111;color:#fff}
+.barraPrincipal .bFinalizar{background:#ffcc00;color:#111}
 #preview{width:100%;height:160px;object-fit:cover;border-radius:10px;background:#eee;display:none;margin-top:6px}
 small{color:#666}
 .flexCat{display:flex;gap:6px}
@@ -40,8 +45,6 @@ small{color:#666}
 .totalRecoger{background:#0a7a42;color:#fff;padding:14px;border-radius:12px;text-align:center;font-size:17px;font-weight:bold;margin:10px 0;line-height:1.5}
 .vueltoBox{background:#fff3cd;padding:12px;border-radius:10px;border:1px solid #ffcc00;margin:10px 0}
 .fechaBox{background:#111;color:#fff;padding:10px;border-radius:10px;text-align:center;font-weight:bold}
-.finalizarTop{background:#0a7a42;color:#fff;padding:14px;border-radius:12px;text-align:center;font-weight:bold;font-size:17px;margin-bottom:10px}
-.finalizarTop button{width:100%;padding:13px;border:0;border-radius:9px;background:#fff;color:#0a7a42;font-weight:bold;font-size:17px;margin-top:6px}
 .footerLlave{text-align:center;margin-top:20px;padding:15px}
 .footerLlave button{background:none;border:0;color:#999;font-size:13px;text-decoration:underline}
 </style>
@@ -49,33 +52,30 @@ small{color:#666}
 <body>
 
 <h1>KAIROS</h1>
-<!-- YA NO HAY BOTONES DE GESTOR / ADMIN ARRIBA. SOLO CATALOGO AL ENTRAR -->
 
-<div id="vistaCatalogo">
-<p style="text-align:center"><small>👋 Bienvenido a KAIROS. Mira el catálogo, agrega al carrito y cuando termines dale FINALIZAR PEDIDO arriba.</small></p>
-
-<div id="btnFinalizarTop" class="finalizarTop hidden">
-<span id="textoFinalizarTop">🛒 Tienes 0 productos</span>
-<button onclick="irAFinalizar()">✅ FINALIZAR PEDIDO →</button>
+<!-- BARRA CON TODAS LAS OPCIONES - SIEMPRE ARRIBA -->
+<div class="barraPrincipal">
+<button class="bCat" onclick="irA('catalogo')">🛍️ CATÁLOGO</button>
+<button class="bCarrito" onclick="abrirCarrito()">🛒 CARRITO (<span id="numCarritoTop">0</span>)</button>
+<button class="bFinalizar" onclick="irAFinalizar()">✅ FINALIZAR</button>
 </div>
 
+<!-- VISTA TIENDA - ES LO PRIMERO QUE SALE AL TOCAR EL ENLACE -->
+<div id="vistaCatalogo">
+<p style="text-align:center"><small>👋 Bienvenido a KAIROS. Escoge tus productos tranquilo. Cuando termines, ve al CARRITO y dale FINALIZAR.</small></p>
 <div id="barraCat" class="top"></div>
 <div id="lista"></div>
-<div id="avisoGestor" class="hidden" style="text-align:center;background:#e7f8ee;padding:10px;border-radius:10px"><b>✅ Estás como Gestor: <span id="nombreGestorCat"></span></b><br><small>Tus ventas se guardan con tu nombre.</small><br><button class="btn" onclick="irA('catalogo')" style="margin-top:6px">Seguir en catálogo</button></div>
-
+<div id="avisoGestor" class="hidden" style="text-align:center;background:#e7f8ee;padding:10px;border-radius:10px"><b>✅ Estás como Gestor: <span id="nombreGestorCat"></span></b><br><small>Tus ventas se guardan con tu nombre.</small></div>
 <div class="footerLlave">
 <button onclick="abrirLlave()">🔑 Entrada Gestor / Admin</button>
 </div>
 </div>
 
-<!-- VISTA GESTOR - SOLO SE ABRE CON LLAVE -->
+<!-- VISTA GESTOR - SOLO CON LLAVE, NO SALE SOLA -->
 <div id="vistaGestor" class="hidden">
-<div class="card">
-<button class="btn btn2" onclick="irA('catalogo')">← VOLVER AL CATÁLOGO</button>
-</div>
+<div class="card"><button class="btn btn2" onclick="irA('catalogo')">← VOLVER A LA TIENDA</button></div>
 <div id="loginGestor" class="card">
 <h3>Entra como Gestor 💼</h3>
-<p><small>Para poder vender tienes que registrarte. El cliente NO tiene que registrarse.</small></p>
 <input id="gNombre" placeholder="Tu nombre">
 <input id="gTel" placeholder="Tu teléfono">
 <input id="gPass" type="password" placeholder="Tu contraseña">
@@ -85,16 +85,14 @@ small{color:#666}
 <div id="panelGestor" class="card hidden">
 <h3>Hola <span id="gSaludo"></span> 💼</h3>
 <p><b id="gResumen"></b></p>
-<button class="btn" onclick="irA('catalogo')">IR A VENDER AL CATÁLOGO →</button>
+<button class="btn" onclick="irA('catalogo')">IR A VENDER A LA TIENDA →</button>
 <button class="btn btn2" onclick="salirGestor()" style="margin-top:6px">Salir</button>
 </div>
 </div>
 
-<!-- VISTA ADMIN - SOLO SE ABRE CON LLAVE -->
+<!-- VISTA ADMIN - SOLO CON LLAVE, NO SALE SOLA -->
 <div id="vistaAdmin" class="hidden">
-<div class="card">
-<button class="btn btn2" onclick="irA('catalogo')">← VOLVER AL CATÁLOGO</button>
-</div>
+<div class="card"><button class="btn btn2" onclick="irA('catalogo')">← VOLVER A LA TIENDA</button></div>
 <div id="loginAdmin" class="card">
 <h3>Entra como Admin 👑</h3>
 <input id="aNombre" placeholder="Tu nombre">
@@ -106,18 +104,17 @@ small{color:#666}
 <div id="panelAdmin" class="hidden">
 <div class="card">
 <h3>Panel Admin 👑</h3>
-<div class="linkBox"><b>Link cliente / gestor:</b><br>https://kairosshop90-arch.github.io/kairos-web/?catalogo<br><button class="btn" style="margin-top:8px" onclick="copiarLink()">COPIAR LINK</button></div>
+<div class="linkBox"><b>Link para clientes:</b><br>https://kairosshop90-arch.github.io/kairos-web/<br><button class="btn" style="margin-top:8px" onclick="copiarLink()">COPIAR LINK DE LA TIENDA</button></div>
 <br>
 <div style="background:#fff3cd;padding:10px;border-radius:10px;border:1px solid #ffcc00">
 <b>💱 Tasa El Toque hoy (SOLO LA VES TÚ):</b>
 <input id="inputTasa" type="number" placeholder="Ej: 980">
-<p><small>Fórmula: (Tasa + 10) x USD. Ej: (980+10)=990. El cliente NO ve esto en el catálogo.</small></p>
+<p><small>Fórmula: (Tasa + 10) x USD. Ej: (980+10)=990</small></p>
 <button class="btn" onclick="guardarTasa()">GUARDAR TASA</button>
 </div>
 <br>
 <div style="background:#e7f8ee;padding:10px;border-radius:10px">
 <b>🛵 Tarifa de Mensajería por Municipio (en CUP):</b>
-<p><small>Ej: Boyeros vale distinto a Centro. Cambia los precios aquí.</small></p>
 <div id="listaMensajeriaAdmin"></div>
 <input id="nuevoMuni" placeholder="Nuevo municipio: Ej: Boyeros">
 <input id="nuevoPrecioMuni" type="number" placeholder="Precio mensajería en CUP: Ej: 500">
@@ -141,7 +138,7 @@ small{color:#666}
 </div>
 </div>
 
-<!-- MODAL LLAVE DE ENTRADA -->
+<!-- MODAL LLAVE -->
 <div id="overlayLlave" class="overlay hidden" onclick="if(event.target===this) cerrarLlave()">
 <div class="sheet" style="max-width:450px;border-radius:20px;margin:15px">
 <div class="sheetHeader"><h3>🔑 Entrada</h3><button onclick="cerrarLlave()">X</button></div>
@@ -154,7 +151,7 @@ small{color:#666}
 <button class="btn" onclick="validarLlave()">ENTRAR →</button>
 <p><small id="ayudaLlave"></small></p>
 </div>
-<button class="btn2 btn" onclick="cerrarLlave();irA('catalogo')" style="margin-top:8px">← Volver al catálogo</button>
+<button class="btn2 btn" onclick="cerrarLlave();irA('catalogo')" style="margin-top:8px">← Volver a la tienda</button>
 </div>
 </div>
 
@@ -171,7 +168,7 @@ small{color:#666}
 </div>
 </div>
 
-<!-- HOJA DE PEDIDO - EMPIEZA OCULTA, SOLO SE ABRE AL DAR FINALIZAR -->
+<!-- HOJA DE PEDIDO - SOLO SE ABRE AL DAR FINALIZAR, NUNCA SOLA -->
 <div id="overlayPedido" class="overlay hidden" onclick="if(event.target===this) cerrarPedido()">
 <div class="sheet">
 <div class="sheetHeader"><h3>📋 Hoja de Pedido</h3><button onclick="cerrarPedido()">X</button></div>
@@ -204,10 +201,8 @@ small{color:#666}
 <div class="totalBox">
 <div class="row"><span>Municipio:</span><b id="muestraMuni">-</b></div>
 <div class="row"><span>Costo mensajería:</span><b id="muestraMensajeria">$0 CUP</b></div>
-<p><small>El precio cambia por municipio. Boyeros no vale lo mismo que Centro.</small></p>
 </div>
 <div class="totalRecoger" id="totalRecoger">TOTAL A RECOGER: $0</div>
-<p style="text-align:center"><small>Producto + Mensajería. Ej: $150 USD + $50,000 CUP + Mensajería</small></p>
 <h3>💵 Vuelto</h3>
 <div class="vueltoBox">
 <p><small>¿Con cuánto va a dar el cliente? Ej: Va a pagar $85 pero va a dar $90, hay que llevar $5 de vuelto.</small></p>
@@ -219,21 +214,15 @@ small{color:#666}
 <p><small id="textoVuelto"></small></p>
 </div>
 <h3>📝 Nota</h3>
-<textarea id="pNotas" rows="4" placeholder="Nota grandecita: Ej: Quiero que sea a las 2 de la tarde, me gustaría que sea rojo..."></textarea>
+<textarea id="pNotas" rows="4" placeholder="Nota grandecita: Ej: Quiero que sea a las 2 de la tarde..."></textarea>
 <button class="btn" onclick="enviarPedido()">✅ ENVIAR PEDIDO POR WHATSAPP</button>
 <p style="text-align:center"><small>🔒 Seguro: Los datos NO quedan guardados en la página, solo llegan por WhatsApp.</small></p>
 </div>
 </div>
 
 <script>
-// ===== LLAVES DE ENTRADA - CAMBIALAS AQUI SI QUIERES =====
 const LLAVE_GESTOR = 'gestor123';
 const LLAVE_ADMIN = 'admin123';
-// Tambien puedes entrar directo con link:
-// ?catalogo = solo catalogo
-// ?gestor = pide llave gestor
-// ?admin = pide llave admin
-
 let categorias = JSON.parse(localStorage.getItem('kairos_cat')) || ['Arroceras','Reinas','Ventiladores','Cafeteras','Smart TV','Aires','Cocinas'];
 let productos = JSON.parse(localStorage.getItem('kairos_prod')) || [
 {nombre:'Alarma', precio:20, cant:10, carac:'Alarma para casa', foto:'ALARMA.webp', cat:'Hogar'},
@@ -253,14 +242,18 @@ let tipoLlaveActual='';
 function tasaFinal(){ return tasa + 10; }
 function fechaHoyTexto(){ let h=new Date(); return h.getDate()+'/'+(h.getMonth()+1)+'/'+h.getFullYear(); }
 function guardarCarrito(){ localStorage.setItem('kairos_carrito', JSON.stringify(carrito)); }
-
-function abrirLlave(){ document.getElementById('overlayLlave').classList.remove('hidden'); }
+function cerrarTodo(){
+document.getElementById('overlayPedido').classList.add('hidden');
+document.getElementById('overlayCarrito').classList.add('hidden');
+document.getElementById('overlayLlave').classList.add('hidden');
+}
+function abrirLlave(){ cerrarTodo(); document.getElementById('overlayLlave').classList.remove('hidden'); }
 function cerrarLlave(){ document.getElementById('overlayLlave').classList.add('hidden'); document.getElementById('cajaLlave').classList.add('hidden'); }
 function pedirLlave(tipo){
 tipoLlaveActual=tipo;
 document.getElementById('cajaLlave').classList.remove('hidden');
 document.getElementById('tituloLlave').innerText = tipo==='gestor' ? 'Llave de Gestor 💼' : 'Llave de Admin 👑';
-document.getElementById('ayudaLlave').innerText = tipo==='gestor' ? 'Llave actual: gestor123 - Cámbiala en el código si quieres' : 'Llave actual: admin123 - Cámbiala en el código si quieres';
+document.getElementById('ayudaLlave').innerText = tipo==='gestor' ? 'Llave actual: gestor123' : 'Llave actual: admin123';
 document.getElementById('inputLlave').value='';
 document.getElementById('inputLlave').focus();
 }
@@ -270,8 +263,8 @@ if(tipoLlaveActual==='gestor' && v===LLAVE_GESTOR){ cerrarLlave(); irA('gestor')
 else if(tipoLlaveActual==='admin' && v===LLAVE_ADMIN){ cerrarLlave(); irA('admin'); }
 else { alert('Llave incorrecta'); }
 }
-
 function irA(vista){
+cerrarTodo();
 document.getElementById('vistaCatalogo').classList.add('hidden');
 document.getElementById('vistaGestor').classList.add('hidden');
 document.getElementById('vistaAdmin').classList.add('hidden');
@@ -299,7 +292,7 @@ if(dl) dl.innerHTML=Object.keys(mensajeria).map(m=>`<option value="${m}">`).join
 function agregarCategoria(){let i=document.getElementById('nCatNueva');let b=document.getElementById('btnGuardarCat');i.classList.remove('hidden');b.classList.remove('hidden');i.focus();}
 function guardarCategoriaNueva(){let n=document.getElementById('nCatNueva').value.trim();if(!n) return alert('Escribe la categoría');if(categorias.includes(n)) return alert('Ya existe');categorias.push(n);localStorage.setItem('kairos_cat',JSON.stringify(categorias));document.getElementById('nCatNueva').value='';document.getElementById('nCatNueva').classList.add('hidden');document.getElementById('btnGuardarCat').classList.add('hidden');renderCategorias();alert('Categoría agregada');}
 function previewFoto(){let f=document.getElementById('nFoto').value.trim();let img=document.getElementById('preview');if(!f){img.style.display='none';return;}img.src=encodeURI(f);img.style.display='block';img.onerror=()=>{img.src='https://via.placeholder.com/600x300?text=No encontrada';}}
-function copiarLink(){navigator.clipboard.writeText('https://kairosshop90-arch.github.io/kairos-web/?catalogo');alert('Link copiado');}
+function copiarLink(){navigator.clipboard.writeText('https://kairosshop90-arch.github.io/kairos-web/');alert('Link copiado - Este es el link de la tienda');}
 function guardarTasa(){let t=parseFloat(document.getElementById('inputTasa').value);if(!t) return alert('Pon la tasa');tasa=t;localStorage.setItem('kairos_tasa',tasa);alert('Tasa guardada: '+tasa+' + 10 = '+tasaFinal());}
 function mostrarMensajeriaAdmin(){
 let html='';
@@ -344,14 +337,14 @@ function actualizarCarritoFlotante(){
 let totalCant=carrito.reduce((a,b)=>a+b.cant,0);
 let totalUSD=carrito.reduce((a,b)=>a+b.precio*b.cant,0);
 let barra=document.getElementById('barraCarrito');
-let btnTop=document.getElementById('btnFinalizarTop');
-if(totalCant>0){
-barra.classList.remove('hidden');document.getElementById('textoCarrito').innerText=`🛒 Carrito (${totalCant}) • $${totalUSD} USD`;
-btnTop.classList.remove('hidden');document.getElementById('textoFinalizarTop').innerText=`🛒 Tienes ${totalCant} productos • $${totalUSD} USD - Cuando termines, dale FINALIZAR`;
+document.getElementById('numCarritoTop').innerText=totalCant;
+if(totalCant>0){barra.classList.remove('hidden');document.getElementById('textoCarrito').innerText=`🛒 Carrito (${totalCant}) • $${totalUSD} USD`;}
+else{barra.classList.add('hidden');}
 }
-else{ barra.classList.add('hidden'); btnTop.classList.add('hidden'); }
+function abrirCarrito(){
+if(carrito.length===0){ alert('El carrito está vacío. Primero escoge productos en la tienda.'); return; }
+cerrarTodo(); document.getElementById('overlayCarrito').classList.remove('hidden');renderCarrito();
 }
-function abrirCarrito(){document.getElementById('overlayCarrito').classList.remove('hidden');renderCarrito();}
 function cerrarCarrito(){document.getElementById('overlayCarrito').classList.add('hidden');}
 function renderCarrito(){
 let html='';
@@ -367,8 +360,8 @@ div.innerHTML=`<input class="otroTel" placeholder="Otro número o fijo">`;
 document.getElementById('otrosTels').appendChild(div);
 }
 function irAFinalizar(){
-if(carrito.length===0){ alert('Primero agrega productos al carrito. Todavía no has terminado de ver el catálogo.'); return; }
-cerrarCarrito();
+if(carrito.length===0){ alert('Primero escoge productos en la tienda. Todavía no has terminado de ver el catálogo.'); return; }
+cerrarTodo();
 document.getElementById('overlayPedido').classList.remove('hidden');
 document.getElementById('fechaDia').innerText='📅 Fecha del día: '+fechaHoyTexto();
 let totalUSD=carrito.reduce((a,b)=>a+b.precio*b.cant,0);
@@ -453,11 +446,12 @@ function agregar(){let n=document.getElementById('nNombre').value,pr=+document.g
 function editar(i){let p=productos[i];document.getElementById('nNombre').value=p.nombre;document.getElementById('nPrecio').value=p.precio;document.getElementById('nCarac').value=p.carac;document.getElementById('nCant').value=p.cant;document.getElementById('nFoto').value=p.foto;document.getElementById('nCat').value=p.cat;productos.splice(i,1);localStorage.setItem('kairos_prod',JSON.stringify(productos));alert('Edítalo arriba y dale GUARDAR');window.scrollTo(0,0);}
 function eliminar(i){if(confirm('¿Borrar '+productos[i].nombre+'?')){productos.splice(i,1);localStorage.setItem('kairos_prod',JSON.stringify(productos));mostrar(filtroActual);mostrarAdmin();}}
 
-// AL ENTRAR: SIEMPRE CATALOGO PRIMERO
+// ===== AL TOCAR EL ENLACE: SIEMPRE TIENDA PRIMERO, TODO LO DEMAS CERRADO =====
+cerrarTodo();
 let params=new URLSearchParams(window.location.search);
 if(params.has('gestor')){ irA('catalogo'); abrirLlave(); pedirLlave('gestor'); }
 else if(params.has('admin')){ irA('catalogo'); abrirLlave(); pedirLlave('admin'); }
-else irA('catalogo');
+else { irA('catalogo'); }
 renderCategorias();
 </script>
 </body>
