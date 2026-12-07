@@ -21,9 +21,6 @@ input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc
 .top{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto;padding-bottom:4px;white-space:nowrap}
 .top button{flex:0 0 auto;padding:10px 16px;border:0;border-radius:8px;background:#ddd;font-weight:bold;min-width:90px}
 .top button.on{background:#0a7a42;color:#fff}
-.tabs{display:flex;gap:6px;margin:10px 0}
-.tabs button{flex:1;padding:12px;border:0;border-radius:10px;background:#ddd;font-weight:bold}
-.tabs button.on{background:#0a7a42;color:#fff}
 #preview{width:100%;height:160px;object-fit:cover;border-radius:10px;background:#eee;display:none;margin-top:6px}
 small{color:#666}
 .flexCat{display:flex;gap:6px}
@@ -45,21 +42,18 @@ small{color:#666}
 .fechaBox{background:#111;color:#fff;padding:10px;border-radius:10px;text-align:center;font-weight:bold}
 .finalizarTop{background:#0a7a42;color:#fff;padding:14px;border-radius:12px;text-align:center;font-weight:bold;font-size:17px;margin-bottom:10px}
 .finalizarTop button{width:100%;padding:13px;border:0;border-radius:9px;background:#fff;color:#0a7a42;font-weight:bold;font-size:17px;margin-top:6px}
+.footerLlave{text-align:center;margin-top:20px;padding:15px}
+.footerLlave button{background:none;border:0;color:#999;font-size:13px;text-decoration:underline}
 </style>
 </head>
 <body>
 
 <h1>KAIROS</h1>
-<div class="tabs">
-<button id="tabCatalogo" class="on" onclick="irA('catalogo')">🛍️ CATÁLOGO</button>
-<button id="tabGestor" onclick="irA('gestor')">💼 GESTOR</button>
-<button id="tabAdmin" onclick="irA('admin')">👑 ADMIN</button>
-</div>
+<!-- YA NO HAY BOTONES DE GESTOR / ADMIN ARRIBA. SOLO CATALOGO AL ENTRAR -->
 
 <div id="vistaCatalogo">
 <p style="text-align:center"><small>👋 Bienvenido a KAIROS. Mira el catálogo, agrega al carrito y cuando termines dale FINALIZAR PEDIDO arriba.</small></p>
 
-<!-- BOTON FINALIZAR ARRIBA - SOLO SALE CUANDO YA HAY ALGO EN EL CARRITO -->
 <div id="btnFinalizarTop" class="finalizarTop hidden">
 <span id="textoFinalizarTop">🛒 Tienes 0 productos</span>
 <button onclick="irAFinalizar()">✅ FINALIZAR PEDIDO →</button>
@@ -67,10 +61,18 @@ small{color:#666}
 
 <div id="barraCat" class="top"></div>
 <div id="lista"></div>
-<div id="avisoGestor" class="hidden" style="text-align:center;background:#e7f8ee;padding:10px;border-radius:10px"><b>✅ Estás como Gestor: <span id="nombreGestorCat"></span></b><br><small>Tus ventas se guardan con tu nombre.</small></div>
+<div id="avisoGestor" class="hidden" style="text-align:center;background:#e7f8ee;padding:10px;border-radius:10px"><b>✅ Estás como Gestor: <span id="nombreGestorCat"></span></b><br><small>Tus ventas se guardan con tu nombre.</small><br><button class="btn" onclick="irA('catalogo')" style="margin-top:6px">Seguir en catálogo</button></div>
+
+<div class="footerLlave">
+<button onclick="abrirLlave()">🔑 Entrada Gestor / Admin</button>
+</div>
 </div>
 
+<!-- VISTA GESTOR - SOLO SE ABRE CON LLAVE -->
 <div id="vistaGestor" class="hidden">
+<div class="card">
+<button class="btn btn2" onclick="irA('catalogo')">← VOLVER AL CATÁLOGO</button>
+</div>
 <div id="loginGestor" class="card">
 <h3>Entra como Gestor 💼</h3>
 <p><small>Para poder vender tienes que registrarte. El cliente NO tiene que registrarse.</small></p>
@@ -88,7 +90,11 @@ small{color:#666}
 </div>
 </div>
 
+<!-- VISTA ADMIN - SOLO SE ABRE CON LLAVE -->
 <div id="vistaAdmin" class="hidden">
+<div class="card">
+<button class="btn btn2" onclick="irA('catalogo')">← VOLVER AL CATÁLOGO</button>
+</div>
 <div id="loginAdmin" class="card">
 <h3>Entra como Admin 👑</h3>
 <input id="aNombre" placeholder="Tu nombre">
@@ -135,6 +141,23 @@ small{color:#666}
 </div>
 </div>
 
+<!-- MODAL LLAVE DE ENTRADA -->
+<div id="overlayLlave" class="overlay hidden" onclick="if(event.target===this) cerrarLlave()">
+<div class="sheet" style="max-width:450px;border-radius:20px;margin:15px">
+<div class="sheetHeader"><h3>🔑 Entrada</h3><button onclick="cerrarLlave()">X</button></div>
+<p style="text-align:center"><small>El cliente NO entra aquí. Solo Gestor y Admin con su llave.</small></p>
+<button class="btn" onclick="pedirLlave('gestor')">💼 SOY GESTOR</button>
+<button class="btn btn2" onclick="pedirLlave('admin')" style="margin-top:8px">👑 SOY ADMIN</button>
+<div id="cajaLlave" class="hidden" style="margin-top:12px">
+<p><b id="tituloLlave"></b></p>
+<input id="inputLlave" type="password" placeholder="Escribe tu llave de entrada">
+<button class="btn" onclick="validarLlave()">ENTRAR →</button>
+<p><small id="ayudaLlave"></small></p>
+</div>
+<button class="btn2 btn" onclick="cerrarLlave();irA('catalogo')" style="margin-top:8px">← Volver al catálogo</button>
+</div>
+</div>
+
 <div id="barraCarrito" class="carritoFlotante hidden" onclick="abrirCarrito()">
 <span id="textoCarrito">🛒 Carrito (0)</span><button>VER CARRITO →</button>
 </div>
@@ -152,11 +175,8 @@ small{color:#666}
 <div id="overlayPedido" class="overlay hidden" onclick="if(event.target===this) cerrarPedido()">
 <div class="sheet">
 <div class="sheetHeader"><h3>📋 Hoja de Pedido</h3><button onclick="cerrarPedido()">X</button></div>
-
 <div class="fechaBox" id="fechaDia">📅 Fecha: </div>
-
 <div id="resumenPedido" style="margin-top:10px"></div>
-
 <h3>Datos del cliente</h3>
 <input id="pNombre" placeholder="Nombre completo con apellidos *">
 <input id="pTel" placeholder="Teléfono del cliente *">
@@ -166,34 +186,28 @@ small{color:#666}
 <datalist id="listaMunicipios"></datalist>
 <input id="pDireccion" placeholder="Dirección exacta *">
 <input id="pFechaEntrega" type="date">
-
 <h3>💰 ¿Cómo vas a pagar?</h3>
 <div class="totalBox">
 <div class="row"><span>Total productos:</span><b id="totalUSDTexto">$0 USD</b></div>
 <p><small>Si pagas en CUP se calcula: (Tasa + 10) x USD. Ej: (980+10)=990</small></p>
 </div>
-
 <label><b>¿Cuánto pagas en USD?</b></label>
 <input id="pagaUSD" type="number" value="0" min="0" oninput="calcularTodo()">
 <p><small>Ej: Total $200, pones $150 USD, el resto $50 se calcula en CUP solo.</small></p>
-
 <div class="totalBox">
 <div class="row"><span>Pagando en USD:</span><b id="muestraPagaUSD">$0 USD</b></div>
 <div class="row"><span>Queda en USD:</span><b id="muestraRestoUSD">$0 USD</b></div>
 <div class="row"><span>Ese resto en CUP:</span><b id="muestraRestoCUP">$0 CUP</b></div>
 <div class="row"><span>Cálculo:</span><span id="muestraCalculo"></span></div>
 </div>
-
 <h3>🛵 Mensajería</h3>
 <div class="totalBox">
 <div class="row"><span>Municipio:</span><b id="muestraMuni">-</b></div>
 <div class="row"><span>Costo mensajería:</span><b id="muestraMensajeria">$0 CUP</b></div>
 <p><small>El precio cambia por municipio. Boyeros no vale lo mismo que Centro.</small></p>
 </div>
-
 <div class="totalRecoger" id="totalRecoger">TOTAL A RECOGER: $0</div>
 <p style="text-align:center"><small>Producto + Mensajería. Ej: $150 USD + $50,000 CUP + Mensajería</small></p>
-
 <h3>💵 Vuelto</h3>
 <div class="vueltoBox">
 <p><small>¿Con cuánto va a dar el cliente? Ej: Va a pagar $85 pero va a dar $90, hay que llevar $5 de vuelto.</small></p>
@@ -204,16 +218,22 @@ small{color:#666}
 <div class="row" style="margin-top:8px"><span><b>VUELTO:</b></span><b id="muestraVuelto" style="font-size:18px;color:#c00">$0</b></div>
 <p><small id="textoVuelto"></small></p>
 </div>
-
 <h3>📝 Nota</h3>
 <textarea id="pNotas" rows="4" placeholder="Nota grandecita: Ej: Quiero que sea a las 2 de la tarde, me gustaría que sea rojo..."></textarea>
-
 <button class="btn" onclick="enviarPedido()">✅ ENVIAR PEDIDO POR WHATSAPP</button>
 <p style="text-align:center"><small>🔒 Seguro: Los datos NO quedan guardados en la página, solo llegan por WhatsApp.</small></p>
 </div>
 </div>
 
 <script>
+// ===== LLAVES DE ENTRADA - CAMBIALAS AQUI SI QUIERES =====
+const LLAVE_GESTOR = 'gestor123';
+const LLAVE_ADMIN = 'admin123';
+// Tambien puedes entrar directo con link:
+// ?catalogo = solo catalogo
+// ?gestor = pide llave gestor
+// ?admin = pide llave admin
+
 let categorias = JSON.parse(localStorage.getItem('kairos_cat')) || ['Arroceras','Reinas','Ventiladores','Cafeteras','Smart TV','Aires','Cocinas'];
 let productos = JSON.parse(localStorage.getItem('kairos_prod')) || [
 {nombre:'Alarma', precio:20, cant:10, carac:'Alarma para casa', foto:'ALARMA.webp', cat:'Hogar'},
@@ -229,26 +249,38 @@ let ventas = JSON.parse(localStorage.getItem('kairos_ventas')) || [];
 let gestorActual = JSON.parse(localStorage.getItem('kairos_gestor_actual')) || null;
 let adminActual = JSON.parse(localStorage.getItem('kairos_admin_actual')) || null;
 let filtroActual='Todos';
+let tipoLlaveActual='';
 function tasaFinal(){ return tasa + 10; }
-function fechaHoyTexto(){
-let h=new Date();
-return h.getDate()+'/'+(h.getMonth()+1)+'/'+h.getFullYear();
-}
+function fechaHoyTexto(){ let h=new Date(); return h.getDate()+'/'+(h.getMonth()+1)+'/'+h.getFullYear(); }
 function guardarCarrito(){ localStorage.setItem('kairos_carrito', JSON.stringify(carrito)); }
+
+function abrirLlave(){ document.getElementById('overlayLlave').classList.remove('hidden'); }
+function cerrarLlave(){ document.getElementById('overlayLlave').classList.add('hidden'); document.getElementById('cajaLlave').classList.add('hidden'); }
+function pedirLlave(tipo){
+tipoLlaveActual=tipo;
+document.getElementById('cajaLlave').classList.remove('hidden');
+document.getElementById('tituloLlave').innerText = tipo==='gestor' ? 'Llave de Gestor 💼' : 'Llave de Admin 👑';
+document.getElementById('ayudaLlave').innerText = tipo==='gestor' ? 'Llave actual: gestor123 - Cámbiala en el código si quieres' : 'Llave actual: admin123 - Cámbiala en el código si quieres';
+document.getElementById('inputLlave').value='';
+document.getElementById('inputLlave').focus();
+}
+function validarLlave(){
+let v=document.getElementById('inputLlave').value.trim();
+if(tipoLlaveActual==='gestor' && v===LLAVE_GESTOR){ cerrarLlave(); irA('gestor'); }
+else if(tipoLlaveActual==='admin' && v===LLAVE_ADMIN){ cerrarLlave(); irA('admin'); }
+else { alert('Llave incorrecta'); }
+}
 
 function irA(vista){
 document.getElementById('vistaCatalogo').classList.add('hidden');
 document.getElementById('vistaGestor').classList.add('hidden');
 document.getElementById('vistaAdmin').classList.add('hidden');
-document.getElementById('tabCatalogo').classList.remove('on');
-document.getElementById('tabGestor').classList.remove('on');
-document.getElementById('tabAdmin').classList.remove('on');
-if(vista==='catalogo'){document.getElementById('vistaCatalogo').classList.remove('hidden');document.getElementById('tabCatalogo').classList.add('on');
+if(vista==='catalogo'){document.getElementById('vistaCatalogo').classList.remove('hidden');
 if(gestorActual){document.getElementById('avisoGestor').classList.remove('hidden');document.getElementById('nombreGestorCat').innerText=gestorActual.nombre;}else{document.getElementById('avisoGestor').classList.add('hidden');}}
-if(vista==='gestor'){document.getElementById('vistaGestor').classList.remove('hidden');document.getElementById('tabGestor').classList.add('on');
+if(vista==='gestor'){document.getElementById('vistaGestor').classList.remove('hidden');
 if(gestorActual){document.getElementById('loginGestor').classList.add('hidden');document.getElementById('panelGestor').classList.remove('hidden');}else{document.getElementById('loginGestor').classList.remove('hidden');document.getElementById('panelGestor').classList.add('hidden');}
 actualizarGestor();}
-if(vista==='admin'){document.getElementById('vistaAdmin').classList.remove('hidden');document.getElementById('tabAdmin').classList.add('on');
+if(vista==='admin'){document.getElementById('vistaAdmin').classList.remove('hidden');
 if(adminActual){document.getElementById('loginAdmin').classList.add('hidden');document.getElementById('panelAdmin').classList.remove('hidden');}else{document.getElementById('loginAdmin').classList.remove('hidden');document.getElementById('panelAdmin').classList.add('hidden');}
 document.getElementById('inputTasa').value=tasa; mostrarAdmin(); mostrarMensajeriaAdmin();}
 mostrar(); actualizarCarritoFlotante();
@@ -317,10 +349,7 @@ if(totalCant>0){
 barra.classList.remove('hidden');document.getElementById('textoCarrito').innerText=`🛒 Carrito (${totalCant}) • $${totalUSD} USD`;
 btnTop.classList.remove('hidden');document.getElementById('textoFinalizarTop').innerText=`🛒 Tienes ${totalCant} productos • $${totalUSD} USD - Cuando termines, dale FINALIZAR`;
 }
-else{
-barra.classList.add('hidden');
-btnTop.classList.add('hidden');
-}
+else{ barra.classList.add('hidden'); btnTop.classList.add('hidden'); }
 }
 function abrirCarrito(){document.getElementById('overlayCarrito').classList.remove('hidden');renderCarrito();}
 function cerrarCarrito(){document.getElementById('overlayCarrito').classList.add('hidden');}
@@ -380,8 +409,7 @@ let totalArecogerCUP = pagaUSD*tasaFinal() + restoCUP + costoMensajeria;
 let entregadoCUP = daUSD*tasaFinal() + daCUP;
 let vueltoCUP = entregadoCUP - totalArecogerCUP;
 let vueltoUSD = vueltoCUP / tasaFinal();
-let textoVuelto='';
-let muestraVuelto='';
+let textoVuelto=''; let muestraVuelto='';
 if(daUSD===0 && daCUP===0){muestraVuelto='-';textoVuelto='Pon cuánto va a dar el cliente para calcular el vuelto.';}
 else if(vueltoCUP<0){muestraVuelto='Falta $'+Math.abs(vueltoCUP).toLocaleString()+' CUP';textoVuelto='El cliente está dando menos de lo que debe.';}
 else if(vueltoCUP===0){muestraVuelto='Sin vuelto - Pago exacto';textoVuelto='';}
@@ -424,9 +452,11 @@ function salirAdmin(){adminActual=null;localStorage.removeItem('kairos_admin_act
 function agregar(){let n=document.getElementById('nNombre').value,pr=+document.getElementById('nPrecio').value,car=document.getElementById('nCarac').value,c=+document.getElementById('nCant').value||0,cat=document.getElementById('nCat').value,f=document.getElementById('nFoto').value.trim();if(!n||!pr||!f) return alert('Falta nombre, precio o foto');productos.push({nombre:n,precio:pr,cant:c,carac:car,foto:f,cat:cat});localStorage.setItem('kairos_prod',JSON.stringify(productos));mostrar(filtroActual);alert('Guardado: '+n);irA('catalogo');}
 function editar(i){let p=productos[i];document.getElementById('nNombre').value=p.nombre;document.getElementById('nPrecio').value=p.precio;document.getElementById('nCarac').value=p.carac;document.getElementById('nCant').value=p.cant;document.getElementById('nFoto').value=p.foto;document.getElementById('nCat').value=p.cat;productos.splice(i,1);localStorage.setItem('kairos_prod',JSON.stringify(productos));alert('Edítalo arriba y dale GUARDAR');window.scrollTo(0,0);}
 function eliminar(i){if(confirm('¿Borrar '+productos[i].nombre+'?')){productos.splice(i,1);localStorage.setItem('kairos_prod',JSON.stringify(productos));mostrar(filtroActual);mostrarAdmin();}}
+
+// AL ENTRAR: SIEMPRE CATALOGO PRIMERO
 let params=new URLSearchParams(window.location.search);
-if(params.has('gestor')) irA('gestor');
-else if(params.has('admin')) irA('admin');
+if(params.has('gestor')){ irA('catalogo'); abrirLlave(); pedirLlave('gestor'); }
+else if(params.has('admin')){ irA('catalogo'); abrirLlave(); pedirLlave('admin'); }
 else irA('catalogo');
 renderCategorias();
 </script>
