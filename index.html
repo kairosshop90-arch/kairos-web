@@ -67,6 +67,7 @@ small{color:#666}
 .tabsAdmin button.on{background:#0a7a42;color:#fff}
 .tabAdmin{display:none}
 .tabAdmin.activo{display:block}
+.reglaBox{background:#fff3cd;padding:10px;border-radius:10px;border:1px solid #ffcc00;margin:8px 0;font-size:13px;line-height:1.6}
 </style>
 </head>
 <body>
@@ -121,7 +122,8 @@ small{color:#666}
 <div class="tabsAdmin">
 <button id="tabBtn-agregar" class="on" onclick="cambiarTabAdmin('agregar')">➕ Agregar Producto</button>
 <button id="tabBtn-productos" onclick="cambiarTabAdmin('productos')">📦 Mis Productos</button>
-<button id="tabBtn-tasa" onclick="cambiarTabAdmin('tasa')">💱 Tasa y Mensajería</button>
+<button id="tabBtn-tasa" onclick="cambiarTabAdmin('tasa')">💱 Tasa</button>
+<button id="tabBtn-mensajeria" onclick="cambiarTabAdmin('mensajeria')">🛵 Mensajería</button>
 <button id="tabBtn-gestores" onclick="cambiarTabAdmin('gestores')">💼 Gestores y Ventas</button>
 <button id="tabBtn-ajustes" onclick="cambiarTabAdmin('ajustes')">⚙️ Ajustes</button>
 </div>
@@ -152,7 +154,7 @@ small{color:#666}
 </div>
 
 <div id="tab-productos" class="tabAdmin">
-<div class="card"><h3>📦 Mis Productos</h3><p><small>Aquí los borras o los pones AGOTADO. Cuando está AGOTADO sale en el catálogo con cartel rojo y nadie lo puede agregar.</small></p></div>
+<div class="card"><h3>📦 Mis Productos</h3><p><small>Aquí los borras o los pones AGOTADO.</small></p></div>
 <div id="listaAdmin"></div>
 </div>
 
@@ -163,12 +165,38 @@ small{color:#666}
 <input id="inputTasa" type="number" placeholder="Ej: 980">
 <button class="btn" onclick="guardarTasa()">GUARDAR TASA</button>
 </div>
+</div>
+
+<div id="tab-mensajeria" class="tabAdmin">
 <div class="card">
-<h3>🛵 Tarifa de Mensajería por Municipio (en MN)</h3>
+<h3>🛵 Mensajería - Tu Listado</h3>
+<p><small>Ya viene con todo tu listado cargado. Si quieres cambiar un precio, lo cambias aquí mismo.</small></p>
+<div class="reglaBox">
+<b>⚠️ REGLAS QUE SE APLICAN SOLAS EN EL PEDIDO:</b><br>
+• Equipo grande = se cobra <b>DOBLE</b><br>
+• 3 o más equipos = se cobra <b>DOBLE</b><br>
+• Nevera 11 y 16 pies = <b>DOBLE + 500</b><br>
+• Exhibidora = <b>DOBLE + 1000</b> (mucho cristal, mucho cuidado)<br>
+• Frío 15 pies en adelante = <b>+ 800</b><br>
+• Fuera de La Habana (Güira, San Antonio, etc.) = <b>SIEMPRE PREGUNTAR</b>
+</div>
 <div id="listaMensajeriaAdmin"></div>
-<input id="nuevoMuni" placeholder="Nuevo municipio: Ej: Boyeros">
-<input id="nuevoPrecioMuni" type="number" placeholder="Precio mensajería en MN: Ej: 500">
-<button class="btn" onclick="agregarMunicipio()">+ AGREGAR MUNICIPIO</button>
+<input id="nuevoMuni" placeholder="Nuevo lugar: Ej: Wajay">
+<input id="nuevoPrecioMuni" type="number" placeholder="Precio en MN: Ej: 5000">
+<button class="btn" onclick="agregarMunicipio()">+ AGREGAR LUGAR / PRECIO</button>
+<hr>
+<h4>🏍️ Agregar Mensajero</h4>
+<input id="mNombre" placeholder="Nombre del mensajero * Ej: Juan">
+<input id="mTel" placeholder="Teléfono del mensajero *">
+<input id="mMuni" list="listaMunicipios" placeholder="Zona que cubre * Ej: Boyeros">
+<input id="mPrecio" type="number" placeholder="Precio que cobra (si es diferente, si no déjalo vacío)">
+<label><b>¿Está activo hoy?</b></label>
+<select id="mActivo"><option value="si">✅ Sí, está activo</option><option value="no">⛔ No, hoy no trabaja</option></select>
+<button class="btn" onclick="agregarMensajero()">+ GUARDAR MENSAJERO</button>
+</div>
+<div class="card">
+<h3>📋 Mis Mensajeros</h3>
+<div id="listaMensajerosAdmin"></div>
 </div>
 </div>
 
@@ -188,7 +216,6 @@ small{color:#666}
 <br>
 <p><b>📞 WhatsApp donde llegan los pedidos:</b><br>+1 (570) 217-1840</p>
 <p><b>🔑 Llaves:</b><br>Gestor: gestor123<br>Admin: admin123</p>
-<p><small>Si quieres cambiar el número o las llaves, dime y te lo cambio en el código.</small></p>
 <button class="btn btn2" onclick="salirAdmin()">Salir de Admin</button>
 </div>
 </div>
@@ -235,13 +262,13 @@ small{color:#666}
 <input id="pTel" placeholder="Teléfono del cliente *">
 <div id="otrosTels"></div>
 <button class="btn btn2" onclick="agregarOtroTel()" style="padding:10px;font-size:14px">+ OTROS - Agregar otro número o fijo</button>
-<input id="pMunicipio" list="listaMunicipios" placeholder="Municipio * - Ej: Boyeros, Centro Habana" onchange="actualizarMensajeria()">
+<input id="pMunicipio" list="listaMunicipios" placeholder="Municipio / Lugar * - Ej: Boyeros, Guanabacoa roble..." onchange="actualizarMensajeria()">
 <datalist id="listaMunicipios"></datalist>
 <input id="pDireccion" placeholder="Dirección exacta *">
 <input id="pFechaEntrega" type="date">
 
 <h3>💰 ¿En qué moneda vas a pagar?</h3>
-<p style="text-align:center"><small>El cliente o el gestor escoge UNA. Toca una de las dos:</small></p>
+<p style="text-align:center"><small>El cliente o el gestor escoge UNA:</small></p>
 <div class="monedaBtns">
 <button id="btnMonedaUSD" onclick="elegirMoneda('USD')">💵 USD</button>
 <button id="btnMonedaMN" onclick="elegirMoneda('MN')">💰 MN (CUP)</button>
@@ -251,55 +278,57 @@ small{color:#666}
 <div class="totalBox">
 <div class="row"><span>Total productos:</span><b id="totalUSDTexto">$0 USD</b></div>
 <div class="row"><span>Total en MN:</span><b id="totalCUPTexto">$0 MN</b></div>
-<p><small>Si pagas en MN se calcula: (Tasa + 10) x USD. Ej: (980+10)=990</small></p>
+<p><small>Si pagas en MN: (Tasa + 10) x USD. Ej: (980+10)=990</small></p>
 </div>
 
 <div id="bloquePagoUSD">
-<label><b>¿Con cuánto vas a pagar en USD? Pon lo que quieras</b></label>
+<label><b>¿Con cuánto vas a pagar en USD?</b></label>
 <input id="pagaUSD" type="number" value="0" min="0" oninput="calcularTodo()">
-<p><small>Ej: Son $40 y tienes un billete de $50, pon $50. El vuelto te va a salir $10 USD.</small></p>
-<div class="totalBox">
-<div class="row"><span>Pagando en USD:</span><b id="muestraPagaUSD">$0 USD</b></div>
-<div class="row"><span>Te sobra en USD:</span><b id="muestraExceso" style="color:#0a7a42">$0 USD</b></div>
-</div>
+<p><small>Ej: Son $40 y tienes $50, vuelto $10 USD.</small></p>
+<div class="totalBox"><div class="row"><span>Pagando en USD:</span><b id="muestraPagaUSD">$0 USD</b></div><div class="row"><span>Te sobra:</span><b id="muestraExceso" style="color:#0a7a42">$0 USD</b></div></div>
 </div>
 
 <div id="bloquePagoMN" class="hidden">
 <label><b>¿Con cuánto vas a pagar en MN?</b></label>
 <input id="pagaMN" type="number" value="0" min="0" oninput="calcularTodo()">
 <p><small>Ej: Total $19,800 MN y da $20,000 MN, vuelto $200 MN.</small></p>
-<div class="totalBox">
-<div class="row"><span>Total a pagar en MN:</span><b id="muestraTotalMN">$0 MN</b></div>
-<div class="row"><span>Cálculo:</span><span id="muestraCalculoMN"></span></div>
-<div class="row"><span>Pagando en MN:</span><b id="muestraPagaMN">$0 MN</b></div>
-<div class="row"><span>Te sobra en MN:</span><b id="muestraExcesoMN" style="color:#0a7a42">$0 MN</b></div>
-</div>
+<div class="totalBox"><div class="row"><span>Total en MN:</span><b id="muestraTotalMN">$0 MN</b></div><div class="row"><span>Cálculo:</span><span id="muestraCalculoMN"></span></div><div class="row"><span>Pagando en MN:</span><b id="muestraPagaMN">$0 MN</b></div><div class="row"><span>Te sobra:</span><b id="muestraExcesoMN" style="color:#0a7a42">$0 MN</b></div></div>
 </div>
 
 <h3>🛵 Mensajería</h3>
-<div class="totalBox"><div class="row"><span>Municipio:</span><b id="muestraMuni">-</b></div><div class="row"><span>Costo mensajería:</span><b id="muestraMensajeria">$0 MN</b></div></div>
+<label><b>¿Qué tipo de equipo es?</b></label>
+<select id="pTipoEquipo" onchange="calcularTodo()">
+<option value="normal">📦 Normal - precio normal</option>
+<option value="grande">📦 Equipo grande - DOBLE</option>
+<option value="3mas">📦 3 o más equipos - DOBLE</option>
+<option value="nevera">🧊 Nevera 11 y 16 pies - DOBLE + 500</option>
+<option value="exhibidora">🧊 Exhibidora - DOBLE + 1000 (mucho cristal)</option>
+<option value="frio15">🧊 Frío 15 pies en adelante - + 800</option>
+<option value="fuera">❓ Fuera de La Habana - PREGUNTAR</option>
+</select>
+<label><b>Escoge el mensajero:</b></label>
+<select id="pMensajero" onchange="actualizarMensajeria()"><option value="">-- Escoge mensajero --</option></select>
+<p><small id="infoMensajero"></small></p>
+<div class="totalBox">
+<div class="row"><span>Lugar:</span><b id="muestraMuni">-</b></div>
+<div class="row"><span>Precio base:</span><b id="muestraMensajeriaBase">$0 MN</b></div>
+<div class="row"><span>Regla aplicada:</span><b id="muestraReglaMensajeria">Normal</b></div>
+<div class="row"><span>Costo mensajería final:</span><b id="muestraMensajeria">$0 MN</b></div>
+</div>
 <div class="totalRecoger" id="totalRecoger">TOTAL A RECOGER: $0</div>
 
-<h3>💵 Vuelto - ¿Con qué billete vas a pagar?</h3>
+<h3>💵 Vuelto</h3>
 <div class="vueltoBox">
-<div id="vueltoUSDBox">
-<p><small>Estás pagando en <b>USD</b>. Pon aquí el billete en USD.</small></p>
-<label>Va a dar en USD (billete):</label>
-<input id="daUSD" type="number" value="0" min="0" oninput="calcularTodo()">
-</div>
-<div id="vueltoMNBox" class="hidden">
-<p><small>Estás pagando en <b>MN</b>. Pon aquí el billete en MN.</small></p>
-<label>Va a dar en MN:</label>
-<input id="daMN" type="number" value="0" min="0" oninput="calcularTodo()">
-</div>
+<div id="vueltoUSDBox"><label>Va a dar en USD (billete):</label><input id="daUSD" type="number" value="0" min="0" oninput="calcularTodo()"></div>
+<div id="vueltoMNBox" class="hidden"><label>Va a dar en MN:</label><input id="daMN" type="number" value="0" min="0" oninput="calcularTodo()"></div>
 <div class="row" style="margin-top:8px"><span><b>VUELTO:</b></span><b id="muestraVuelto" style="font-size:18px;color:#c00">$0</b></div>
 <p><small id="textoVuelto"></small></p>
 </div>
 
 <h3>📝 Nota</h3>
-<textarea id="pNotas" rows="4" placeholder="Nota grandecita: Ej: Quiero que sea a las 2 de la tarde..."></textarea>
+<textarea id="pNotas" rows="4" placeholder="Nota: Ej: Quiero que sea a las 2..."></textarea>
 <button class="btn" onclick="enviarPedido()">✅ ENVIAR PEDIDO POR WHATSAPP</button>
-<p style="text-align:center"><small>🔒 Los datos NO quedan guardados, solo llegan por WhatsApp a +1 (570) 217-1840.</small></p>
+<p style="text-align:center"><small>🔒 Solo llega por WhatsApp a +1 (570) 217-1840.</small></p>
 </div>
 </div>
 
@@ -316,9 +345,63 @@ let productos = JSON.parse(localStorage.getItem('kairos_prod')) || [
 {nombre:'Reina', precio:35, cant:5, carac:'Reina', foto:'REINA.webp', cat:'Reinas', agotado:false},
 ];
 let tasa = parseFloat(localStorage.getItem('kairos_tasa')) || 980;
-let mensajeria = JSON.parse(localStorage.getItem('kairos_mensajeria')) || {
-'Centro Habana':300,'Habana Vieja':300,'Plaza de la Revolución':350,'Vedado':350,'Boyeros':600,'Arroyo Naranjo':500,'10 de Octubre':400,'Cerro':400,'Marianao':500,'Playa':500,'La Lisa':600,'Guanabacoa':500,'Regla':500,'San Miguel del Padrón':500,'Cotorro':600,'Habana del Este':600
+// LISTADO OFICIAL KAIROS - MENSAJERIA
+let mensajeriaDefault = {
+'San Miguel':1000,
+'San Miguel (lugares entrincados)':1500,
+'Guanabacoa (todo vía blanca, debeche, reparto mañana y centro guanabacoa)':2000,
+'Guanabacoa roble, jata, mikito, naranjo':2500,
+'Guanabacoa puente de santa fe':3000,
+'Guanabacoa (barreras, minas)':4000,
+'Campo florido':5000,
+'Regla':2000,
+'Casa blanca':2500,
+'Bahía':2500,
+'Cojimar y villa panamericana':2500,
+'Alamar':2500,
+'Alamar (zona 17, 18 y micro X - por la calle ancha, lo último de Alamar)':3000,
+'Camilo':2500,
+'Cotorro hasta el centro':2500,
+'Cotorro del centro hasta paradero':3000,
+'Cotorro (Santa María del Rosario, al berro, loma de tierra)':3500,
+'Cuatro Caminos (Cotorro)':4000,
+'Diez de Octubre (víbora, Mónaco, santo Suárez, sevillano)':2000,
+'Lawton':2000,
+'Arroyo Naranjo (mantilla, párraga, palma)':2500,
+'Puente de calabazar':3000,
+'Reparto Eléctrico':2500,
+'Managua':4000,
+'Las Guasimas':3500,
+'Centro Habana':2000,
+'Habana Vieja':2000,
+'Cerro':2000,
+'Cerro (Casino deportivo, ayestarán, boyero y Camagüey)':2500,
+'Vedado':2000,
+'Plaza':2000,
+'Playa (antes del paradero)':3000,
+'Playa (después del paradero)':3500,
+'Jaimanita':4000,
+'Santa fe playa':4500,
+'Marianao':3500,
+'La lisa hasta calle 222':3500,
+'La lisa después de calle 222':4000,
+'Altura de la lisa':3500,
+'Punta brava':5000,
+'Valle grande':5000,
+'Arroyo arena':4500,
+'San Agustín':4000,
+'Guanabo':6000,
+'Cien y aldabó':3000,
+'Boyero (Alta habana)':3000,
+'Boyero (todos los demás lugares menos alta habana)':4000,
+'Santiago de las Vegas':4500,
+'Wajay':5000,
+'El chico':5000,
+'Fuera de La Habana (Güira, San Antonio, etc. - SIEMPRE PREGUNTAR)':0
 };
+let mensajeria = JSON.parse(localStorage.getItem('kairos_mensajeria')) || mensajeriaDefault;
+if(!localStorage.getItem('kairos_mensajeria')) localStorage.setItem('kairos_mensajeria', JSON.stringify(mensajeria));
+let mensajeros = JSON.parse(localStorage.getItem('kairos_mensajeros')) || [];
 let carrito = JSON.parse(localStorage.getItem('kairos_carrito')) || [];
 let ventas = JSON.parse(localStorage.getItem('kairos_ventas')) || [];
 let gestorActual = JSON.parse(localStorage.getItem('kairos_gestor_actual')) || null;
@@ -330,6 +413,7 @@ function tasaFinal(){ return tasa + 10; }
 function fechaHoyTexto(){ let h=new Date(); return h.getDate()+'/'+(h.getMonth()+1)+'/'+h.getFullYear(); }
 function guardarCarrito(){ localStorage.setItem('kairos_carrito', JSON.stringify(carrito)); }
 function guardarProductos(){ localStorage.setItem('kairos_prod', JSON.stringify(productos)); }
+function guardarMensajeros(){ localStorage.setItem('kairos_mensajeros', JSON.stringify(mensajeros)); }
 function esAgotado(p){ return p.agotado===true || p.cant<=0; }
 function cerrarTodo(){ document.getElementById('overlayPedido').classList.add('hidden'); document.getElementById('overlayCarrito').classList.add('hidden'); document.getElementById('overlayLlave').classList.add('hidden'); }
 function abrirLlave(){ cerrarTodo(); document.getElementById('overlayLlave').classList.remove('hidden'); }
@@ -342,10 +426,11 @@ document.querySelectorAll('.tabsAdmin button').forEach(b=>b.classList.remove('on
 document.getElementById('tab-'+tab).classList.add('activo');
 document.getElementById('tabBtn-'+tab).classList.add('on');
 if(tab==='productos') mostrarAdmin();
-if(tab==='tasa'){ document.getElementById('inputTasa').value=tasa; mostrarMensajeriaAdmin(); }
+if(tab==='tasa'){ document.getElementById('inputTasa').value=tasa; }
+if(tab==='mensajeria'){ mostrarMensajeriaAdmin(); mostrarMensajerosAdmin(); }
 if(tab==='gestores') mostrarGestoresAdmin();
 }
-function irA(vista){ cerrarTodo(); document.getElementById('vistaCatalogo').classList.add('hidden'); document.getElementById('vistaGestor').classList.add('hidden'); document.getElementById('vistaAdmin').classList.add('hidden'); if(vista==='catalogo'){document.getElementById('vistaCatalogo').classList.remove('hidden'); if(gestorActual){document.getElementById('avisoGestor').classList.remove('hidden');document.getElementById('nombreGestorCat').innerText=gestorActual.nombre;}else{document.getElementById('avisoGestor').classList.add('hidden');}} if(vista==='gestor'){document.getElementById('vistaGestor').classList.remove('hidden'); if(gestorActual){document.getElementById('loginGestor').classList.add('hidden');document.getElementById('panelGestor').classList.remove('hidden');}else{document.getElementById('loginGestor').classList.remove('hidden');document.getElementById('panelGestor').classList.add('hidden');} actualizarGestor();} if(vista==='admin'){document.getElementById('vistaAdmin').classList.remove('hidden'); if(adminActual){document.getElementById('loginAdmin').classList.add('hidden');document.getElementById('panelAdmin').classList.remove('hidden');}else{document.getElementById('loginAdmin').classList.remove('hidden');document.getElementById('panelAdmin').classList.add('hidden');} document.getElementById('inputTasa').value=tasa; mostrarAdmin(); mostrarMensajeriaAdmin(); mostrarGestoresAdmin();} mostrar(); actualizarCarritoFlotante(); }
+function irA(vista){ cerrarTodo(); document.getElementById('vistaCatalogo').classList.add('hidden'); document.getElementById('vistaGestor').classList.add('hidden'); document.getElementById('vistaAdmin').classList.add('hidden'); if(vista==='catalogo'){document.getElementById('vistaCatalogo').classList.remove('hidden'); if(gestorActual){document.getElementById('avisoGestor').classList.remove('hidden');document.getElementById('nombreGestorCat').innerText=gestorActual.nombre;}else{document.getElementById('avisoGestor').classList.add('hidden');}} if(vista==='gestor'){document.getElementById('vistaGestor').classList.remove('hidden'); if(gestorActual){document.getElementById('loginGestor').classList.add('hidden');document.getElementById('panelGestor').classList.remove('hidden');}else{document.getElementById('loginGestor').classList.remove('hidden');document.getElementById('panelGestor').classList.add('hidden');} actualizarGestor();} if(vista==='admin'){document.getElementById('vistaAdmin').classList.remove('hidden'); if(adminActual){document.getElementById('loginAdmin').classList.add('hidden');document.getElementById('panelAdmin').classList.remove('hidden');}else{document.getElementById('loginAdmin').classList.remove('hidden');document.getElementById('panelAdmin').classList.add('hidden');} document.getElementById('inputTasa').value=tasa; mostrarAdmin(); mostrarMensajeriaAdmin(); mostrarMensajerosAdmin(); mostrarGestoresAdmin();} mostrar(); actualizarCarritoFlotante(); }
 function renderCategorias(){ let barra=document.getElementById('barraCat'); let html=`<button class="${filtroActual==='Todos'?'on':''}" onclick="filtrar('Todos')">Todos</button>`; categorias.forEach(c=>{html+=`<button class="${filtroActual===c?'on':''}" onclick="filtrar('${c}')">${c}</button>`}); html+=`<button style="background:#0a7a42;color:#fff" onclick="agregarCategoria()">+ Agregar</button>`; barra.innerHTML=html; let sel=document.getElementById('nCat'); if(sel) sel.innerHTML=categorias.map(c=>`<option>${c}</option>`).join(''); let dl=document.getElementById('listaMunicipios'); if(dl) dl.innerHTML=Object.keys(mensajeria).map(m=>`<option value="${m}">`).join(''); }
 function agregarCategoria(){let i=document.getElementById('nCatNueva');let b=document.getElementById('btnGuardarCat');i.classList.remove('hidden');b.classList.remove('hidden');i.focus();}
 function guardarCategoriaNueva(){let n=document.getElementById('nCatNueva').value.trim();if(!n) return alert('Escribe la categoría');if(categorias.includes(n)) return alert('Ya existe');categorias.push(n);localStorage.setItem('kairos_cat',JSON.stringify(categorias));document.getElementById('nCatNueva').value='';document.getElementById('nCatNueva').classList.add('hidden');document.getElementById('btnGuardarCat').classList.add('hidden');renderCategorias();alert('Categoría agregada');}
@@ -353,23 +438,64 @@ function previewFoto(){let f=document.getElementById('nFoto').value.trim();let i
 async function cargarFotosGitHub(){ let grid=document.getElementById('gridFotos'); grid.innerHTML='<p>Cargando fotos de GitHub...</p>'; try{ let res=await fetch(`https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/contents/`); let files=await res.json(); let fotos=files.filter(f=>/\.(webp|jpg|jpeg|png|gif|avif)$/i.test(f.name)); if(fotos.length===0){ grid.innerHTML='<p>No hay fotos en GitHub. Sube primero la foto.</p>'; return; } grid.innerHTML=''; fotos.forEach(f=>{ let d=document.createElement('div'); d.innerHTML=`<img src="${f.download_url}"><br><small>${f.name}</small>`; d.onclick=()=>{ document.querySelectorAll('#gridFotos div').forEach(x=>x.classList.remove('sel')); d.classList.add('sel'); document.getElementById('nFoto').value=f.name; document.getElementById('fotoElegidaTexto').innerText='✅ Foto elegida: '+f.name; previewFoto(); }; grid.appendChild(d); }); }catch(e){ grid.innerHTML='<p>No se pudo cargar. Revisa internet o escribe el nombre manual abajo.</p>'; } }
 function copiarLink(){navigator.clipboard.writeText('https://kairosshop90-arch.github.io/kairos-web/');alert('Link copiado');}
 function guardarTasa(){let t=parseFloat(document.getElementById('inputTasa').value);if(!t) return alert('Pon la tasa');tasa=t;localStorage.setItem('kairos_tasa',tasa);alert('Tasa guardada: '+tasa+' + 10 = '+tasaFinal());}
-function mostrarMensajeriaAdmin(){ let html=''; Object.keys(mensajeria).forEach(m=>{ html+=`<div class="row" style="margin:4px 0"><span>${m}</span><span><input style="width:100px;display:inline" type="number" value="${mensajeria[m]}" onchange="mensajeria['${m}']=parseFloat(this.value)||0;localStorage.setItem('kairos_mensajeria',JSON.stringify(mensajeria))"> MN</span></div>`; }); document.getElementById('listaMensajeriaAdmin').innerHTML=html; }
-function agregarMunicipio(){let m=document.getElementById('nuevoMuni').value.trim();let p=parseFloat(document.getElementById('nuevoPrecioMuni').value);if(!m||!p) return alert('Pon municipio y precio');mensajeria[m]=p;localStorage.setItem('kairos_mensajeria',JSON.stringify(mensajeria));document.getElementById('nuevoMuni').value='';document.getElementById('nuevoPrecioMuni').value='';mostrarMensajeriaAdmin();renderCategorias();alert('Municipio agregado');}
+function mostrarMensajeriaAdmin(){ let html=''; Object.keys(mensajeria).forEach(m=>{ html+=`<div class="row" style="margin:4px 0;gap:6px"><span style="flex:1">${m}</span><span><input style="width:90px;display:inline" type="number" value="${mensajeria[m]}" onchange="mensajeria['${m.replace(/'/g,"\\'")}']=parseFloat(this.value)||0;localStorage.setItem('kairos_mensajeria',JSON.stringify(mensajeria))"> MN <button class="btnSmall" style="background:#ffe9e9" onclick="eliminarMunicipio('${m.replace(/'/g,"\\'")}')">🗑️</button></span></div>`; }); document.getElementById('listaMensajeriaAdmin').innerHTML=html; }
+function agregarMunicipio(){let m=document.getElementById('nuevoMuni').value.trim();let p=parseFloat(document.getElementById('nuevoPrecioMuni').value);if(!m||!p) return alert('Pon lugar y precio');mensajeria[m]=p;localStorage.setItem('kairos_mensajeria',JSON.stringify(mensajeria));document.getElementById('nuevoMuni').value='';document.getElementById('nuevoPrecioMuni').value='';mostrarMensajeriaAdmin();renderCategorias();alert('Lugar agregado: '+m+' - $'+p+' MN');}
+function eliminarMunicipio(m){ if(confirm('¿Borrar '+m+'?')){ delete mensajeria[m]; localStorage.setItem('kairos_mensajeria',JSON.stringify(mensajeria)); mostrarMensajeriaAdmin(); renderCategorias(); } }
+function agregarMensajero(){
+let n=document.getElementById('mNombre').value.trim();
+let t=document.getElementById('mTel').value.trim();
+let muni=document.getElementById('mMuni').value.trim();
+let p=parseFloat(document.getElementById('mPrecio').value) || mensajeria[muni] || 0;
+let act=document.getElementById('mActivo').value==='si';
+if(!n||!t||!muni) return alert('Falta nombre, teléfono o zona del mensajero');
+mensajeros.push({nombre:n,telefono:t,municipio:muni,precio:p,activo:act});
+guardarMensajeros();
+document.getElementById('mNombre').value='';document.getElementById('mTel').value='';document.getElementById('mMuni').value='';document.getElementById('mPrecio').value='';
+mostrarMensajerosAdmin(); actualizarSelectMensajeros();
+alert('Mensajero guardado: '+n+' - '+muni+' - $'+p+' MN');
+}
+function mostrarMensajerosAdmin(){
+let html='';
+mensajeros.forEach((m,i)=>{
+html+=`<div class="card" style="margin-bottom:8px"><div class="row"><b>${m.nombre}</b><b>$${m.precio} MN</b></div><p>📞 ${m.telefono} • 📍 ${m.municipio} • ${m.activo?'🟢 Activo':'🔴 No activo'}</p><div class="btnRow"><button style="background:${m.activo?'#c00':'#0a7a42'};color:#fff" onclick="toggleMensajero(${i})">${m.activo?'⛔ Poner No Activo':'✅ Poner Activo'}</button><button style="background:#c00;color:#fff" onclick="eliminarMensajero(${i})">🗑️ Eliminar</button></div></div>`;
+});
+document.getElementById('listaMensajerosAdmin').innerHTML=html||'<p>No hay mensajeros todavía.</p>';
+}
+function toggleMensajero(i){ mensajeros[i].activo=!mensajeros[i].activo; guardarMensajeros(); mostrarMensajerosAdmin(); actualizarSelectMensajeros(); }
+function eliminarMensajero(i){ if(confirm('¿Eliminar mensajero '+mensajeros[i].nombre+'?')){ mensajeros.splice(i,1); guardarMensajeros(); mostrarMensajerosAdmin(); actualizarSelectMensajeros(); } }
+function actualizarSelectMensajeros(){
+let sel=document.getElementById('pMensajero');
+if(!sel) return;
+let lista=mensajeros.filter(m=>m.activo);
+sel.innerHTML='<option value="">-- Escoge mensajero --</option>'+lista.map((m)=>`<option value="${mensajeros.indexOf(m)}">${m.nombre} - ${m.municipio} - $${m.precio} MN</option>`).join('');
+if(lista.length===0) document.getElementById('infoMensajero').innerText='No hay mensajero activo. Se usará el precio del listado.';
+else document.getElementById('infoMensajero').innerText='Mensajeros activos: '+lista.length;
+}
+// CALCULO DE MENSAJERIA CON REGLAS
+function calcularCostoMensajeria(){
+let muni=document.getElementById('pMunicipio').value.trim();
+let tipo=document.getElementById('pTipoEquipo') ? document.getElementById('pTipoEquipo').value : 'normal';
+let idx=document.getElementById('pMensajero').value;
+let base=0;
+if(idx!=='' && mensajeros[idx]) base=mensajeros[idx].precio;
+else base=mensajeria[muni]||0;
+let final=base, regla='Normal';
+if(tipo==='grande'){ final=base*2; regla='Equipo grande - DOBLE ('+base+' x 2)'; }
+else if(tipo==='3mas'){ final=base*2; regla='3 o más equipos - DOBLE ('+base+' x 2)'; }
+else if(tipo==='nevera'){ final=base*2+500; regla='Nevera 11/16 pies - DOBLE + 500 ('+base+' x 2 + 500)'; }
+else if(tipo==='exhibidora'){ final=base*2+1000; regla='Exhibidora - DOBLE + 1000 ('+base+' x 2 + 1000)'; }
+else if(tipo==='frio15'){ final=base+800; regla='Frío 15+ pies - + 800 ('+base+' + 800)'; }
+else if(tipo==='fuera'){ final=0; regla='Fuera de La Habana - SIEMPRE PREGUNTAR'; }
+return {base, final, regla, tipo};
+}
 function mostrarGestoresAdmin(){
 let gestores=JSON.parse(localStorage.getItem('kairos_gestores'))||[];
 let totalVentas=ventas.reduce((a,b)=>a+b.total,0);
-document.getElementById('resumenVentasAdmin').innerText=`Total vendido: $${totalVentas} USD • Pedidos: ${ventas.length} • Gestores registrados: ${gestores.length}`;
+document.getElementById('resumenVentasAdmin').innerText=`Total vendido: $${totalVentas} USD • Pedidos: ${ventas.length} • Gestores: ${gestores.length}`;
 let htmlG='';
-gestores.forEach(g=>{
-let mis=ventas.filter(v=>v.vendedor===g.nombre);
-let tot=mis.reduce((a,b)=>a+b.total,0);
-htmlG+=`<div class="totalBox"><div class="row"><span><b>${g.nombre}</b><br><small>${g.telefono}</small></span><b>$${tot} USD • ${mis.length} pedidos • Comisión $${(tot*0.10).toFixed(2)}</b></div></div>`;
-});
+gestores.forEach(g=>{ let mis=ventas.filter(v=>v.vendedor===g.nombre); let tot=mis.reduce((a,b)=>a+b.total,0); htmlG+=`<div class="totalBox"><div class="row"><span><b>${g.nombre}</b><br><small>${g.telefono}</small></span><b>$${tot} USD • ${mis.length} pedidos • Comisión $${(tot*0.10).toFixed(2)}</b></div></div>`; });
 document.getElementById('listaGestoresAdmin').innerHTML=htmlG||'<p>No hay gestores todavía.</p>';
-let htmlV='';
-ventas.slice().reverse().forEach(v=>{
-htmlV+=`<div class="row" style="background:#f6f6f6;padding:8px;border-radius:8px;margin:4px 0"><span><b>${v.producto}</b><br><small>${v.vendedor} • ${v.fecha}</small></span><b>$${v.total} USD</b></div>`;
-});
+let htmlV=''; ventas.slice().reverse().forEach(v=>{ htmlV+=`<div class="row" style="background:#f6f6f6;padding:8px;border-radius:8px;margin:4px 0"><span><b>${v.producto}</b><br><small>${v.vendedor} • ${v.fecha}</small></span><b>$${v.total} USD</b></div>`; });
 document.getElementById('listaVentasAdmin').innerHTML='<h4>Últimas ventas</h4>'+(htmlV||'<p>No hay ventas todavía.</p>');
 }
 function toggleAgotado(i){ productos[i].agotado = !esAgotado(productos[i]); if(!productos[i].agotado && productos[i].cant<=0) productos[i].cant=1; guardarProductos(); mostrar(filtroActual); mostrarAdmin(); alert(productos[i].nombre + (productos[i].agotado ? ' → Ahora sale AGOTADO' : ' → Ahora sale EN STOCK')); }
@@ -386,18 +512,23 @@ function renderCarrito(){ let html=''; carrito.forEach((c,i)=>{ html+=`<div clas
 function vaciarCarrito(){carrito=[];guardarCarrito();actualizarCarritoFlotante();renderCarrito();mostrar(filtroActual);}
 function agregarOtroTel(){ let div=document.createElement('div'); div.innerHTML=`<input class="otroTel" placeholder="Otro número o fijo">`; document.getElementById('otrosTels').appendChild(div); }
 function elegirMoneda(m){ monedaElegida=m; document.getElementById('btnMonedaUSD').className = m==='USD' ? 'onUSD' : ''; document.getElementById('btnMonedaMN').className = m==='MN' ? 'onMN' : ''; document.getElementById('textoMonedaElegida').innerText = m==='USD' ? '✅ Vas a pagar en USD 💵' : '✅ Vas a pagar en MN (CUP) 💰'; document.getElementById('bloquePagoUSD').classList.toggle('hidden', m!=='USD'); document.getElementById('bloquePagoMN').classList.toggle('hidden', m!=='MN'); document.getElementById('vueltoUSDBox').classList.toggle('hidden', m!=='USD'); document.getElementById('vueltoMNBox').classList.toggle('hidden', m!=='MN'); calcularTodo(); }
-function irAFinalizar(){ if(carrito.length===0){ alert('Primero escoge productos.'); return; } cerrarTodo(); document.getElementById('overlayPedido').classList.remove('hidden'); document.getElementById('fechaDia').innerText='📅 Fecha del día: '+fechaHoyTexto(); let totalUSD=carrito.reduce((a,b)=>a+b.precio*b.cant,0); let detalle=carrito.map(c=>`<div class="row"><span>${c.cant}x ${c.nombre}</span><b>$${c.precio*c.cant} USD</b></div>`).join(''); document.getElementById('resumenPedido').innerHTML=`<div class="totalBox"><h3 style="margin:0">Pedido</h3>${detalle}<hr><div class="row"><span><b>Total productos:</b></span><b>$${totalUSD} USD</b></div></div>`; document.getElementById('totalUSDTexto').innerText='$'+totalUSD+' USD'; document.getElementById('totalCUPTexto').innerText='$'+(totalUSD*tasaFinal()).toLocaleString()+' MN'; document.getElementById('pagaUSD').value=0; document.getElementById('pagaMN').value=0; document.getElementById('daUSD').value=0; document.getElementById('daMN').value=0; let hoy=new Date(); document.getElementById('pFechaEntrega').value=hoy.getFullYear()+'-'+String(hoy.getMonth()+1).padStart(2,'0')+'-'+String(hoy.getDate()).padStart(2,'0'); elegirMoneda('USD'); calcularTodo(); }
+function irAFinalizar(){ if(carrito.length===0){ alert('Primero escoge productos.'); return; } cerrarTodo(); document.getElementById('overlayPedido').classList.remove('hidden'); document.getElementById('fechaDia').innerText='📅 Fecha del día: '+fechaHoyTexto(); let totalUSD=carrito.reduce((a,b)=>a+b.precio*b.cant,0); let detalle=carrito.map(c=>`<div class="row"><span>${c.cant}x ${c.nombre}</span><b>$${c.precio*c.cant} USD</b></div>`).join(''); document.getElementById('resumenPedido').innerHTML=`<div class="totalBox"><h3 style="margin:0">Pedido</h3>${detalle}<hr><div class="row"><span><b>Total productos:</b></span><b>$${totalUSD} USD</b></div></div>`; document.getElementById('totalUSDTexto').innerText='$'+totalUSD+' USD'; document.getElementById('totalCUPTexto').innerText='$'+(totalUSD*tasaFinal()).toLocaleString()+' MN'; document.getElementById('pagaUSD').value=0; document.getElementById('pagaMN').value=0; document.getElementById('daUSD').value=0; document.getElementById('daMN').value=0; let hoy=new Date(); document.getElementById('pFechaEntrega').value=hoy.getFullYear()+'-'+String(hoy.getMonth()+1).padStart(2,'0')+'-'+String(hoy.getDate()).padStart(2,'0'); elegirMoneda('USD'); actualizarSelectMensajeros(); calcularTodo(); }
 function cerrarPedido(){document.getElementById('overlayPedido').classList.add('hidden');}
-function actualizarMensajeria(){calcularTodo();}
+function actualizarMensajeria(){ actualizarSelectMensajeros(); calcularTodo(); }
 function calcularTodo(){
 let totalUSD=carrito.reduce((a,b)=>a+b.precio*b.cant,0);
 let totalMN=totalUSD*tasaFinal();
 let muni=document.getElementById('pMunicipio').value.trim();
-let costoMensajeria=mensajeria[muni]||0;
+let mensa=calcularCostoMensajeria();
+let costoMensajeria=mensa.final;
 let pagaUSD=parseFloat(document.getElementById('pagaUSD').value)||0;
 let pagaMN=parseFloat(document.getElementById('pagaMN').value)||0;
 let daUSD=parseFloat(document.getElementById('daUSD').value)||0;
 let daMN=parseFloat(document.getElementById('daMN').value)||0;
+document.getElementById('muestraMuni').innerText=muni||'-';
+document.getElementById('muestraMensajeriaBase').innerText='$'+mensa.base.toLocaleString()+' MN';
+document.getElementById('muestraReglaMensajeria').innerText=mensa.regla;
+document.getElementById('muestraMensajeria').innerText='$'+costoMensajeria.toLocaleString()+' MN';
 let totalRecogerTexto='', muestraVuelto='', textoVuelto='';
 if(monedaElegida==='USD'){
 let excesoUSD=Math.max(0, pagaUSD-totalUSD);
@@ -412,7 +543,7 @@ if(totalDadoUSD===0){ muestraVuelto='-'; textoVuelto='Pon con cuánto vas a paga
 else if(daUSD>0){
 if(vueltoCUP<0){ muestraVuelto='Falta $'+Math.abs(vueltoCUP).toLocaleString()+' MN'; textoVuelto='Falta dinero contando la mensajería.'; }
 else if(vueltoCUP===0){ muestraVuelto='Sin vuelto - Pago exacto'; textoVuelto=''; }
-else{ muestraVuelto=`VUELTO: $${vueltoUSD.toFixed(2)} USD`; textoVuelto=`Son $${totalUSD} USD y diste $${totalDadoUSD} USD. Sin mensajería el vuelto es $${vueltoUSD.toFixed(2)} USD. Con mensajería de $${costoMensajeria.toLocaleString()} MN, el vuelto real es $${vueltoCUP.toLocaleString()} MN. Ej: Son $40 y das $50, vuelto $10 USD.`; }
+else{ muestraVuelto=`VUELTO: $${vueltoUSD.toFixed(2)} USD`; textoVuelto=`Son $${totalUSD} USD y diste $${totalDadoUSD} USD. Ej: Son $40 y das $50, vuelto $10 USD. Con mensajería $${costoMensajeria.toLocaleString()} MN, vuelto real $${vueltoCUP.toLocaleString()} MN.`; }
 } else {
 if(excesoUSD>0){ muestraVuelto=`VUELTO: $${excesoUSD} USD`; textoVuelto=`Son $${totalUSD} USD y pagaste $${pagaUSD} USD, te sobran $${excesoUSD} USD.`; }
 else { muestraVuelto='-'; textoVuelto='Pon el billete en "Va a dar en USD" para ver el vuelto.'; }
@@ -421,7 +552,7 @@ totalRecogerTexto=`TOTAL A RECOGER: $${totalUSD} USD + $${costoMensajeria.toLoca
 document.getElementById('totalRecoger').innerText=totalRecogerTexto;
 document.getElementById('muestraVuelto').innerText=muestraVuelto;
 document.getElementById('textoVuelto').innerText=textoVuelto;
-return {totalUSD,totalMN,pagaUSD,pagaMN:0,moneda:'USD',costoMensajeria,totalRecogerTexto,vueltoUSD: (totalDadoUSD-totalUSD), vueltoMN: vueltoCUP, daUSD, daMN:0, totalDadoUSD, totalDadoMN:0};
+return {totalUSD,totalMN,pagaUSD,pagaMN:0,moneda:'USD',costoMensajeria,baseMensajeria:mensa.base,reglaMensajeria:mensa.regla,tipoEquipo:mensa.tipo,totalRecogerTexto,vueltoUSD: (totalDadoUSD-totalUSD), vueltoMN: vueltoCUP, daUSD, daMN:0, totalDadoUSD, totalDadoMN:0};
 } else {
 document.getElementById('muestraTotalMN').innerText='$'+totalMN.toLocaleString()+' MN';
 document.getElementById('muestraCalculoMN').innerText=`${totalUSD} USD x ${tasaFinal()} (${tasa}+10) = $${totalMN.toLocaleString()} MN`;
@@ -432,14 +563,14 @@ let totalDadoMN=pagaMN+daMN;
 let totalArecogerMN=totalMN+costoMensajeria;
 let vueltoMN=totalDadoMN-totalArecogerMN;
 if(totalDadoMN===0){ muestraVuelto='-'; textoVuelto='Pon con cuánto vas a pagar en MN.'; }
-else if(vueltoMN<0){ muestraVuelto='Falta $'+Math.abs(vueltoMN).toLocaleString()+' MN'; textoVuelto='Está dando menos de lo que debe contando la mensajería.'; }
+else if(vueltoMN<0){ muestraVuelto='Falta $'+Math.abs(vueltoMN).toLocaleString()+' MN'; textoVuelto='Está dando menos contando la mensajería.'; }
 else if(vueltoMN===0){ muestraVuelto='Sin vuelto - Pago exacto'; textoVuelto=''; }
 else{ muestraVuelto=`VUELTO: $${vueltoMN.toLocaleString()} MN`; textoVuelto=`Son $${totalMN.toLocaleString()} MN + $${costoMensajeria.toLocaleString()} MN de mensajería = $${totalArecogerMN.toLocaleString()} MN. Distes $${totalDadoMN.toLocaleString()} MN, vuelto $${vueltoMN.toLocaleString()} MN.`; }
 totalRecogerTexto=`TOTAL A RECOGER: $${totalMN.toLocaleString()} MN + $${costoMensajeria.toLocaleString()} MN mensajería = $${totalArecogerMN.toLocaleString()} MN`;
 document.getElementById('totalRecoger').innerText=totalRecogerTexto;
 document.getElementById('muestraVuelto').innerText=muestraVuelto;
 document.getElementById('textoVuelto').innerText=textoVuelto;
-return {totalUSD,totalMN,pagaUSD:0,pagaMN,moneda:'MN',costoMensajeria,totalRecogerTexto,vueltoUSD: vueltoMN/tasaFinal(), vueltoMN, daUSD:0, daMN, totalDadoUSD:0, totalDadoMN};
+return {totalUSD,totalMN,pagaUSD:0,pagaMN,moneda:'MN',costoMensajeria,baseMensajeria:mensa.base,reglaMensajeria:mensa.regla,tipoEquipo:mensa.tipo,totalRecogerTexto,vueltoUSD: vueltoMN/tasaFinal(), vueltoMN, daUSD:0, daMN, totalDadoUSD:0, totalDadoMN};
 }
 }
 function enviarPedido(){
@@ -456,7 +587,10 @@ let pago=calcularTodo();
 let detalle=carrito.map(c=>`- ${c.cant}x ${c.nombre} $${c.precio} c/u = $${c.precio*c.cant} USD`).join('\n');
 let quien=gestorActual?`Gestor: ${gestorActual.nombre} (${gestorActual.telefono})`:`Cliente directo desde catálogo`;
 let hoy=fechaHoyTexto();
-let msg=`🛒 NUEVO PEDIDO KAIROS\n📅 Fecha: ${hoy}\n\n${quien}\nCliente: ${nombre}\nTeléfono: ${tel}\nOtros teléfonos: ${otros||'-'}\nMunicipio: ${muni}\nDirección: ${dir}\nFecha entrega: ${fechaEntrega||'A coordinar'}\nNotas: ${notas||'-'}\n\nPRODUCTOS:\n${detalle}\n\n💰 MONEDA DE PAGO: ${pago.moneda==='USD' ? 'USD 💵' : 'MN (CUP) 💰'}\nTOTAL PRODUCTOS: $${pago.totalUSD} USD = $${pago.totalMN.toLocaleString()} MN (${pago.totalUSD} x ${tasaFinal()} = ${tasa}+10)\n${pago.moneda==='USD' ? `PAGA EN USD: $${pago.pagaUSD} USD` : `PAGA EN MN: $${pago.pagaMN.toLocaleString()} MN`}\nMENSAJERÍA (${muni}): $${pago.costoMensajeria.toLocaleString()} MN\n\n✅ ${pago.totalRecogerTexto}\n\n💵 VA A DAR: ${pago.moneda==='USD' ? `$${pago.totalDadoUSD} USD` : `$${pago.totalDadoMN.toLocaleString()} MN`}\n🔄 VUELTO: ${pago.moneda==='USD' ? `$${pago.vueltoUSD.toFixed(2)} USD` : `$${pago.vueltoMN.toLocaleString()} MN`}\n\n⚠️ No quedó guardado, solo llega por WhatsApp.`;
+let mensajeroElegido=null;
+let idxMens=document.getElementById('pMensajero').value;
+if(idxMens!=='' && mensajeros[idxMens]) mensajeroElegido=mensajeros[idxMens].nombre+' ('+mensajeros[idxMens].telefono+')';
+let msg=`🛒 NUEVO PEDIDO KAIROS\n📅 Fecha: ${hoy}\n\n${quien}\nCliente: ${nombre}\nTeléfono: ${tel}\nOtros teléfonos: ${otros||'-'}\nMunicipio / Lugar: ${muni}\nDirección: ${dir}\nFecha entrega: ${fechaEntrega||'A coordinar'}\nNotas: ${notas||'-'}\n\nPRODUCTOS:\n${detalle}\n\n💰 MONEDA DE PAGO: ${pago.moneda==='USD' ? 'USD 💵' : 'MN (CUP) 💰'}\nTOTAL PRODUCTOS: $${pago.totalUSD} USD = $${pago.totalMN.toLocaleString()} MN (${pago.totalUSD} x ${tasaFinal()} = ${tasa}+10)\n${pago.moneda==='USD' ? `PAGA EN USD: $${pago.pagaUSD} USD` : `PAGA EN MN: $${pago.pagaMN.toLocaleString()} MN`}\n\n🛵 MENSAJERÍA:\nLugar: ${muni}\nMensajero: ${mensajeroElegido||'Sin asignar - usar listado'}\nPrecio base: $${pago.baseMensajeria.toLocaleString()} MN\nRegla: ${pago.reglaMensajeria}\nCosto final: $${pago.costoMensajeria.toLocaleString()} MN\n\n✅ ${pago.totalRecogerTexto}\n\n💵 VA A DAR: ${pago.moneda==='USD' ? `$${pago.totalDadoUSD} USD` : `$${pago.totalDadoMN.toLocaleString()} MN`}\n🔄 VUELTO: ${pago.moneda==='USD' ? `$${pago.vueltoUSD.toFixed(2)} USD` : `$${pago.vueltoMN.toLocaleString()} MN`}\n\n⚠️ No quedó guardado, solo llega por WhatsApp.`;
 window.open('https://wa.me/'+NUMERO_TIENDA+'?text='+encodeURIComponent(msg),'_blank');
 if(gestorActual){ ventas.push({producto:carrito.map(c=>c.cant+'x '+c.nombre).join(', '),total:pago.totalUSD,totalCUP:pago.totalMN,vendedor:gestorActual.nombre,fecha:fechaHoyTexto()}); localStorage.setItem('kairos_ventas',JSON.stringify(ventas)); actualizarGestor(); mostrarGestoresAdmin(); }
 carrito=[];guardarCarrito();actualizarCarritoFlotante();cerrarPedido();mostrar(filtroActual);
