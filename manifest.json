@@ -7,6 +7,8 @@
   "background_color": "#ffffff",
   "theme_color": "#0a1e46",
   "description": "Calidad que llega a tu hogar",
+  "categories": ["shopping", "business"],
+  "lang": "es",
   "icons": [
     {
       "src": "icon-192.png",
@@ -26,5 +28,34 @@
       "type": "image/png",
       "purpose": "maskable"
     }
-  ]
+  ],
+  "shortcuts": [
+    {
+      "name": "Ver Ofertas",
+      "short_name": "Ofertas",
+      "url": "/kairos-web/",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Ver Ventiladores",
+      "short_name": "Ventiladores",
+      "url": "/kairos-web/",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Ver Arroceras",
+      "short_name": "Arroceras",
+      "url": "/kairos-web/",
+      "icons": [{ "src": "icon-192.png", "sizes": "192x192" }]
+    }
+  ],
+  "share_target": {
+    "action": "/kairos-web/",
+    "method": "GET",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  }
 }
