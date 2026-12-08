@@ -1,96 +1,32 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Entrada Gestor - KAIROS</title>
-<style>
- *{box-sizing:border-box;font-family:Arial,sans-serif} body{margin:0;background:#f6f6f6;padding:15px}
- .card{background:#fff;border-radius:14px;padding:18px;max-width:450px;margin:20px auto}
- h1{text-align:center;color:#0a7a42} input{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:9px}
- .btn{width:100%;padding:13px;border:0;border-radius:9px;background:#0a7a42;color:#fff;font-weight:bold;font-size:16px;margin-top:8px}
- .btn2{background:#111} .btnLink{background:none;border:0;color:#0a7a42;text-decoration:underline;margin-top:10px;width:100%}
- .hidden{display:none!important} .alerta{background:#fff3cd;padding:10px;border-radius:9px;font-size:13px}
+*{box-sizing:border-box;font-family:Arial,sans-serif}body{margin:0;background:#f6f6f6;padding:12px;padding-bottom:90px}h1{text-align:center;color:#0a7a42;margin:5px}.card{background:#fff;border-radius:12px;padding:12px;margin-bottom:12px}.card img{width:100%;height:190px;object-fit:cover;border-radius:10px;background:#eee}input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:9px}.btn{width:100%;padding:13px;border:0;border-radius:9px;background:#0a7a42;color:#fff;font-weight:bold;font-size:16px}.btn2{background:#111}.btnSmall{padding:8px 14px;border:0;border-radius:8px;background:#eee;font-weight:bold}.btnRojo{background:#c00;color:#fff}.row{display:flex;justify-content:space-between;align-items:center}.badge{background:#e7f8ee;color:#0a7a42;padding:4px 8px;border-radius:20px;font-weight:bold;font-size:13px}.agotado{background:#ffe9e9;color:#c00}.hidden{display:none!important}.top{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto;white-space:nowrap}.top button{padding:10px 16px;border:0;border-radius:8px;background:#ddd;font-weight:bold;min-width:90px}.top button.on{background:#0a7a42;color:#fff}.barraPrincipal{position:sticky;top:0;z-index:50;background:#fff;padding:10px;border-radius:12px;display:flex;gap:6px;margin-bottom:10px}.barraPrincipal button{flex:1;padding:12px;border:0;border-radius:10px;font-weight:bold}.barraPrincipal .bCat{background:#0a7a42;color:#fff}.barraPrincipal .bCarrito{background:#111;color:#fff}.barraPrincipal .bFinalizar{background:#ffcc00;color:#111}#preview{width:100%;height:160px;object-fit:cover;border-radius:10px;background:#eee;display:none}small{color:#666}.flexCat{display:flex;gap:6px}.flexCat select{flex:1}.flexCat button{width:55px;padding:12px;border:0;border-radius:9px;background:#0a7a42;color:#fff;font-size:20px;font-weight:bold}.carritoFlotante{position:fixed;bottom:15px;left:12px;right:12px;background:#111;color:#fff;padding:14px;border-radius:14px;display:flex;justify-content:space-between;align-items:center;z-index:90}.carritoFlotante button{background:#0a7a42;color:#fff;border:0;padding:10px 16px;border-radius:9px;font-weight:bold}.overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);z-index:100;display:flex;align-items:flex-end;justify-content:center}.sheet{background:#fff;width:100%;max-width:600px;max-height:92vh;overflow-y:auto;border-radius:20px 20px 0 0;padding:16px;padding-bottom:30px}.sheetHeader{display:flex;justify-content:space-between;align-items:center}.sheetHeader button{border:0;background:#eee;width:35px;height:35px;border-radius:50%;font-size:18px;font-weight:bold}.cartItem{display:flex;gap:10px;background:#f6f6f6;padding:10px;border-radius:10px;margin:8px 0;align-items:center}.cartItem img{width:60px;height:60px;object-fit:cover;border-radius:8px}.qty{display:flex;align-items:center;gap:8px}.totalBox{background:#e7f8ee;padding:12px;border-radius:10px;margin:10px 0}.totalRecoger{background:#0a7a42;color:#fff;padding:14px;border-radius:12px;text-align:center;font-size:17px;font-weight:bold;margin:10px 0}.vueltoBox{background:#fff3cd;padding:12px;border-radius:10px;border:1px solid #ffcc00;margin:10px 0}.fechaBox{background:#111;color:#fff;padding:10px;border-radius:10px;text-align:center;font-weight:bold}.footerLlave{text-align:center;margin-top:20px}.footerLlave button{background:none;border:0;color:#999;text-decoration:underline}.gridFotos{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0}.gridFotos div{border:2px solid #eee;border-radius:10px;overflow:hidden;cursor:pointer;text-align:center;padding:4px}.gridFotos div.sel{border-color:#0a7a42;background:#e7f8ee}.gridFotos img{width:100%;height:80px;object-fit:cover;border-radius:8px}.gridFotos small{font-size:11px}.cardAgotado{opacity:.75;border:2px solid #ffcccc}.btnRow{display:flex;gap:6px;margin-top:6px}.btnRow button{flex:1;padding:11px;border:0;border-radius:9px;font-weight:bold;font-size:13px}.monedaBtns{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}.monedaBtns button{flex:1;min-width:80px;padding:14px;border:3px solid #ddd;border-radius:14px;background:#fff;font-weight:bold}.monedaBtns button.on{background:#0a7a42;color:#fff;border-color:#0a7a42}.tabsAdmin{display:flex;gap:6px;overflow-x:auto;white-space:nowrap;margin-bottom:10px}.tabsAdmin button{padding:11px 14px;border:0;border-radius:10px;background:#ddd;font-weight:bold;font-size:13px}.tabsAdmin button.on{background:#0a7a42;color:#fff}.tabAdmin{display:none}.tabAdmin.activo{display:block}.reglaBox{background:#fff3cd;padding:10px;border-radius:10px;border:1px solid #ffcc00;margin:8px 0;font-size:13px}.avisoMensajeria{background:#e7f8ee;padding:8px;border-radius:8px;font-size:12px}.notifGestor{background:#e7f8ee;border:2px solid #0a7a42;padding:12px;border-radius:12px;margin:8px 0}.badgePendiente{background:#fff3cd;color:#856404;padding:4px 8px;border-radius:20px;font-weight:bold;font-size:12px}.badgeConfirmada{background:#e7f8ee;color:#0a7a42;padding:4px 8px;border-radius:20px;font-weight:bold;font-size:12px}.ticker{overflow:hidden;background:#111;color:#fff;border-radius:10px;padding:10px 0;margin-bottom:10px;white-space:nowrap}.tickerInner{display:inline-block;animation:tickerMove 22s linear infinite;font-weight:bold;font-size:14px}@keyframes tickerMove{from{transform:translateX(100%)}to{transform:translateX(-100%)}}.avisoToque{background:#ffe9e9;border:2px solid #c00;color:#c00;padding:10px;border-radius:10px;margin:8px 0;font-weight:bold;text-align:center}.avisoToqueOk{background:#e7f8ee;border:2px solid #0a7a42;color:#0a7a42;padding:10px;border-radius:10px;margin:8px 0;font-weight:bold;text-align:center}.monedaRow{background:#f6f6f6;padding:10px;border-radius:10px;margin:6px 0}.filtroBox{background:#fff3cd;padding:12px;border-radius:12px;border:1px solid #ffcc00;margin:10px 0}.filtroBtns{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.filtroBtns button{flex:1;min-width:70px;padding:10px;border:0;border-radius:9px;background:#ddd;font-weight:bold;font-size:13px}.filtroBtns button.on{background:#0a7a42;color:#fff}.resumenBox{background:#e7f8ee;border:2px solid #0a7a42;padding:12px;border-radius:12px;margin:10px 0}.dbBox{background:#e8f0ff;border:2px solid #111;padding:12px;border-radius:12px;margin:10px 0}.multiBox{background:#e7f8ee;border:2px solid #0a7a42;padding:12px;border-radius:12px;margin:10px 0}.multiRow{display:flex;gap:6px}.multiRow select{flex:1}.multiRow input{flex:1}
 </style>
 </head>
-<body>
-<h1>KAIROS 💼</h1>
-<p style="text-align:center"><small>Solo personal autorizado</small></p>
-
-<div id="pantalla-elegir" class="card">
-  <h3>¿Qué quieres hacer?</h3>
-  <button class="btn" onclick="mostrar('registro')">📝 REGISTRARME POR PRIMERA VEZ</button>
-  <button class="btn btn2" onclick="mostrar('login')">🔑 YA ESTOY REGISTRADO - INICIAR SESIÓN</button>
-  <button class="btnLink" onclick="location.href='index.html'">← Volver al Catálogo</button>
-</div>
-
-<div id="pantalla-registro" class="card hidden">
-  <h3>📝 Registrarme como Gestor</h3>
-  <input id="rNombre" placeholder="Tu nombre completo *">
-  <input id="rTel" placeholder="Tu teléfono *">
-  <input id="rPass" type="password" placeholder="Crea tu contraseña (mínimo 8) *">
-  <input id="rPass2" type="password" placeholder="Repite tu contraseña *">
-  <div class="alerta">🔒 Tu contraseña se guarda encriptada. Ni el Admin la puede ver.</div>
-  <button class="btn" onclick="registrar()">REGISTRARME →</button>
-  <button class="btnLink" onclick="mostrar('elegir')">← Volver</button>
-</div>
-
-<div id="pantalla-login" class="card hidden">
-  <h3>🔑 Iniciar Sesión</h3>
-  <input id="lTel" placeholder="Tu teléfono *">
-  <input id="lPass" type="password" placeholder="Tu contraseña *">
-  <button class="btn" onclick="login()">ENTRAR →</button>
-  <button class="btnLink" onclick="mostrar('elegir')">← Volver</button>
-  <button class="btnLink" onclick="alert('Pídele al Admin que te resetee por WhatsApp.')">¿Olvidaste tu contraseña?</button>
-</div>
-
-<div id="pantalla-panel" class="card hidden">
-  <h3>Hola <span id="nombrePanel"></span></h3>
-  <p><b id="rolPanel"></b></p>
-  <p><small>Teléfono: <span id="telPanel"></span></small></p>
-  <button class="btn" onclick="location.href='index.html'">🛍️ IR A VENDER →</button>
-  <button class="btn btn2" onclick="salir()">Salir</button>
-</div>
-
-<script>
-function hashPass(pass){ let h=5381; for(let i=0;i<pass.length;i++){ h=((h*33)+pass.charCodeAt(i))>>>0; } return 'KAIROS-'+h.toString(16)+'-'+pass.length; }
-function mostrar(p){ ['elegir','registro','login','panel'].forEach(x=>document.getElementById('pantalla-'+x).classList.add('hidden')); document.getElementById('pantalla-'+p).classList.remove('hidden'); }
-function getGestores(){ return JSON.parse(localStorage.getItem('kairos_gestores_seguro')||'[]'); }
-function saveGestores(g){ localStorage.setItem('kairos_gestores_seguro', JSON.stringify(g)); }
-function registrar(){
-  let nombre=document.getElementById('rNombre').value.trim();
-  let tel=document.getElementById('rTel').value.trim().replace(/\D/g,'');
-  let p1=document.getElementById('rPass').value; let p2=document.getElementById('rPass2').value;
-  if(!nombre||!tel||!p1) return alert('Te falta nombre, teléfono o contraseña');
-  if(p1.length<8) return alert('Mínimo 8 letras');
-  if(p1!==p2) return alert('Las contraseñas no coinciden');
-  let gestores=getGestores();
-  if(gestores.find(g=>g.tel===tel)) return alert('Ese teléfono ya está registrado. Dale a Iniciar Sesión.');
-  gestores.push({nombre,tel,passHash:hashPass(p1),rol:'gestor',aprobado:false,fecha:new Date().toLocaleDateString('es-CU')});
-  saveGestores(gestores);
-  alert('✅ Registrado. Ahora el Admin tiene que aprobarte.');
-  mostrar('login');
+  <script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js');
 }
-function login(){
-  let tel=document.getElementById('lTel').value.trim().replace(/\D/g,'');
-  let pass=document.getElementById('lPass').value;
-  // CAMBIA ESTO POR TU TELEFONO Y CONTRASEÑA DE ADMIN
-  if(tel==='TU-TELEFONO-ADMIN' && hashPass(pass)===hashPass('TU-CONTRASEÑA-ADMIN')){ entrarPanel('Admin',tel,'admin'); return; }
-  let g=getGestores().find(x=>x.tel===tel && x.passHash===hashPass(pass));
-  if(!g) return alert('Teléfono o contraseña incorrecta');
-  if(!g.aprobado) return alert('⏳ El Admin todavía no te aprobó. Escríbele.');
-  entrarPanel(g.nombre,g.tel,g.rol);
-}
-function entrarPanel(nombre,tel,rol){
-  document.getElementById('nombrePanel').textContent=nombre;
-  document.getElementById('telPanel').textContent=tel;
-  document.getElementById('rolPanel').textContent=rol==='admin'?'👑 ERES ADMIN':'💼 ERES GESTOR';
-  localStorage.setItem('kairos_sesion', JSON.stringify({nombre,tel,rol,hora:Date.now()}));
-  mostrar('panel');
-}
-function salir(){ localStorage.removeItem('kairos_sesion'); mostrar('elegir'); }
-let ses=JSON.parse(localStorage.getItem('kairos_sesion')||'null');
-if(ses && Date.now()-ses.hora < 10*60*1000){ entrarPanel(ses.nombre,ses.tel,ses.rol); }
 </script>
-</body>
-</html>
+<body>
+<h1>KAIROS</h1>
+<div class="ticker"><div class="tickerInner" id="tickerTexto">Cargando...</div></div>
+<div id="avisoToqueBox"></div>
+<div class="barraPrincipal"><button class="bCat" onclick="irA('catalogo')">🛍️ CATÁLOGO</button><button class="bCarrito" onclick="abrirCarrito()">🛒 CARRITO (<span id="numCarritoTop">0</span>)</button><button class="bFinalizar" onclick="irAFinalizar()">✅ FINALIZAR</button></div>
+<div id="vistaCatalogo"><p style="text-align:center"><small>👋 Bienvenido a KAIROS. Escoge tus productos, ve al CARRITO y dale FINALIZAR.</small></p><div id="barraCat" class="top"></div><div id="lista"></div><div id="avisoGestor" class="hidden" style="text-align:center;background:#e7f8ee;padding:10px;border-radius:10px"><b>✅ Estás como Gestor: <span id="nombreGestorCat"></span></b></div><div class="footerLlave"><button onclick="abrirLlave()">🔑 Entrada Gestor / Admin</button></div></div>
+<div id="vistaGestor" class="hidden"><div class="card"><button class="btn btn2" onclick="irA('catalogo')">← VOLVER A LA TIENDA</button></div><div id="loginGestor" class="card"><h3>Entra como Gestor 💼</h3><input id="gNombre" placeholder="Tu nombre"><input id="gTel" placeholder="Tu teléfono"><input id="gPass" type="password" placeholder="Tu contraseña"><button class="btn" onclick="registrarGestor()">REGISTRARME COMO GESTOR</button><button class="btn btn2" onclick="loginGestor()" style="margin-top:6px">ENTRAR</button></div><div id="panelGestor" class="card hidden"><h3>Hola <span id="gSaludo"></span> 💼</h3><p><b id="gResumen"></b></p><div id="notifGestorBox"></div><button class="btn" onclick="irA('catalogo')">IR A VENDER →</button><button class="btn" onclick="verComisionesGestor()" style="margin-top:8px;background:#ffcc00;color:#111">👀 VER MIS COMISIONES</button><div id="misComisionesBox" class="hidden" style="margin-top:10px"></div><button class="btn btn2" onclick="salirGestor()" style="margin-top:6px">Salir</button></div></div>
+<div id="vistaAdmin" class="hidden"><div class="card"><button class="btn btn2" onclick="irA('catalogo')">← VOLVER A LA TIENDA</button></div><div id="loginAdmin" class="card"><h3>Entra como Admin 👑</h3><input id="aNombre" placeholder="Tu nombre"><input id="aTel" placeholder="Tu teléfono"><input id="aPass" type="password" placeholder="Tu contraseña"><button class="btn" onclick="registrarAdmin()">REGISTRARME COMO ADMIN</button><button class="btn btn2" onclick="loginAdmin()" style="margin-top:6px">ENTRAR</button></div><div id="panelAdmin" class="hidden"><h3>Panel Admin 👑</h3><div class="tabsAdmin"><button id="tabBtn-agregar" class="on" onclick="cambiarTabAdmin('agregar')">➕ Agregar</button><button id="tabBtn-productos" onclick="cambiarTabAdmin('productos')">📦 Productos</button><button id="tabBtn-comisiones" onclick="cambiarTabAdmin('comisiones')">💰 Comisiones</button><button id="tabBtn-monedas" onclick="cambiarTabAdmin('monedas')">💱 Monedas</button><button id="tabBtn-mensajeria" onclick="cambiarTabAdmin('mensajeria')">🛵 Mensajería</button><button id="tabBtn-gestores" onclick="cambiarTabAdmin('gestores')">💼 Gestores y Ventas</button><button id="tabBtn-ajustes" onclick="cambiarTabAdmin('ajustes')">⚙️ Ajustes</button></div>
+<div id="tab-agregar" class="tabAdmin activo"><div class="card"><h3>➕ Nuevo Producto</h3><label><b>1. Nombre *</b></label><input id="nNombre" placeholder="Ej: Ventilador"><label><b>2. Precio USD *</b></label><input id="nPrecio" type="number" placeholder="Ej: 20"><label><b>3. Comisión gestor (MN siempre) *</b></label><input id="nComision" type="number" placeholder="Ej: 1200"><label><b>4. Características *</b></label><textarea id="nCarac" rows="3"></textarea><label><b>5. Cantidad</b></label><input id="nCant" type="number" placeholder="Ej: 5"><label><b>6. Categoría</b></label><div class="flexCat"><select id="nCat"></select><button onclick="agregarCategoria()">+</button></div><input id="nCatNueva" class="hidden" placeholder="Categoría nueva"><button id="btnGuardarCat" class="btn btn2 hidden" onclick="guardarCategoriaNueva()">GUARDAR CATEGORÍA</button><label><b>7. Foto GitHub *</b></label><button class="btn btn2" onclick="cargarFotosGitHub()">🔍 BUSCAR FOTO EN GITHUB</button><div id="gridFotos" class="gridFotos"></div><p id="fotoElegidaTexto" style="text-align:center;font-weight:bold;color:#0a7a42"></p><input id="nFoto" placeholder="Ej: ALARMA.webp" oninput="previewFoto()"><img id="preview"><button class="btn" onclick="agregar()">+ GUARDAR PRODUCTO</button></div></div>
+<div id="tab-productos" class="tabAdmin"><div class="card"><h3>📦 Mis Productos</h3></div><div id="listaAdmin"></div></div>
+<div id="tab-comisiones" class="tabAdmin"><div class="card"><h3>💰 Comisiones - SIEMPRE EN MN</h3><div id="listaComisionesAdmin"></div></div></div>
+<div id="tab-monedas" class="tabAdmin"><div class="card"><h3>💱 El Toque / Monedas</h3><div id="estadoToqueAdmin"></div><div id="listaMonedasAdmin"></div><hr><h4>+ Agregar moneda</h4><input id="nuevaMonedaNombre" placeholder="Ej: MLC"><input id="nuevaMonedaValor" type="number" placeholder="Valor en MN. Ej: 15"><input id="nuevaMonedaSimbolo" placeholder="Símbolo"><button class="btn" onclick="agregarMoneda()">+ AGREGAR MONEDA</button></div></div>
+<div id="tab-mensajeria" class="tabAdmin"><div class="card"><h3>🛵 Mensajería</h3><div class="reglaBox"><b>REGLAS:</b><br>- Grande = DOBLE<br>- 3 o más = DOBLE<br>- Nevera 11/16 = DOBLE + 500<br>- Exhibidora = DOBLE + 1000<br>- Frío 15+ = + 800<br>- Fuera Habana = PREGUNTAR</div><div id="listaMensajeriaAdmin"></div><input id="nuevoMuni" placeholder="Nuevo lugar"><input id="nuevoPrecioMuni" type="number" placeholder="Precio MN"><button class="btn" onclick="agregarMunicipio()">+ AGREGAR LUGAR</button><hr><h4>🏍️ Mensajero</h4><input id="mNombre" placeholder="Nombre *"><input id="mTel" placeholder="Teléfono *"><input id="mMuni" list="listaMunicipios" placeholder="Zona *"><input id="mPrecio" type="number" placeholder="Precio"><select id="mActivo"><option value="si">✅ Activo</option><option value="no">⛔ No trabaja</option></select><button class="btn" onclick="agregarMensajero()">+ GUARDAR MENSAJERO</button></div><div class="card"><h3>📋 Mensajeros</h3><div id="listaMensajerosAdmin"></div></div></div>
+<div id="tab-gestores" class="tabAdmin"><div class="card"><h3>💼 Gestores y Ventas</h3>
+<div class="filtroBox"><h4 style="margin:0">🔍 FILTROS</h4><input id="fNombre" placeholder="Por nombre: Pedro, ALARMA..." oninput="aplicarFiltros()"><div style="display:flex;gap:6px"><input id="fDesde" type="date" onchange="aplicarFiltros()"><input id="fHasta" type="date" onchange="aplicarFiltros()"></div><div class="filtroBtns"><button id="btnDia-todos" class="on" onclick="setFiltroDias('todos')">Todos</button><button id="btnDia-hoy" onclick="setFiltroDias('hoy')">Hoy</button><button id="btnDia-ayer" onclick="setFiltroDias('ayer')">Ayer</button><button id="btnDia-7" onclick="setFiltroDias('7')">7 días</button><button id="btnDia-30" onclick="setFiltroDias('30')">30 días</button></div><button class="btn btn2" onclick="limpiarFiltros()">🧹 LIMPIAR</button><p><b id="textoFiltroResultado"></b></p></div>
+<div class="dbBox"><h4 style="margin:0">💾 BASE DE DATOS</h4><input id="dbUrl" placeholder="Link Google Sheets (opcional)"><button class="btn" style="background:#111" onclick="guardarEnBaseDeDatos()">💾 GUARDAR VALES EN BASE DE DATOS</button><p><small id="textoDB"></small></p><button class="btn btnRojo" onclick="borrarValesPorRango()">🗑️ BORRAR VALES POR RANGO</button><button class="btn btn2" onclick="verCopiasGuardadas()" style="margin-top:6px">📂 VER COPIAS / BORRADOS</button><div id="copiasBox"></div></div>
+<button class="btn" style="background:#ffcc00;color:#111" onclick="mostrarResumen()">📊 VER RESUMEN</button><div id="resumenBox" class="hidden"></div><p><b id="resumenVentasAdmin"></b></p><div id="listaGestoresAdmin"></div><div id="listaVentasAdmin"></div></div></div>
+<div id="tab-ajustes" class="tabAdmin"><div class="card"><h3>⚙️ Ajustes</h3><p><b>📞 WhatsApp:</b> +1 (570) 217-1840</p><p><b>🔑 Llaves:</b> Encriptadas - No se muestran por seguridad</p><button class="btn" onclick="generarCodigoOlfatoAhora()" style="background:#ffcc00;color:#111;margin-top:8px">🔐 GENERAR CÓDIGO DE OLFATO DE HOY</button><p><small>Solo el Admin genera este código y se lo pasa al Gestor. Cambia cada día.</small></p><button class="btn btn2" onclick="salirAdmin()" style="margin-top:8px">Salir de Admin</button></div></div>
+</div></div>
+<div id="overlayLlave" class="overlay hidden" onclick="if(event.target===this) cerrarLlave()"><div class="sheet" style="max-width:450px;border-radius:20px;margin:15px"><div class="sheetHeader"><h3>🔑 Entrada</h3><button onclick="cerrarLlave()">X</button></div><button class="btn" onclick="pedirLlave('gestor')">💼 SOY GESTOR</button><button class="btn btn2" onclick="pedirLlave('admin')" style="margin-top:8px">👑 SOY ADMIN</button><div id="cajaLlave" class="hidden" style="margin-top:12px"><p><b id="tituloLlave"></b></p><p><small>PASO 1: Pon tu contraseña.<br>PASO 2: Te va a pedir el código de olfato.</small></p><input id="inputLlave" type="password" placeholder="Escribe tu contraseña - Ej: G-2026"><button class="btn" onclick="validarLlave()">ENTRAR → PASO 1</button><button class="btn" onclick="generarCodigoOlfatoAhora()" style="background:#ffcc00;color:#111;margin-top:6px">🔐 VER MI CÓDIGO DE OLFATO DE HOY - PASO 2</button><p><small id="ayudaLlave"></small></p></div><button class="btn2 btn" onclick="cerrarLlave();irA('catalogo')" style="margin-top:8px">← Volver</button></div></div>
+<div id="barraCarrito" class="carritoFlotante hidden" onclick="abrirCarrito()"><span id="textoCarrito">🛒 Carrito (0)</span><button>VER CARRITO →</button></div>
+<div id="overlayCarrito" class="overlay hidden" onclick="if(event.target===this) cerrarCarrito()"><div class="sheet"><div class="sheetHeader"><h3>🛒 Tu Carrito</h3><button onclick="cerrarCarrito()">X</button></div><div id="itemsCarrito"></div><button class="btn" onclick="irAFinalizar()">✅ FINALIZAR →</button><button class="btn btn2" onclick="vaciarCarrito()" style="margin-top:6px">Vaciar carrito</button></div></div>
+<div id="overlayPedido" class="overlay hidden" onclick="if(event.target===this) cerrarPedido()"><div class="sheet"><div class="sheetHeader"><h3>📋 Hoja de Pedido</h3><button onclick="cerrarPedido()">X</button></div><div class="fechaBox" id="fechaDia"></div><div id="resumenPedido" style="margin-top:10px"></div><h3>Datos del cliente</h3><input id="pNombre" placeholder="Nombre *"><input id="pTel" placeholder="Teléfono *"><div id="otrosTels"></div><button class="btn btn2" onclick="agregarOtroTel()" style="padding:10px">+ OTROS</button><input id="pMunicipio" list="listaMunicipios" placeholder="Municipio / Lugar *" oninput="actualizarMensajeria()" onchange="actualizarMensajeria()"><datalist id="listaMunicipios"></datalist><div id="avisoLugar" class="avisoMensajeria hidden"></div><input id="pDireccion" placeholder="Dirección exacta *"><input id="pFechaEntrega" type="date">
+<h3>💰 Moneda principal - Incluye MN</h3><div id="botonesPago" class="monedaBtns"></div><p id="textoMonedaElegida" style="text-align:center;font-weight:bold"></p>
