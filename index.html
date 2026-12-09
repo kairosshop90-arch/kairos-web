@@ -6,33 +6,49 @@
 <title>KAIROS - Tienda</title>
 <style>
   *{box-sizing:border-box}
-  body{font-family:Arial,sans-serif;background:#f2f2f2;margin:0;padding:12px}
-  h1{text-align:center;margin:8px 0}
-  .caja{background:#fff;border-radius:12px;padding:14px;max-width:700px;margin:12px auto;box-shadow:0 2px 8px rgba(0,0,0,.1)}
-  input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:8px;font-size:16px}
-  button{width:100%;padding:12px;border:0;border-radius:8px;font-size:16px;font-weight:bold;cursor:pointer;background:#111;color:#fff;margin:6px 0}
+  body{font-family:Arial,sans-serif;background:#fff7ed;margin:0;padding:0}
+  header{background:#111;color:#fff;padding:16px 12px;text-align:center;position:sticky;top:0;z-index:10}
+  header h1{margin:0;font-size:26px;letter-spacing:2px}
+  header p{margin:4px 0 0;font-size:13px;color:#fbbf24}
+  .caja{background:#fff;border-radius:14px;padding:14px;max-width:700px;margin:12px auto;box-shadow:0 2px 10px rgba(0,0,0,.1)}
+  input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:10px;font-size:16px;background:#fff}
+  button{width:100%;padding:12px;border:0;border-radius:10px;font-size:16px;font-weight:bold;cursor:pointer;background:#111;color:#fff;margin:6px 0}
   .btn-verde{background:#16a34a}
   .btn-gris{background:#6b7280}
   .btn-azul{background:#2563eb}
-  .vale{border:1px solid #ddd;border-radius:10px;padding:12px;margin:10px 0;background:#fafafa}
-  .prod{border:2px solid #ddd;border-radius:12px;padding:12px;margin:10px 0;background:#fff;cursor:pointer}
-  .prod.seleccionado{border-color:#16a34a;background:#dcfce7}
-  .prod-img{width:100%;max-height:200px;object-fit:cover;border-radius:8px}
+  .btn-naranja{background:#ea580c}
+  .btn-amarillo{background:#f59e0b}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+  .tabs button{flex:1;min-width:90px;padding:10px;font-size:14px}
+  .tab-activo{outline:3px solid #111}
+  .vale{border:1px solid #eee;border-left:5px solid #111;border-radius:12px;padding:12px;margin:10px 0;background:#fffaf0}
+  .vale-mensajeria{border-left-color:#ea580c}
+  .vale-recogida{border-left-color:#16a34a}
+  .prod{border:2px solid #eee;border-radius:14px;padding:12px;margin:10px 0;background:#fff;cursor:pointer}
+  .prod.seleccionado{border-color:#16a34a;background:#f0fdf4}
+  .prod-img{width:100%;max-height:220px;object-fit:cover;border-radius:10px}
   .etiqueta{background:#111;color:#fff;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold;display:inline-block}
   .etiqueta-2{background:#2563eb}
   .etiqueta-3{background:#16a34a}
+  .etiqueta-mensajeria{background:#ea580c}
+  .etiqueta-recogida{background:#16a34a}
   #panelTienda{display:none}
   .ok{color:green;text-align:center}
   .err{color:red;text-align:center}
   small{color:#666}
-  .tabs{display:flex;gap:6px;flex-wrap:wrap}
-  .tabs button{flex:1;min-width:80px}
+  .seccion-titulo{display:flex;align-items:center;justify-content:space-between}
+  .badge{background:#111;color:#fff;border-radius:20px;padding:2px 10px;font-size:12px}
+  .badge-naranja{background:#ea580c}
+  .badge-verde{background:#16a34a}
 </style>
 </head>
 <body>
-<h1>🛍️ KAIROS</h1>
-<p style="text-align:center;margin:0"><small>Tu tienda - Haz tu vale aquí</small></p>
+<header>
+  <h1>🛍️ KAIROS</h1>
+  <p>Tu tienda • Catálogo • Mensajería • Recogida</p>
+</header>
 
+<!-- LOGIN -->
 <div class="caja" id="panelLogin">
   <h2 style="text-align:center;margin:0">Entrar o Registrarte</h2>
   <p id="msgLogin" style="text-align:center"></p>
@@ -41,79 +57,108 @@
   <input id="regPass" type="password" placeholder="Contraseña">
   <button class="btn-verde" onclick="registrarse()">📝 REGISTRARME</button>
   <button onclick="hacerLogin()">🔑 ENTRAR</button>
-  <p style="text-align:center"><small>Si eres gestor y te pasaron un vínculo, entra con tu teléfono y contraseña. Si es la primera vez, regístrate y espera que el Admin te apruebe.</small></p>
+  <p style="text-align:center"><small>Si eres gestor y te pasaron un vínculo, entra con tu teléfono y contraseña.</small></p>
 </div>
 
+<!-- TIENDA CON DISEÑO DE ANTES -->
 <div class="caja" id="panelTienda">
   <p style="text-align:center" id="bienvenida"></p>
   <p style="text-align:center" id="infoGestor"></p>
-  <button class="btn-gris" onclick="salir()">Salir</button>
+  <div style="display:flex;gap:8px">
+    <button class="btn-gris" style="flex:1" onclick="salir()">Salir</button>
+    <button class="btn-naranja" style="flex:1" onclick="verTabTienda('mensajeria')">🛵 Ver Mensajería</button>
+  </div>
 
-  <h3>📦 Productos - Toca uno para escogerlo</h3>
+  <!-- TABS COMO ANTES -->
   <div class="tabs">
-    <button class="btn-gris" onclick="filtrarAlmacenTienda('todos')">Todos</button>
-    <button style="background:#111" onclick="filtrarAlmacenTienda('Almacén 1')">Almacén 1</button>
-    <button class="btn-azul" onclick="filtrarAlmacenTienda('Almacén 2')">Almacén 2</button>
-    <button class="btn-verde" onclick="filtrarAlmacenTienda('Almacén 3')">Almacén 3</button>
-  </div>
-  <button class="btn-gris" onclick="cargarProductos()">🔄 Actualizar productos</button>
-  <div id="listaProductosTienda"><p style="text-align:center">Cargando productos...</p></div>
-
-  <h3>🧾 Hacer Vale</h3>
-  <label><b>Producto escogido:</b></label>
-  <input id="valeProducto" placeholder="Toca un producto arriba" readonly>
-  <input id="valePrecio" type="number" placeholder="Precio (se pone solo)">
-  <input id="valeCliente" placeholder="Nombre del cliente">
-  <input id="valeTelefonoCliente" placeholder="Teléfono del cliente (opcional)">
-
-  <label><b>¿Cómo paga?</b></label>
-  <select id="valeMultipago">
-    <option value="Efectivo">Efectivo</option>
-    <option value="Transferencia">Transferencia</option>
-    <option value="Efectivo + Transferencia">Efectivo + Transferencia</option>
-    <option value="Otro">Otro</option>
-  </select>
-
-  <label><b>¿Cómo lo recibe?</b></label>
-  <select id="valeEntrega" onchange="cambiarEntrega()">
-    <option value="mensajeria">🛵 Mensajería - Lo llevo a su casa</option>
-    <option value="recogida">🏠 Recogida - El cliente lo busca</option>
-  </select>
-  <div id="cajaDireccion">
-    <input id="valeDireccion" placeholder="Dirección para la mensajería">
+    <button id="tabCatalogo" class="tab-activo" onclick="verTabTienda('catalogo')">📦 Catálogo</button>
+    <button id="tabMensajeria" onclick="verTabTienda('mensajeria')">🛵 Mensajería</button>
+    <button id="tabRecogida" onclick="verTabTienda('recogida')">🏠 Recogida</button>
+    <button id="tabMisVales" onclick="verTabTienda('misvales')">📋 Mis Vales</button>
   </div>
 
-  <p style="text-align:center" id="resumenVale"></p>
-  <button class="btn-verde" onclick="guardarVale()">✅ CREAR VALE</button>
-  <p id="msgVale" style="text-align:center"></p>
+  <!-- CATALOGO -->
+  <div id="seccionCatalogo">
+    <div class="seccion-titulo"><h3>📦 Catálogo</h3><span class="badge" id="conteoProductos">0 productos</span></div>
+    <div class="tabs">
+      <button class="btn-gris" onclick="filtrarAlmacenTienda('todos')">Todos</button>
+      <button style="background:#111" onclick="filtrarAlmacenTienda('Almacén 1')">Almacén 1</button>
+      <button class="btn-azul" onclick="filtrarAlmacenTienda('Almacén 2')">Almacén 2</button>
+      <button class="btn-verde" onclick="filtrarAlmacenTienda('Almacén 3')">Almacén 3</button>
+    </div>
+    <button class="btn-gris" onclick="cargarProductos()">🔄 Actualizar productos</button>
+    <div id="listaProductosTienda"><p style="text-align:center">Cargando productos...</p></div>
 
-  <h3>📋 Mis Vales</h3>
-  <button class="btn-gris" onclick="cargarMisVales()">🔄 Ver mis vales</button>
-  <div id="listaMisVales"></div>
+    <h3>🧾 Hacer Vale</h3>
+    <label><b>Producto escogido:</b></label>
+    <input id="valeProducto" placeholder="Toca un producto arriba" readonly>
+    <input id="valePrecio" type="number" placeholder="Precio (se pone solo)">
+    <input id="valeCliente" placeholder="Nombre del cliente">
+    <input id="valeTelefonoCliente" placeholder="Teléfono del cliente (opcional)">
+    <label><b>¿Cómo paga?</b></label>
+    <select id="valeMultipago">
+      <option value="Efectivo">Efectivo</option>
+      <option value="Transferencia">Transferencia</option>
+      <option value="Efectivo + Transferencia">Efectivo + Transferencia</option>
+      <option value="Otro">Otro</option>
+    </select>
+    <label><b>¿Cómo lo recibe?</b></label>
+    <select id="valeEntrega" onchange="cambiarEntrega()">
+      <option value="mensajeria">🛵 Mensajería - Lo llevo a su casa</option>
+      <option value="recogida">🏠 Recogida - El cliente lo busca</option>
+    </select>
+    <div id="cajaDireccion">
+      <input id="valeDireccion" placeholder="Dirección para la mensajería">
+    </div>
+    <p style="text-align:center" id="resumenVale"></p>
+    <button class="btn-verde" onclick="guardarVale()">✅ CREAR VALE</button>
+    <p id="msgVale" style="text-align:center"></p>
+  </div>
+
+  <!-- LISTADO DE MENSAJERIA - ESTE ES EL QUE TE BORRE Y TE DEVUELVO -->
+  <div id="seccionMensajeria" style="display:none">
+    <div class="seccion-titulo"><h3>🛵 Mensajería</h3><span class="badge badge-naranja" id="conteoMensajeria">0</span></div>
+    <p><small>Estos son los vales que hay que llevar a la casa del cliente. Aquí sale la dirección, el cliente, el producto y si ya está confirmado o pendiente.</small></p>
+    <button class="btn-naranja" onclick="cargarListadoMensajeria()">🔄 Actualizar Mensajería</button>
+    <input id="filtroMensajeria" placeholder="Buscar en mensajería por cliente, dirección..." oninput="aplicarFiltroMensajeria()">
+    <div id="listaMensajeria"><p style="text-align:center">Cargando mensajería...</p></div>
+  </div>
+
+  <!-- LISTADO DE RECOGIDA -->
+  <div id="seccionRecogida" style="display:none">
+    <div class="seccion-titulo"><h3>🏠 Recogida</h3><span class="badge badge-verde" id="conteoRecogida">0</span></div>
+    <p><small>Estos son los vales que el cliente viene a buscar. No hay que llevarlos.</small></p>
+    <button class="btn-verde" onclick="cargarListadoRecogida()">🔄 Actualizar Recogida</button>
+    <input id="filtroRecogida" placeholder="Buscar en recogida..." oninput="aplicarFiltroRecogida()">
+    <div id="listaRecogida"><p style="text-align:center">Cargando recogida...</p></div>
+  </div>
+
+  <!-- MIS VALES -->
+  <div id="seccionMisVales" style="display:none">
+    <h3>📋 Mis Vales</h3>
+    <button class="btn-gris" onclick="cargarMisVales()">🔄 Ver mis vales</button>
+    <div id="listaMisVales"></div>
+  </div>
 </div>
 
 <script>
-// TU URL NUEVA YA PUESTA
 const URL_SHEET = "https://script.google.com/macros/s/AKfycbzJLM8GhsY55OR2L37n10kzjS2y6lYMVDQvtiFL50Rdq4JwgtMBSPAGF7RuQwXnLyEHnA/exec";
 let usuarioActual = null;
 let productosTienda = [];
 let filtroAlmacenTiendaActual = 'todos';
 let productoSeleccionado = null;
+let todasVentas = [];
+let ventasMensajeria = [];
+let ventasRecogida = [];
 
 function escapeHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-
 async function llamarAPI(datos){
   let r = await fetch(URL_SHEET, {method:'POST', headers:{'Content-Type':'text/plain'}, body: JSON.stringify(datos)});
   let texto = await r.text();
   if(texto.trim().startsWith('<')) throw new Error('Google devolvió HTML. En Apps Script: Implementar > Nueva implementación > Cualquier persona');
   try{ return JSON.parse(texto); }catch(e){ throw new Error('No es JSON: ' + texto.substring(0,200)); }
 }
-
-function getGestorDeURL(){
-  let params = new URLSearchParams(location.search);
-  return params.get('gestor') || '';
-}
-
+function getGestorDeURL(){ let params = new URLSearchParams(location.search); return params.get('gestor') || ''; }
 async function registrarse(){
   let nombre = document.getElementById('regNombre').value.trim();
   let tel = document.getElementById('regTel').value.trim();
@@ -128,7 +173,6 @@ async function registrarse(){
     if(j.aprobado === 'si'){ entrarATienda(nombre, tel, j.rol || 'GESTOR', j.comision || '0'); }
   }catch(e){ msg.innerHTML = '<span class="err">'+e.message+'</span>'; }
 }
-
 async function hacerLogin(){
   let tel = document.getElementById('regTel').value.trim();
   let pass = document.getElementById('regPass').value.trim();
@@ -141,7 +185,6 @@ async function hacerLogin(){
     entrarATienda(j.nombre || '', tel, j.rol || 'GESTOR', j.comision || '0');
   }catch(e){ msg.innerHTML = '<span class="err">'+e.message+'</span>'; }
 }
-
 function entrarATienda(nombre, tel, rol, comision){
   usuarioActual = {nombre:nombre, telefono:tel, rol:rol, comision:comision};
   document.getElementById('panelLogin').style.display = 'none';
@@ -149,21 +192,32 @@ function entrarATienda(nombre, tel, rol, comision){
   document.getElementById('bienvenida').innerHTML = '👋 Hola <b>' + escapeHtml(nombre || tel) + '</b> - ' + escapeHtml(rol);
   let gestorURL = getGestorDeURL();
   if(gestorURL){ document.getElementById('infoGestor').innerHTML = 'Vienes del vínculo del gestor: <b>' + escapeHtml(gestorURL) + '</b>'; }
+  verTabTienda('catalogo');
   cargarProductos();
-  cargarMisVales();
+  cargarTodasVentas();
 }
-
 function salir(){
   usuarioActual = null;
   document.getElementById('panelTienda').style.display = 'none';
   document.getElementById('panelLogin').style.display = 'block';
 }
-
+function verTabTienda(cual){
+  document.getElementById('seccionCatalogo').style.display = cual==='catalogo' ? 'block' : 'none';
+  document.getElementById('seccionMensajeria').style.display = cual==='mensajeria' ? 'block' : 'none';
+  document.getElementById('seccionRecogida').style.display = cual==='recogida' ? 'block' : 'none';
+  document.getElementById('seccionMisVales').style.display = cual==='misvales' ? 'block' : 'none';
+  document.getElementById('tabCatalogo').classList.toggle('tab-activo', cual==='catalogo');
+  document.getElementById('tabMensajeria').classList.toggle('tab-activo', cual==='mensajeria');
+  document.getElementById('tabRecogida').classList.toggle('tab-activo', cual==='recogida');
+  document.getElementById('tabMisVales').classList.toggle('tab-activo', cual==='misvales');
+  if(cual==='mensajeria') cargarListadoMensajeria();
+  if(cual==='recogida') cargarListadoRecogida();
+  if(cual==='misvales') cargarMisVales();
+}
 function cambiarEntrega(){
   let v = document.getElementById('valeEntrega').value;
   document.getElementById('cajaDireccion').style.display = v === 'mensajeria' ? 'block' : 'none';
 }
-
 async function cargarProductos(){
   let box = document.getElementById('listaProductosTienda');
   box.innerHTML = '<p style="text-align:center">Cargando productos...</p>';
@@ -171,6 +225,7 @@ async function cargarProductos(){
     let j = await llamarAPI({accion:'listar_productos'});
     if(!j.ok) throw new Error(j.msg || 'Falta listar_productos en Code.gs');
     productosTienda = j.productos || [];
+    document.getElementById('conteoProductos').innerText = productosTienda.length + ' productos';
     mostrarProductosTienda();
   }catch(e){ box.innerHTML = '<p class="err">'+e.message+'</p>'; }
 }
@@ -179,7 +234,7 @@ function mostrarProductosTienda(){
   let box = document.getElementById('listaProductosTienda');
   let lista = productosTienda.filter(p => filtroAlmacenTiendaActual==='todos' || p.almacen===filtroAlmacenTiendaActual);
   if(lista.length===0){ box.innerHTML = '<p style="text-align:center">No hay productos en ' + filtroAlmacenTiendaActual + '<br><small>El Admin todavía no ha guardado productos en este almacén.</small></p>'; return; }
-  box.innerHTML = lista.map((p, idx) => {
+  box.innerHTML = lista.map(p => {
     let fotoHtml = '';
     if(p.foto){
       if(String(p.foto).startsWith('http')) fotoHtml = `<img class="prod-img" src="${escapeHtml(p.foto)}" onerror="this.style.display='none'">`;
@@ -188,14 +243,7 @@ function mostrarProductosTienda(){
     let num = String(p.almacen||'Almacén 1').replace('Almacén ','').trim();
     let clase = num==='2' ? 'etiqueta-2' : num==='3' ? 'etiqueta-3' : '';
     let esSel = productoSeleccionado && productoSeleccionado.fila === p.fila;
-    return `<div class="prod ${esSel ? 'seleccionado' : ''}" onclick="seleccionarProducto(${p.fila})">
-      ${fotoHtml}
-      <b>${escapeHtml(p.nombre||'')}</b><br>
-      Precio: <b>${p.precio||0}</b><br>
-      <span class="etiqueta ${clase}">${escapeHtml(p.almacen||'Almacén 1')}</span><br>
-      ${p.caracteristicas ? `<p><b>Características:</b><br>${escapeHtml(p.caracteristicas)}</p>` : ''}
-      <p style="text-align:center;margin:6px 0"><small>${esSel ? '✅ SELECCIONADO' : 'Toca para escoger'}</small></p>
-    </div>`;
+    return `<div class="prod ${esSel ? 'seleccionado' : ''}" onclick="seleccionarProducto(${p.fila})">${fotoHtml}<b>${escapeHtml(p.nombre||'')}</b><br>Precio: <b>${p.precio||0}</b><br><span class="etiqueta ${clase}">${escapeHtml(p.almacen||'Almacén 1')}</span><br>${p.caracteristicas ? `<p><b>Características:</b><br>${escapeHtml(p.caracteristicas)}</p>` : ''}<p style="text-align:center;margin:6px 0"><small>${esSel ? '✅ SELECCIONADO' : 'Toca para escoger'}</small></p></div>`;
   }).join('');
 }
 function seleccionarProducto(fila){
@@ -206,9 +254,9 @@ function seleccionarProducto(fila){
   document.getElementById('valePrecio').value = p.precio;
   document.getElementById('resumenVale').innerHTML = 'Producto: <b>' + escapeHtml(p.nombre) + '</b><br>Precio: <b>' + p.precio + '</b><br>Almacén: ' + escapeHtml(p.almacen||'');
   mostrarProductosTienda();
+  verTabTienda('catalogo');
   window.scrollTo({top: document.getElementById('valeProducto').offsetTop - 20, behavior:'smooth'});
 }
-
 async function guardarVale(){
   let msg = document.getElementById('msgVale');
   if(!usuarioActual){ alert('Entra primero'); return; }
@@ -229,10 +277,57 @@ async function guardarVale(){
     if(!j.ok) throw new Error(j.msg || 'Error');
     msg.innerHTML = '<span class="ok">✅ Vale creado. Espera que el Admin lo confirme.</span>';
     document.getElementById('valeCliente').value=''; document.getElementById('valeDireccion').value='';
+    cargarTodasVentas();
     cargarMisVales();
   }catch(e){ msg.innerHTML = '<span class="err">No se pudo: '+e.message+'</span>'; }
 }
 
+// LISTADO DE MENSAJERIA Y RECOGIDA - RESTAURADO
+async function cargarTodasVentas(){
+  try{
+    let j = await llamarAPI({accion:'listar_ventas'});
+    if(!j.ok) return;
+    todasVentas = j.ventas || [];
+    ventasMensajeria = todasVentas.filter(v => String(v.tipo_entrega||'mensajeria').toLowerCase().includes('mensaj'));
+    ventasRecogida = todasVentas.filter(v => String(v.tipo_entrega||'').toLowerCase().includes('recog'));
+    document.getElementById('conteoMensajeria').innerText = ventasMensajeria.length;
+    document.getElementById('conteoRecogida').innerText = ventasRecogida.length;
+  }catch(e){}
+}
+async function cargarListadoMensajeria(){
+  await cargarTodasVentas();
+  aplicarFiltroMensajeria();
+}
+function aplicarFiltroMensajeria(){
+  let texto = (document.getElementById('filtroMensajeria') ? document.getElementById('filtroMensajeria').value : '').toLowerCase().trim();
+  let box = document.getElementById('listaMensajeria');
+  let lista = ventasMensajeria.filter(v => {
+    if(!texto) return true;
+    return ((v.cliente||'')+' '+(v.direccion||'')+' '+(v.producto||'')+' '+(v.vendedor||'')).toLowerCase().includes(texto);
+  });
+  if(lista.length===0){ box.innerHTML = '<p style="text-align:center">No hay mensajería todavía.<br><small>Cuando hagas un vale con Mensajería, sale aquí.</small></p>'; return; }
+  box.innerHTML = [...lista].reverse().map(v => {
+    let esConf = String(v.estado||'').toLowerCase().trim() === 'confirmado';
+    return `<div class="vale vale-mensajeria"><b>🛵 ${escapeHtml(v.cliente||'Sin nombre')}</b> <span class="etiqueta etiqueta-mensajeria">MENSAJERÍA</span><br>📦 ${escapeHtml(v.producto||'')}<br>📍 Dirección: <b>${escapeHtml(v.direccion||'Sin dirección')}</b><br>👤 Vendedor: ${escapeHtml(v.vendedor||'')} - ${escapeHtml(v.telefono||'')}<br>💰 Total: <b>${v.total||0}</b> | Comisión: ${v.comision||0}<br>💳 Pago: ${escapeHtml(v.multipago||'Efectivo')}<br>📦 Almacén: ${escapeHtml(v.almacen||'Almacén 1')}<br>Estado: <b>${esConf ? '✅ CONFIRMADO' : '⏳ PENDIENTE'}</b></div>`;
+  }).join('');
+}
+async function cargarListadoRecogida(){
+  await cargarTodasVentas();
+  aplicarFiltroRecogida();
+}
+function aplicarFiltroRecogida(){
+  let texto = (document.getElementById('filtroRecogida') ? document.getElementById('filtroRecogida').value : '').toLowerCase().trim();
+  let box = document.getElementById('listaRecogida');
+  let lista = ventasRecogida.filter(v => {
+    if(!texto) return true;
+    return ((v.cliente||'')+' '+(v.producto||'')+' '+(v.vendedor||'')).toLowerCase().includes(texto);
+  });
+  if(lista.length===0){ box.innerHTML = '<p style="text-align:center">No hay recogida todavía.</p>'; return; }
+  box.innerHTML = [...lista].reverse().map(v => {
+    let esConf = String(v.estado||'').toLowerCase().trim() === 'confirmado';
+    return `<div class="vale vale-recogida"><b>🏠 ${escapeHtml(v.cliente||'Sin nombre')}</b> <span class="etiqueta etiqueta-recogida">RECOGIDA</span><br>📦 ${escapeHtml(v.producto||'')}<br>👤 Vendedor: ${escapeHtml(v.vendedor||'')}<br>💰 Total: <b>${v.total||0}</b> | Comisión: ${v.comision||0}<br>💳 Pago: ${escapeHtml(v.multipago||'Efectivo')}<br>Estado: <b>${esConf ? '✅ CONFIRMADO' : '⏳ PENDIENTE'}</b></div>`;
+  }).join('');
+}
 async function cargarMisVales(){
   let box = document.getElementById('listaMisVales');
   if(!usuarioActual) return;
@@ -244,11 +339,11 @@ async function cargarMisVales(){
     if(mis.length===0){ box.innerHTML = '<p style="text-align:center">Todavía no tienes vales</p>'; return; }
     box.innerHTML = [...mis].reverse().map(v => {
       let esConf = String(v.estado||'').toLowerCase().trim() === 'confirmado';
-      return `<div class="vale"><b>${escapeHtml(v.cliente||'')}</b> - ${escapeHtml(v.producto||'')}<br>Total: <b>${v.total||0}</b> | Comisión: ${v.comision||0}<br>Estado: <b>${esConf ? '✅ CONFIRMADO' : '⏳ PENDIENTE'}</b><br><small>${v.tipo_entrega ? escapeHtml(v.tipo_entrega) + ' - ' + escapeHtml(v.direccion||'') : ''}</small></div>`;
+      let esMens = String(v.tipo_entrega||'').toLowerCase().includes('mensaj');
+      return `<div class="vale ${esMens ? 'vale-mensajeria' : 'vale-recogida'}"><b>${escapeHtml(v.cliente||'')}</b> - ${escapeHtml(v.producto||'')}<br>${esMens ? '🛵 Mensajería - ' + escapeHtml(v.direccion||'') : '🏠 Recogida'}<br>Total: <b>${v.total||0}</b> | Comisión: ${v.comision||0}<br>Estado: <b>${esConf ? '✅ CONFIRMADO' : '⏳ PENDIENTE'}</b></div>`;
     }).join('');
   }catch(e){ box.innerHTML = '<p class="err">'+e.message+'</p>'; }
 }
-
 window.onload = function(){
   let g = getGestorDeURL();
   if(g){ document.getElementById('regTel').value = g; }
