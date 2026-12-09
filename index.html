@@ -3,221 +3,317 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KAIROS - Pedido</title>
+<title>ADMIN - KAIROS</title>
 <style>
   *{box-sizing:border-box}
   body{font-family:Arial,sans-serif;background:#f2f2f2;margin:0;padding:12px}
-  h1{text-align:center}
+  h1{text-align:center;margin:8px 0}
   .caja{background:#fff;border-radius:12px;padding:14px;max-width:700px;margin:12px auto;box-shadow:0 2px 8px rgba(0,0,0,.1)}
-  input,select{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:8px;font-size:16px}
+  input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:8px;font-size:16px}
+  textarea{height:80px}
   button{width:100%;padding:12px;border:0;border-radius:8px;font-size:16px;font-weight:bold;cursor:pointer;background:#111;color:#fff;margin:6px 0}
-  .btn-azul{background:#2563eb}
+  button:disabled{opacity:.5}
   .btn-verde{background:#16a34a}
+  .btn-rojo{background:#dc2626}
   .btn-gris{background:#6b7280}
-  .prod{border:1px solid #ddd;border-radius:10px;padding:12px;margin:10px 0;background:#fafafa;cursor:pointer}
-  .prod-seleccionado{border:3px solid #16a34a;background:#e8f5e9}
+  .btn-amarillo{background:#f59e0b}
+  .btn-azul{background:#2563eb}
+  .vale{border:1px solid #ddd;border-radius:10px;padding:12px;margin:10px 0;background:#fafafa}
+  .estado-pendiente{color:#b45309;font-weight:bold}
+  .estado-confirmado{color:#16a34a;font-weight:bold}
+  .fila-btns{display:flex;gap:8px}
+  .fila-btns button{flex:1}
+  .top{display:flex;gap:8px}
+  .top button{flex:1}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap}
+  .tabs button{flex:1;min-width:80px}
+  .tab-activo{outline:3px solid #111}
+  #panelAdmin{display:none}
+  #panelLogin{display:block}
+  .ok{color:green;text-align:center}
+  .err{color:red;text-align:center}
+  small{color:#666}
   .etiqueta-almacen{background:#111;color:#fff;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold;display:inline-block}
   .etiqueta-almacen-2{background:#2563eb}
   .etiqueta-almacen-3{background:#16a34a}
-  .caja-recogida{background:#e8f5e9;padding:12px;border-radius:8px;margin:8px 0;display:none}
-  .caja-mensajeria{display:none}
   .prod-img{width:100%;max-height:180px;object-fit:cover;border-radius:8px}
-  small{color:#666}
 </style>
 </head>
 <body>
+<h1>🛠️ ADMIN - KAIROS</h1>
 
-<h1>🛍️ KAIROS - Haz tu pedido</h1>
-
-<!-- PRODUCTOS -->
-<div class="caja">
-  <h3>1. Escoge tu producto</h3>
-  <div style="display:flex;gap:6px;flex-wrap:wrap">
-    <button class="btn-gris" style="flex:1" onclick="filtrarAlmacen('todos')">Todos</button>
-    <button style="flex:1;background:#111" onclick="filtrarAlmacen('Almacén 1')">Almacén 1</button>
-    <button class="btn-azul" style="flex:1" onclick="filtrarAlmacen('Almacén 2')">Almacén 2</button>
-    <button class="btn-verde" style="flex:1" onclick="filtrarAlmacen('Almacén 3')">Almacén 3</button>
-  </div>
-  <button class="btn-gris" onclick="cargarProductos()">🔄 Actualizar productos</button>
-  <div id="listaProductos"><p style="text-align:center">Cargando productos...</p></div>
-  <p id="productoEscogido" style="text-align:center;font-weight:bold"></p>
+<div class="caja" id="panelLogin">
+  <h2 style="text-align:center;margin:0">Entrar al Panel</h2>
+  <p id="msgLogin" style="text-align:center"></p>
+  <input id="loginTel" type="tel" placeholder="Teléfono">
+  <input id="loginPass" type="password" placeholder="Contraseña">
+  <button onclick="hacerLogin()">ENTRAR</button>
 </div>
 
-<!-- DATOS DEL CLIENTE -->
-<div class="caja">
-  <h3>2. Tus datos</h3>
-  <input id="nombreCliente" placeholder="Tu nombre completo">
-  <input id="telefonoCliente" placeholder="Tu teléfono">
-  <input id="nombreGestor" placeholder="Gestor (si vienes por un vínculo, ya sale solo)">
-</div>
+<div class="caja" id="panelAdmin">
+  <div class="top">
+    <button class="btn-gris" onclick="actualizarTodo()">🔄 Actualizar todo</button>
+    <button class="btn-rojo" onclick="salir()">Salir</button>
+  </div>
+  <div class="tabs" style="margin-top:8px">
+    <button id="tabBtnVentas" class="tab-activo" onclick="verTab('ventas')">Vales</button>
+    <button id="tabBtnGestores" onclick="verTab('gestores')">Gestores</button>
+    <button id="tabBtnProductos" onclick="verTab('productos')">Productos</button>
+  </div>
+  <p id="msgGeneral" style="text-align:center"></p>
 
-<!-- ENTREGA - PROBLEMA 7 RECTIFICADO -->
-<div class="caja">
-  <h3>3. ¿Cómo quieres recibir tu pedido?</h3>
-  <div style="display:flex;gap:8px">
-    <button type="button" id="btnMensajeria" onclick="elegirEntrega('mensajeria')" style="flex:1;background:#2563eb">🛵 MENSAJERÍA</button>
-    <button type="button" id="btnRecogida" onclick="elegirEntrega('recogida')" style="flex:1;background:#6b7280">🏪 RECOGIDA EN LOCAL</button>
+  <div id="panelVentas" style="display:block">
+    <h3>Vales / Ventas</h3>
+    <input id="filtroVentas" placeholder="Buscar por cliente, vendedor, producto..." oninput="aplicarFiltrosVentas()">
+    <div style="display:flex;gap:8px">
+      <button class="btn-gris" style="flex:1" onclick="filtrarEstado('todos')">Todos</button>
+      <button class="btn-amarillo" style="flex:1" onclick="filtrarEstado('pendiente')">Pendientes</button>
+      <button class="btn-verde" style="flex:1" onclick="filtrarEstado('confirmado')">Confirmados</button>
+    </div>
+    <div id="listaVentas"><p style="text-align:center">Cargando...</p></div>
+    <button class="btn-rojo" onclick="borrarTodasVentas()">🗑️ BORRAR TODAS LAS VENTAS</button>
   </div>
 
-  <!-- MENSAJERÍA -->
-  <div id="cajaMensajeria" class="caja-mensajeria" style="display:block">
-    <input id="direccionCliente" placeholder="Tu dirección completa: calle, número, entre calles, municipio">
-    <p><small>Precio mensajería: <b id="precioMensajeriaTexto">150</b></small></p>
+  <div id="panelGestores" style="display:none">
+    <h3>Gestores</h3>
+    <button class="btn-gris" onclick="mostrarGestores()">🔄 Actualizar gestores</button>
+    <div id="listaGestores"><p style="text-align:center">Cargando gestores...</p></div>
+    <h4>Crear gestor nuevo</h4>
+    <input id="nuevoGestorNombre" placeholder="Nombre del gestor">
+    <input id="nuevoGestorTel" placeholder="Teléfono del gestor">
+    <input id="nuevoGestorPass" type="password" placeholder="Contraseña">
+    <input id="nuevoGestorComision" type="number" placeholder="Comisión % ej: 10">
+    <button class="btn-verde" onclick="crearGestor()">➕ CREAR GESTOR</button>
   </div>
 
-  <!-- RECOGIDA -->
-  <div id="cajaRecogida" class="caja-recogida">
-    <b>🏪 Recogida en local</b><br>
-    <span id="textoDireccionLocal">Escoge primero un producto para ver de qué almacén es</span><br>
-    <small>No pagas mensajería. Cuando llegues, dices tu nombre.</small>
+  <div id="panelProductos" style="display:none">
+    <h3>📦 Productos</h3>
+    <input id="prodNombre" placeholder="Nombre del producto">
+    <input id="prodPrecio" type="number" placeholder="Precio">
+    <label><b>📸 Foto del producto</b></label>
+    <input type="file" id="prodFotoArchivo" accept="image/*" onchange="previsualizarFoto(event)">
+    <img id="vistaPreviaFoto" style="display:none;width:100%;max-height:180px;object-fit:cover;border-radius:8px;margin:6px 0">
+    <input id="prodFoto" placeholder="O pega aquí el link de la foto">
+    <label><b>📝 Características</b></label>
+    <textarea id="prodCaracteristicas" placeholder="Ej: Talla M, color rojo, material algodón, incluye cargador, garantía 1 mes..."></textarea>
+    <label><b>¿De qué almacén es?</b></label>
+    <select id="productoAlmacen">
+      <option value="1">Almacén 1</option>
+      <option value="2">Almacén 2</option>
+      <option value="3">Almacén 3</option>
+    </select>
+    <button class="btn-azul" onclick="guardarProducto()">💾 GUARDAR PRODUCTO</button>
+    <h4>Ver productos</h4>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button class="btn-gris" style="flex:1" onclick="filtrarAlmacen('todos')">Todos</button>
+      <button style="flex:1;background:#111" onclick="filtrarAlmacen('Almacén 1')">Almacén 1</button>
+      <button class="btn-azul" style="flex:1" onclick="filtrarAlmacen('Almacén 2')">Almacén 2</button>
+      <button class="btn-verde" style="flex:1" onclick="filtrarAlmacen('Almacén 3')">Almacén 3</button>
+    </div>
+    <button class="btn-gris" onclick="mostrarProductos()">🔄 Actualizar productos</button>
+    <div id="listaProductos"><p style="text-align:center">Cargando productos...</p></div>
   </div>
-
-  <h3>Total a pagar: <span id="totalFinal">0</span></h3>
-  <p><small id="detalleTotal"></small></p>
-  <button class="btn-verde" onclick="hacerPedido()">✅ HACER PEDIDO</button>
-  <p id="msgPedido" style="text-align:center"></p>
 </div>
 
 <script>
 const URL_SHEET = "https://script.google.com/macros/s/AKfycbyeESZNUN2ijVOthwVSXnJXEqCKQJFrM5Cv4a49eg89nybFj3P3n8dI-hZ6CKK-vi5U6w/exec";
-
-// ===== DIRECCIONES REALES - RECTIFICADO =====
-const DIRECCIONES_LOCALES = {
-  "Almacén 1": "Calle 1ra No. 23306 / 4ta y 6ta. Altura del Mirador. San Miguel.",
-  "Almacén 2": "Calle 2da #18532 / E y D. Luyano Moderno, San Miguel del Padrón",
-  "Almacén 3": "PENDIENTE - Me falta la dirección del Almacén 3"
-};
-const PRECIO_MENSAJERIA = 150;
-
+let ventasNube = [];
 let productosNube = [];
+let filtroEstadoActual = 'todos';
 let filtroAlmacenActual = 'todos';
-let productoEscogido = null;
-let tipoEntregaActual = 'mensajeria';
+let fotoBase64 = "";
 
 async function llamarAPI(datos){
   let r = await fetch(URL_SHEET, {method:'POST', headers:{'Content-Type':'text/plain'}, body: JSON.stringify(datos)});
   let texto = await r.text();
-  if(texto.trim().startsWith('<')) throw new Error('Google devolvió HTML. Revisa la URL en Apps Script');
-  return JSON.parse(texto);
+  if(texto.trim().startsWith('<')) throw new Error('Google devolvió HTML. Haz en Apps Script: Implementar > Nueva implementación > Cualquier persona');
+  try{ return JSON.parse(texto); }catch(e){ throw new Error('Google respondió esto y no es JSON: ' + texto.substring(0,200)); }
 }
 function escapeHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+async function hacerLogin(){
+  let tel = document.getElementById('loginTel').value.trim();
+  let pass = document.getElementById('loginPass').value.trim();
+  let msg = document.getElementById('msgLogin');
+  if(!tel || !pass){ msg.innerHTML = '<span class="err">Pon teléfono y contraseña</span>'; return; }
+  msg.innerText = 'Entrando...';
+  try{
+    let j = await llamarAPI({accion:'login', telefono:tel, pass:pass});
+    if(!j.ok){ msg.innerHTML = '<span class="err">'+(j.msg||'Error')+'</span>'; return; }
+    document.getElementById('panelLogin').style.display = 'none';
+    document.getElementById('panelAdmin').style.display = 'block';
+    verTab('ventas'); mostrarVentas();
+  }catch(e){ msg.innerHTML = '<span class="err">Error de conexión: '+e.message+'</span>'; }
+}
+function salir(){ document.getElementById('panelAdmin').style.display = 'none'; document.getElementById('panelLogin').style.display = 'block'; }
+function verTab(cual){
+  document.getElementById('panelVentas').style.display = cual==='ventas' ? 'block' : 'none';
+  document.getElementById('panelGestores').style.display = cual==='gestores' ? 'block' : 'none';
+  document.getElementById('panelProductos').style.display = cual==='productos' ? 'block' : 'none';
+  document.getElementById('tabBtnVentas').classList.toggle('tab-activo', cual==='ventas');
+  document.getElementById('tabBtnGestores').classList.toggle('tab-activo', cual==='gestores');
+  document.getElementById('tabBtnProductos').classList.toggle('tab-activo', cual==='productos');
+  if(cual==='gestores') mostrarGestores();
+  if(cual==='productos') mostrarProductos();
+}
+function actualizarTodo(){ mostrarVentas(); mostrarGestores(); mostrarProductos(); }
 
-// Si viene por vínculo de gestor, el nombre ya sale solo
-(function(){
-  let params = new URLSearchParams(location.search);
-  let gestor = params.get('gestor');
-  if(gestor){
-    // Aquí buscamos el nombre del gestor por su teléfono
-    llamarAPI({accion:'listar_usuarios'}).then(j => {
-      let g = (j.usuarios||[]).find(u => String(u.telefono)===String(gestor));
-      if(g) document.getElementById('nombreGestor').value = g.nombre + ' - ' + g.telefono;
-      else document.getElementById('nombreGestor').value = gestor;
-    }).catch(()=>{ document.getElementById('nombreGestor').value = gestor; });
-  }
-  document.getElementById('precioMensajeriaTexto').innerText = PRECIO_MENSAJERIA;
-  cargarProductos();
-})();
+async function mostrarVentas(){
+  let box = document.getElementById('listaVentas');
+  box.innerHTML = '<p style="text-align:center">Cargando...</p>';
+  try{
+    let j = await llamarAPI({accion:'listar_ventas'});
+    if(!j.ok) throw new Error(j.msg || 'Error');
+    ventasNube = (j.ventas || []).map((v, i) => { v.fila = i + 2; v.estado = (v.estado || 'pendiente').toString().toLowerCase().trim(); return v; });
+    aplicarFiltrosVentas();
+  }catch(e){ box.innerHTML = '<p class="err">Error: '+e.message+'</p>'; }
+}
+function filtrarEstado(est){ filtroEstadoActual = est; aplicarFiltrosVentas(); }
+function aplicarFiltrosVentas(){
+  let texto = document.getElementById('filtroVentas').value.toLowerCase().trim();
+  let box = document.getElementById('listaVentas');
+  let lista = ventasNube.filter(v => {
+    if(filtroEstadoActual !== 'todos' && v.estado !== filtroEstadoActual) return false;
+    if(!texto) return true;
+    return ((v.cliente||'')+' '+(v.vendedor||'')+' '+(v.producto||'')+' '+(v.telefono||'')).toLowerCase().includes(texto);
+  });
+  let listaMostrar = [...lista].reverse();
+  if(listaMostrar.length === 0){ box.innerHTML = '<p style="text-align:center">No hay vales</p>'; return; }
+  box.innerHTML = listaMostrar.map(v => {
+    let fecha = v.fecha ? new Date(v.fecha).toLocaleString('es-CU') : '';
+    let esConf = v.estado === 'confirmado';
+    return `<div class="vale">
+      <b>${escapeHtml(v.cliente || 'Sin nombre')}</b><br>
+      <small>${fecha} - Fila: ${v.fila}</small><br>
+      Producto: ${escapeHtml(v.producto || '')}<br>
+      Vendedor: ${escapeHtml(v.vendedor || '')} - ${escapeHtml(v.telefono || '')}<br>
+      Total: <b>${v.total || 0}</b> | Comisión: ${v.comision || 0}<br>
+      Estado: <span class="${esConf ? 'estado-confirmado' : 'estado-pendiente'}">${esConf ? '✅ CONFIRMADO' : '⏳ PENDIENTE'}</span><br>
+      ${v.tipo_entrega ? 'Entrega: '+escapeHtml(v.tipo_entrega)+' - '+escapeHtml(v.direccion||'')+'<br>' : ''}
+      ${v.almacen ? 'Almacén: '+escapeHtml(v.almacen)+'<br>' : ''}
+      <div class="fila-btns">
+        ${esConf ? '<button class="btn-verde" disabled>✅ VALE CONFIRMADO</button>' : `<button class="btn-verde" onclick="confirmarVenta(${v.fila}, this)">✅ CONFIRMAR VALE</button>`}
+        <button class="btn-rojo" onclick="borrarVenta(${v.fila})">🗑️ Borrar</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+async function confirmarVenta(fila, btn){
+  if(!confirm('¿Confirmar este vale? Fila ' + fila)) return;
+  if(btn){ btn.disabled = true; btn.innerText = '⏳ Confirmando...'; }
+  try{
+    let j = await llamarAPI({accion:'confirmar_venta', fila:fila});
+    if(j.ok === false) throw new Error(j.msg || 'Error');
+    let v = ventasNube.find(x => x.fila === fila);
+    if(v) v.estado = 'confirmado';
+    aplicarFiltrosVentas();
+    alert('Vale confirmado ✅');
+    setTimeout(mostrarVentas, 800);
+  }catch(e){ alert('NO se confirmó: ' + e.message); if(btn){ btn.disabled = false; btn.innerText = '✅ CONFIRMAR VALE'; } }
+}
+async function borrarVenta(fila){
+  if(!confirm('¿Borrar este vale?')) return;
+  try{ let j = await llamarAPI({accion:'borrar_venta', fila:fila}); if(!j.ok) throw new Error(j.msg); alert('Borrado ✅'); mostrarVentas(); }catch(e){ alert('No se pudo borrar: '+e.message); }
+}
+async function borrarTodasVentas(){
+  if(!confirm('¿SEGURO? Se borran TODAS')) return;
+  if(!confirm('¿De verdad borrar TODO?')) return;
+  try{ let j = await llamarAPI({accion:'borrar_todas_ventas'}); if(!j.ok) throw new Error(j.msg); alert('Todo borrado ✅'); mostrarVentas(); }catch(e){ alert('No se pudo: '+e.message); }
+}
+async function mostrarGestores(){
+  let box = document.getElementById('listaGestores');
+  box.innerHTML = '<p style="text-align:center">Cargando...</p>';
+  try{
+    let j = await llamarAPI({accion:'listar_usuarios'});
+    if(!j.ok) throw new Error(j.msg);
+    let gestores = j.usuarios || [];
+    if(gestores.length===0){ box.innerHTML = '<p>No hay gestores</p>'; return; }
+    box.innerHTML = gestores.map((g,i)=>{
+      let fila = i+2;
+      let aprobado = String(g.aprobado||'').toLowerCase() === 'si';
+      let link = location.origin + location.pathname.replace('admin.html','index.html') + '?gestor=' + encodeURIComponent(g.telefono||'');
+      return `<div class="vale"><b>${escapeHtml(g.nombre||'')}</b> - ${escapeHtml(g.rol||'GESTOR')}<br>Tel: ${escapeHtml(g.telefono||'')} - Aprobado: <b>${aprobado ? '✅ SI' : '⏳ NO'}</b><br>Comisión: ${g.comision || '0'}%<br><small>${link}</small><br><div class="fila-btns">${aprobado ? '' : `<button class="btn-verde" onclick="aprobarGestor(${fila}, this)">✅ APROBAR</button>`}<button class="btn-gris" onclick="copiarLink('${link}')">🔗 Copiar vínculo</button></div></div>`;
+    }).join('');
+  }catch(e){ box.innerHTML = '<p class="err">'+e.message+'</p>'; }
+}
+async function aprobarGestor(fila, btn){
+  if(!confirm('¿Aprobar este gestor?')) return;
+  if(btn){ btn.disabled=true; btn.innerText='⏳ Aprobando...'; }
+  try{ let j = await llamarAPI({accion:'aprobar_usuario', fila:fila}); if(!j.ok) throw new Error(j.msg); alert('Gestor aprobado ✅'); mostrarGestores(); }catch(e){ alert('No se pudo: '+e.message); if(btn){btn.disabled=false; btn.innerText='✅ APROBAR';} }
+}
+async function crearGestor(){
+  let nombre = document.getElementById('nuevoGestorNombre').value.trim();
+  let tel = document.getElementById('nuevoGestorTel').value.trim();
+  let pass = document.getElementById('nuevoGestorPass').value.trim();
+  let comision = document.getElementById('nuevoGestorComision').value.trim() || '0';
+  if(!nombre || !tel || !pass){ alert('Falta nombre, teléfono y contraseña'); return; }
+  try{
+    let j = await llamarAPI({accion:'registrar', nombre:nombre, telefono:tel, pass:pass, rol:'GESTOR', comision:comision, aprobado:'si'});
+    if(!j.ok) throw new Error(j.msg);
+    alert('Gestor creado ✅');
+    document.getElementById('nuevoGestorNombre').value=''; document.getElementById('nuevoGestorTel').value=''; document.getElementById('nuevoGestorPass').value=''; document.getElementById('nuevoGestorComision').value='';
+    mostrarGestores();
+  }catch(e){ alert('No se pudo: '+e.message); }
+}
+function copiarLink(link){ navigator.clipboard.writeText(link).then(()=>alert('Vínculo copiado ✅\n'+link)).catch(()=>prompt('Copia el vínculo:', link)); }
 
-function filtrarAlmacen(a){ filtroAlmacenActual = a; mostrarListaProductos(); }
-
-async function cargarProductos(){
+function previsualizarFoto(event){
+  let archivo = event.target.files[0];
+  if(!archivo) return;
+  let lector = new FileReader();
+  lector.onload = function(e){
+    fotoBase64 = e.target.result;
+    let img = document.getElementById('vistaPreviaFoto');
+    img.src = fotoBase64;
+    img.style.display = 'block';
+    document.getElementById('prodFoto').value = fotoBase64;
+  };
+  lector.readAsDataURL(archivo);
+}
+async function guardarProducto(){
+  let nombre = document.getElementById('prodNombre').value.trim();
+  let precio = document.getElementById('prodPrecio').value.trim();
+  let foto = document.getElementById('prodFoto').value.trim();
+  let caracteristicas = document.getElementById('prodCaracteristicas').value.trim();
+  let almacen = document.getElementById('productoAlmacen').value;
+  if(!nombre || !precio){ alert('Pon nombre y precio'); return; }
+  try{
+    let j = await llamarAPI({accion:'guardar_producto', nombre:nombre, precio:precio, foto:foto, caracteristicas:caracteristicas, almacen:almacen});
+    if(!j.ok) throw new Error(j.msg || 'Error');
+    alert('Producto guardado en Almacén ' + almacen + ' ✅');
+    document.getElementById('prodNombre').value=''; document.getElementById('prodPrecio').value=''; document.getElementById('prodFoto').value=''; document.getElementById('prodCaracteristicas').value=''; document.getElementById('prodFotoArchivo').value=''; document.getElementById('vistaPreviaFoto').style.display='none'; fotoBase64 = "";
+    mostrarProductos();
+  }catch(e){ alert('No se pudo guardar: ' + e.message); }
+}
+function filtrarAlmacen(a){ filtroAlmacenActual = a; aplicarFiltroProductos(); }
+function aplicarFiltroProductos(){
+  let box = document.getElementById('listaProductos');
+  let lista = productosNube.filter(p => filtroAlmacenActual==='todos' || p.almacen===filtroAlmacenActual);
+  if(lista.length===0){ box.innerHTML = '<p style="text-align:center">No hay productos en ' + filtroAlmacenActual + '</p>'; return; }
+  box.innerHTML = lista.map(p => {
+    let num = String(p.almacen||'Almacén 1').replace('Almacén ','').trim();
+    let clase = num==='2' ? 'etiqueta-almacen-2' : num==='3' ? 'etiqueta-almacen-3' : 'etiqueta-almacen-1';
+    let fotoHtml = '';
+    if(p.foto){
+      if(String(p.foto).startsWith('data:image')) fotoHtml = `<img class="prod-img" src="${p.foto}">`;
+      else if(String(p.foto).startsWith('http')) fotoHtml = `<img class="prod-img" src="${escapeHtml(p.foto)}">`;
+      else fotoHtml = `<p><small>Foto guardada</small></p>`;
+    }
+    return `<div class="vale">${fotoHtml}<b>${escapeHtml(p.nombre||'')}</b><br>Precio: <b>${p.precio||0}</b><br><span class="etiqueta-almacen ${clase}">${escapeHtml(p.almacen||'Almacén 1')}</span><br>${p.caracteristicas ? `<p><b>Características:</b><br>${escapeHtml(p.caracteristicas)}</p>` : '<p><small>Sin características</small></p>'}<small>Fila: ${p.fila}</small><br><div class="fila-btns"><button class="btn-rojo" onclick="borrarProducto(${p.fila})">🗑️ Borrar producto</button></div></div>`;
+  }).join('');
+}
+async function mostrarProductos(){
   let box = document.getElementById('listaProductos');
   box.innerHTML = '<p style="text-align:center">Cargando productos...</p>';
   try{
     let j = await llamarAPI({accion:'listar_productos'});
+    if(!j.ok) throw new Error(j.msg);
     productosNube = j.productos || [];
-    mostrarListaProductos();
-  }catch(e){ box.innerHTML = '<p style="text-align:center">Error: '+e.message+'</p>'; }
+    aplicarFiltroProductos();
+  }catch(e){ box.innerHTML = '<p class="err">'+e.message+'</p>'; }
 }
-function mostrarListaProductos(){
-  let box = document.getElementById('listaProductos');
-  let lista = productosNube.filter(p => filtroAlmacenActual==='todos' || p.almacen===filtroAlmacenActual);
-  if(lista.length===0){ box.innerHTML = '<p style="text-align:center">No hay productos en '+filtroAlmacenActual+'</p>'; return; }
-  box.innerHTML = lista.map(p => {
-    let num = String(p.almacen||'Almacén 1').replace('Almacén ','').trim();
-    let clase = num==='2' ? 'etiqueta-almacen-2' : num==='3' ? 'etiqueta-almacen-3' : '';
-    let sel = productoEscogido && productoEscogido.fila===p.fila ? 'prod-seleccionado' : '';
-    return `<div class="prod ${sel}" onclick="escogerProducto(${p.fila})">
-      ${p.foto ? `<img class="prod-img" src="${escapeHtml(p.foto)}">` : ''}
-      <b>${escapeHtml(p.nombre||'')}</b><br>
-      Precio: <b>${p.precio||0}</b><br>
-      <span class="etiqueta-almacen ${clase}">${escapeHtml(p.almacen||'Almacén 1')}</span>
-    </div>`;
-  }).join('');
-}
-function escogerProducto(fila){
-  productoEscogido = productosNube.find(p => p.fila===fila);
-  document.getElementById('productoEscogido').innerText = '✅ Escogiste: ' + productoEscogido.nombre + ' - ' + productoEscogido.almacen;
-  mostrarListaProductos();
-  // Si ya estaba en recogida, actualiza la dirección del almacén de este producto
-  if(tipoEntregaActual==='recogida') elegirEntrega('recogida');
-  else actualizarTotal();
-}
-
-function elegirEntrega(tipo){
-  tipoEntregaActual = tipo;
-  document.getElementById('btnMensajeria').style.background = tipo==='mensajeria' ? '#2563eb' : '#6b7280';
-  document.getElementById('btnRecogida').style.background = tipo==='recogida' ? '#16a34a' : '#6b7280';
-  if(tipo==='mensajeria'){
-    document.getElementById('cajaMensajeria').style.display = 'block';
-    document.getElementById('cajaRecogida').style.display = 'none';
-  } else {
-    document.getElementById('cajaMensajeria').style.display = 'none';
-    document.getElementById('cajaRecogida').style.display = 'block';
-    let almacen = productoEscogido ? (productoEscogido.almacen || 'Almacén 1') : 'Almacén 1';
-    let direccion = DIRECCIONES_LOCALES[almacen] || DIRECCIONES_LOCALES["Almacén 1"];
-    document.getElementById('textoDireccionLocal').innerText = almacen + ': ' + direccion;
-  }
-  actualizarTotal();
-}
-
-function actualizarTotal(){
-  if(!productoEscogido){ document.getElementById('totalFinal').innerText = '0'; return; }
-  let base = Number(productoEscogido.precio||0);
-  let total = tipoEntregaActual==='mensajeria' ? base + PRECIO_MENSAJERIA : base;
-  document.getElementById('totalFinal').innerText = total;
-  document.getElementById('detalleTotal').innerText = tipoEntregaActual==='mensajeria'
-    ? 'Producto: ' + base + ' + Mensajería: ' + PRECIO_MENSAJERIA
-    : 'Producto: ' + base + ' + Recogida en local: 0 - No pagas mensajería';
-}
-
-async function hacerPedido(){
-  let nombre = document.getElementById('nombreCliente').value.trim();
-  let telefono = document.getElementById('telefonoCliente').value.trim();
-  let gestor = document.getElementById('nombreGestor').value.trim();
-  let msg = document.getElementById('msgPedido');
-  if(!productoEscogido){ alert('Escoge primero un producto'); return; }
-  if(!nombre || !telefono){ alert('Pon tu nombre y teléfono'); return; }
-  let direccion = '';
-  if(tipoEntregaActual==='mensajeria'){
-    direccion = document.getElementById('direccionCliente').value.trim();
-    if(!direccion){ alert('Pon tu dirección completa para la mensajería'); return; }
-  } else {
-    let almacen = productoEscogido.almacen || 'Almacén 1';
-    direccion = DIRECCIONES_LOCALES[almacen] || '';
-  }
-  let base = Number(productoEscogido.precio||0);
-  let total = tipoEntregaActual==='mensajeria' ? base + PRECIO_MENSAJERIA : base;
-  msg.innerText = 'Enviando pedido...';
-  try{
-    let j = await llamarAPI({
-      accion:'guardar_venta',
-      vendedor: gestor || 'Tienda',
-      telefono: telefono,
-      cliente: nombre,
-      producto: productoEscogido.nombre + ' (' + (productoEscogido.almacen||'Almacén 1') + ')',
-      total: total,
-      comision: 0,
-      estado: 'pendiente',
-      multipago: '',
-      tipo_entrega: tipoEntregaActual,
-      direccion: direccion,
-      almacen: productoEscogido.almacen || 'Almacén 1'
-    });
-    if(!j.ok) throw new Error(j.msg||'Error');
-    msg.innerText = '✅ Pedido enviado. Te van a contactar para confirmar.';
-    alert('✅ Pedido enviado\n' + (tipoEntregaActual==='recogida' ? 'Recogida en: ' + direccion : 'Mensajería a: ' + direccion));
-  }catch(e){ msg.innerText = 'Error: ' + e.message; }
+async function borrarProducto(fila){
+  if(!confirm('¿Borrar este producto?')) return;
+  try{ let j = await llamarAPI({accion:'borrar_producto', fila:fila}); if(!j.ok) throw new Error(j.msg); alert('Producto borrado ✅'); mostrarProductos(); }catch(e){ alert('No se pudo: '+e.message); }
 }
 </script>
 </body>
