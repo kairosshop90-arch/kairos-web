@@ -1,6 +1,144 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KAIROS - Catálogo</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#f6f6f6;padding:0 0 80px}
+h1{text-align:center;color:#0a7a42;margin:10px 0 5px}
+.ticker{background:#111;color:#ffcc00;padding:8px;overflow:hidden;white-space:nowrap}
+.tickerInner{display:inline-block;animation:ticker 25s linear infinite}
+@keyframes ticker{from{transform:translateX(100%)}to{transform:translateX(-100%)}}
+.barraPrincipal{display:flex;gap:6px;padding:10px;position:sticky;top:0;background:#fff;z-index:10}
+.barraPrincipal button{flex:1;padding:12px;border:0;border-radius:10px;font-weight:bold;color:#fff}
+.bCat{background:#0a7a42}.bCarrito{background:#111}.bFinalizar{background:#ffcc00;color:#111!important}
+.top{display:flex;gap:6px;flex-wrap:wrap;padding:10px}
+.top button{padding:8px 12px;border:1px solid #ddd;border-radius:20px;background:#fff}
+.top button.on{background:#0a7a42;color:#fff}
+.card{background:#fff;border-radius:14px;padding:12px;margin:10px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.card img{width:100%;height:180px;object-fit:cover;border-radius:10px}
+.row{display:flex;justify-content:space-between;gap:8px}
+.badge{background:#e7f8ee;padding:4px 8px;border-radius:20px;font-size:12px}
+.badge.agotado{background:#ffe9e9}
+.btn{width:100%;padding:13px;border:0;border-radius:10px;background:#0a7a42;color:#fff;font-weight:bold;font-size:16px}
+.btn2{background:#111!important}.btnRojo{background:#c00!important}
+.btnSmall{padding:6px 10px;border:0;border-radius:8px;background:#eee;font-weight:bold}
+.hidden{display:none!important}
+input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:9px}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;width:100%;max-width:520px;max-height:90vh;overflow:auto;border-radius:20px 20px 0 0;padding:15px;padding-bottom:30px}
+.sheetHeader{display:flex;justify-content:space-between;align-items:center}
+.sheetHeader button{border:0;background:#eee;padding:8px 12px;border-radius:50%;font-weight:bold}
+.cartItem{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid #eee}
+.cartItem img{width:70px;height:70px;object-fit:cover;border-radius:8px}
+.qty{display:flex;gap:8px;align-items:center;margin-top:6px}
+.totalBox{background:#f6f6f6;padding:12px;border-radius:10px;margin:10px 0}
+.avisoToqueOk{background:#e7f8ee;padding:8px;border-radius:8px;text-align:center}
+.avisoToque{background:#fff3cd;padding:8px;border-radius:8px;text-align:center}
+.monedaBtns{display:flex;flex-wrap:wrap;gap:6px}
+.monedaBtns button{padding:10px 14px;border:1px solid #ddd;border-radius:10px;background:#fff;font-weight:bold}
+.monedaBtns button.on{background:#0a7a42;color:#fff}
+.multiRow{display:flex;gap:6px}.multiRow select{flex:1}.multiRow input{flex:1}
+.totalRecoger{background:#0a7a42;color:#fff;text-align:center;padding:12px;border-radius:10px;font-weight:bold;margin:10px 0}
+.vueltoBox{background:#fff3cd;padding:12px;border-radius:10px;text-align:center}
+.carritoFlotante{position:fixed;bottom:10px;left:10px;right:10px;background:#111;color:#fff;padding:14px;border-radius:14px;display:flex;justify-content:space-between;align-items:center;z-index:20}
+.carritoFlotante button{background:#ffcc00;border:0;padding:10px;border-radius:10px;font-weight:bold}
+</style>
+</head>
+<body>
+<h1>KAIROS</h1>
+<div class="ticker"><div class="tickerInner" id="tickerTexto">Cargando...</div></div>
+<div id="avisoToqueBox"></div>
+<div class="barraPrincipal"><button class="bCat" onclick="irA('catalogo')">🛍️ CATÁLOGO</button><button class="bCarrito" onclick="abrirCarrito()">🛒 CARRITO (<span id="numCarritoTop">0</span>)</button><button class="bFinalizar" onclick="irAFinalizar()">✅ FINALIZAR</button></div>
+
+<div id="vistaCatalogo">
+<p style="text-align:center"><small>👋 Bienvenido a KAIROS. Escoge tus productos, ve al CARRITO y dale FINALIZAR.</small></p>
+<div id="barraCat" class="top"></div>
+<div id="lista"></div>
+</div>
+
+<div id="barraCarrito" class="carritoFlotante hidden" onclick="abrirCarrito()"><span id="textoCarrito">🛒 Carrito (0)</span><button>VER CARRITO →</button></div>
+
+<div id="overlayCarrito" class="overlay hidden" onclick="if(event.target===this) cerrarCarrito()"><div class="sheet"><div class="sheetHeader"><h3>🛒 Tu Carrito</h3><button onclick="cerrarCarrito()">X</button></div><div id="itemsCarrito"></div><button class="btn" onclick="irAFinalizar()">✅ FINALIZAR →</button><button class="btn btn2" onclick="vaciarCarrito()" style="margin-top:6px">Vaciar carrito</button></div></div>
+
+<div id="overlayPedido" class="overlay hidden" onclick="if(event.target===this) cerrarPedido()"><div class="sheet"><div class="sheetHeader"><h3>📋 Hoja de Pedido</h3><button onclick="cerrarPedido()">X</button></div><div id="fechaDia"></div><div id="resumenPedido" style="margin-top:10px"></div>
+<h3>Datos del cliente</h3>
+<input id="pNombre" placeholder="Nombre *"><input id="pTel" placeholder="Teléfono *"><div id="otrosTels"></div><button class="btn btn2" onclick="agregarOtroTel()" style="padding:10px">+ OTROS</button>
+<input id="pMunicipio" list="listaMunicipios" placeholder="Municipio / Lugar *" oninput="actualizarMensajeria()" onchange="actualizarMensajeria()"><datalist id="listaMunicipios"></datalist><div id="avisoLugar" class="avisoToque hidden"></div>
+<input id="pDireccion" placeholder="Dirección exacta *"><input id="pFechaEntrega" type="date">
+<h3>💰 Moneda principal - Incluye MN</h3><div id="botonesPago" class="monedaBtns"></div><p id="textoMonedaElegida" style="text-align:center;font-weight:bold"></p>
+<div class="totalBox"><div class="row"><span>Total productos:</span><b id="totalUSDTexto">$0 USD</b></div><div class="row"><span>Total en moneda elegida:</span><b id="totalMonedaTexto">$0</b></div><div class="row"><span>Total en MN:</span><b id="totalCUPTexto">$0 MN</b></div><p><small id="textoConversionMoneda"></small></p></div>
+<div class="totalBox"><h3 style="margin:0">💳 MULTIPAGO</h3><p><small>Ej: Alarma $20 → Pago 1: 15 USD, Pago 2: resto en MN.</small></p>
+<div><label><b>Pago 1:</b></label><div class="multiRow"><select id="pago1Moneda" onchange="calcularTodo()"></select><input id="pago1Monto" type="number" value="0" oninput="calcularTodo()"></div><p><small id="pago1Equiv"></small></p></div>
+<div><label><b>Pago 2:</b></label><div class="multiRow"><select id="pago2Moneda" onchange="calcularTodo()"></select><input id="pago2Monto" type="number" value="0" oninput="calcularTodo()"></div><p><small id="pago2Equiv"></small></p></div>
+<div><label><b>Pago 3:</b></label><div class="multiRow"><select id="pago3Moneda" onchange="calcularTodo()"></select><input id="pago3Monto" type="number" value="0" oninput="calcularTodo()"></div><p><small id="pago3Equiv"></small></p></div>
+<div id="cajaFalta" class="totalBox" style="background:#fff3cd;border:2px solid #ffcc00"><div class="row"><span><b>⚠️ FALTA POR PAGAR:</b></span><b id="muestraFaltaMN" style="color:#c00">$0 MN</b></div><p id="textoFalta"></p><button class="btn" style="background:#ffcc00;color:#111" onclick="completarRestoEnMN()">✅ COMPLETAR RESTO EN MN</button></div>
+<div class="totalBox"><div class="row"><span>Ya pagó:</span><b id="muestraPagadoMN">$0 MN</b></div><div class="row"><span>Vuelto:</span><b id="muestraExcesoMoneda">$0 MN</b></div></div>
+</div>
+<h3>🛵 Mensajería</h3>
+<select id="pTipoEquipo" onchange="calcularTodo()"><option value="normal">📦 Normal</option><option value="grande">📦 Grande - DOBLE</option><option value="3mas">📦 3 o más - DOBLE</option><option value="nevera">🧊 Nevera 11/16 - DOBLE + 500</option><option value="exhibidora">🧊 Exhibidora - DOBLE + 1000</option><option value="frio15">🧊 Frío 15+ - + 800</option><option value="fuera">❓ Fuera Habana - PREGUNTAR</option></select>
+<label><b>Mensajero:</b></label><select id="pMensajero" onchange="actualizarMensajeria()"><option value="">-- Escoge mensajero --</option></select><p><small id="infoMensajero"></small></p>
+<div class="totalBox"><div class="row"><span>Lugar:</span><b id="muestraMuni">-</b></div><div class="row"><span>Base:</span><b id="muestraMensajeriaBase">$0 MN</b></div><div class="row"><span>Regla:</span><b id="muestraReglaMensajeria">Normal</b></div><div class="row"><span>Final:</span><b id="muestraMensajeria">$0 MN</b></div></div>
+<div class="totalRecoger" id="totalRecoger">TOTAL A RECOGER: $0</div>
+<h3>💵 Vuelto</h3><div class="vueltoBox"><b id="muestraVuelto" style="font-size:18px;color:#c00">$0 MN</b><p><small id="textoVuelto"></small></p></div>
+<h3>📝 Nota</h3><textarea id="pNotas" rows="3"></textarea><button class="btn" onclick="enviarPedido()">✅ ENVIAR POR WHATSAPP</button>
+</div></div>
+
+<script>
+const NUMERO_TIENDA='15702171840';
+let categorias=JSON.parse(localStorage.getItem('kairos_cat'))||['Arroceras','Reinas','Ventiladores','Cafeteras','Smart TV','Aires','Cocinas'];
+let productos=JSON.parse(localStorage.getItem('kairos_prod'))||[{nombre:'Alarma',precio:20,cant:10,carac:'Alarma para casa',foto:'ALARMA.webp',cat:'Hogar',agotado:false,comision:1200},{nombre:'Arrocera Ruden Blanca',precio:20,cant:3,carac:'Arrocera Ruden Blanca',foto:'ARROECERA RUDEN BLANCA.webp',cat:'Arroceras',agotado:false,comision:1200},{nombre:'Reina',precio:35,cant:5,carac:'Reina',foto:'REINA.webp',cat:'Reinas',agotado:false,comision:1500}];
+let monedasDefault=[{nombre:'USD',simbolo:'$',valor:980,activo:true},{nombre:'EUR',simbolo:'€',valor:980,activo:true},{nombre:'MLC',simbolo:'$',valor:15,activo:true},{nombre:'Clásica',simbolo:'$',valor:30,activo:true},{nombre:'MN',simbolo:'$',valor:1,activo:true}];
+let mg=JSON.parse(localStorage.getItem('kairos_monedas'));let monedas=mg&&mg.length>0?mg:monedasDefault;
+let tasa=980,toqueOK=false,toqueMsg='Buscando El Toque...';
+function getMoneda(n){return monedas.find(m=>m.nombre===n)}function getUSD(){let u=getMoneda('USD');return u?u.valor:980}function getTasaFinal(){return getUSD()+10}
+function valorMonedaEnMN(n){if(n==='USD'||n==='EUR')return getUSD();if(n==='MN')return 1;let m=getMoneda(n);return m?m.valor:getUSD()}
+function syncMonedas(){let usd=getMoneda('USD');if(usd)tasa=usd.valor;let eur=getMoneda('EUR');if(eur&&usd)eur.valor=usd.valor;localStorage.setItem('kairos_monedas',JSON.stringify(monedas));actualizarTicker();renderBotonesPago();llenarSelectsMultipago()}
+async function intentarToque(){try{let r=await fetch('https://api.exchangerate-api.com/v4/latest/USD',{signal:AbortSignal.timeout(5000)});let d=await r.json();let cup=d&&d.rates&&d.rates.CUP?Math.round(d.rates.CUP):null;if(cup&&cup>100){getMoneda('USD').valor=cup;toqueOK=true;toqueMsg='✅ USD: '+cup+' MN'}else throw 0}catch(e){toqueOK=false;toqueMsg='⚠️ Usando: '+getUSD()+' MN'}syncMonedas();mostrarEstadoToque()}
+function mostrarEstadoToque(){let b=document.getElementById('avisoToqueBox');if(b)b.innerHTML=`<div class="${toqueOK?'avisoToqueOk':'avisoToque'}">${toqueMsg}</div>`}
+function actualizarTicker(){let act=monedas.filter(m=>m.activo);let txt=act.map(m=>`${m.nombre}: ${m.valor.toLocaleString()} MN • `).join('')+'KAIROS • ';document.getElementById('tickerTexto').innerText=txt+txt}
+function renderBotonesPago(){let c=document.getElementById('botonesPago');if(!c)return;let act=monedas.filter(m=>m.activo);c.innerHTML=act.map(m=>`<button data-mon="${m.nombre}" onclick="elegirMoneda('${m.nombre}')">${m.nombre} ${m.simbolo}</button>`).join('');if(!monedas.find(m=>m.nombre===monedaElegida&&m.activo))monedaElegida=act[0].nombre;c.querySelectorAll('button').forEach(b=>{if(b.dataset.mon===monedaElegida)b.classList.add('on')})}
+function llenarSelectsMultipago(){let act=monedas.filter(m=>m.activo);let opts=act.map(m=>`<option value="${m.nombre}">${m.nombre}</option>`).join('');['pago1Moneda','pago2Moneda','pago3Moneda'].forEach((id,idx)=>{let el=document.getElementById(id);if(!el)return;let cur=el.value;el.innerHTML=opts;if(cur&&act.find(m=>m.nombre===cur))el.value=cur;else{if(idx===0)el.value=monedaElegida||'USD';if(idx>0)el.value='MN'}})}
+let mensajeriaDefault={'San Miguel':1000,'Guanabacoa':2000,'Regla':2000,'Centro Habana':2000,'Habana Vieja':2000,'Cerro':2000,'Vedado':2000,'Plaza':2000,'Playa':3000,'Marianao':3500,'Cotorro':2500,'Diez de Octubre':2000,'Arroyo Naranjo':2500,'La lisa':3500,'Boyero':3000,'Alamar':2500,'Cojimar':2500};
+let msgG=JSON.parse(localStorage.getItem('kairos_mensajeria'));let mensajeria=msgG&&Object.keys(msgG).length>5?msgG:mensajeriaDefault;
+let mensajeros=JSON.parse(localStorage.getItem('kairos_mensajeros'))||[];let carrito=JSON.parse(localStorage.getItem('kairos_carrito'))||[];let filtroActual='Todos',monedaElegida='USD';
+function fechaHoyTexto(){let h=new Date();return h.getDate()+'/'+(h.getMonth()+1)+'/'+h.getFullYear()}
+function guardarCarrito(){localStorage.setItem('kairos_carrito',JSON.stringify(carrito))}
+function esAgotado(p){return p.agotado===true||p.cant<=0}
+function cerrarTodo(){let a=document.getElementById('overlayPedido');if(a)a.classList.add('hidden');let b=document.getElementById('overlayCarrito');if(b)b.classList.add('hidden')}
+function irA(v){cerrarTodo();document.getElementById('vistaCatalogo').classList.remove('hidden');mostrar();actualizarCarritoFlotante()}
+function renderCategorias(){let barra=document.getElementById('barraCat');let html=`<button class="${filtroActual==='Todos'?'on':''}" onclick="filtrar('Todos')">Todos</button>`;categorias.forEach(c=>{html+=`<button class="${filtroActual===c?'on':''}" onclick="filtrar('${c}')">${c}</button>`});barra.innerHTML=html;let dl=document.getElementById('listaMunicipios');if(dl)dl.innerHTML=Object.keys(mensajeria).map(m=>`<option value="${m}">`).join('')}
+function mostrar(filtro='Todos'){filtroActual=filtro;let html='';productos.forEach((p,i)=>{if(filtro!=='Todos'&&p.cat!==filtro)return;let agotado=esAgotado(p);let estado=agotado?'<span class="badge agotado">⛔ AGOTADO</span>':'<span class="badge">HAY '+p.cant+'</span>';let enCarrito=carrito.find(c=>c.nombre===p.nombre);let cantEnCarrito=enCarrito?enCarrito.cant:0;let boton=agotado?`<button class="btn btnRojo" disabled>⛔ AGOTADO</button>`:`<button class="btn" onclick="agregarAlCarrito(${i})">🛒 AGREGAR ${cantEnCarrito>0?'('+cantEnCarrito+')':''}</button>`;html+=`<div class="card ${agotado?'':''}"><img loading="lazy" src="${encodeURI(p.foto)}" onerror="this.src='https://via.placeholder.com/600x300?text=${encodeURIComponent(p.nombre)}'"><div class="row"><b>${p.nombre}</b><b>$${p.precio} USD</b></div><p>${p.carac||''}</p><div class="row"><small>${p.cat}</small>${estado}</div><br>${boton}</div>`});document.getElementById('lista').innerHTML=html||'<p style="text-align:center">No hay productos.</p>';renderCategorias()}
+function filtrar(c){mostrar(c)}
+function agregarAlCarrito(i){let p=productos[i];if(esAgotado(p)){alert('AGOTADO');return}let ex=carrito.find(c=>c.nombre===p.nombre);if(ex)ex.cant++;else carrito.push({nombre:p.nombre,precio:p.precio,foto:p.foto,cant:1});guardarCarrito();actualizarCarritoFlotante();mostrar(filtroActual)}
+function cambiarCantCarrito(idx,delta){carrito[idx].cant+=delta;if(carrito[idx].cant<=0)carrito.splice(idx,1);guardarCarrito();actualizarCarritoFlotante();renderCarrito()}
+function actualizarCarritoFlotante(){let totalCant=carrito.reduce((a,b)=>a+b.cant,0);let totalUSD=carrito.reduce((a,b)=>a+b.precio*b.cant,0);let barra=document.getElementById('barraCarrito');document.getElementById('numCarritoTop').innerText=totalCant;if(totalCant>0){barra.classList.remove('hidden');document.getElementById('textoCarrito').innerText=`🛒 Carrito (${totalCant}) • $${totalUSD} USD`}else barra.classList.add('hidden')}
+function abrirCarrito(){if(carrito.length===0){alert('Carrito vacío.');return}cerrarTodo();document.getElementById('overlayCarrito').classList.remove('hidden');renderCarrito()}
+function cerrarCarrito(){document.getElementById('overlayCarrito').classList.add('hidden')}
+function renderCarrito(){let html='';carrito.forEach((c,i)=>{html+=`<div class="cartItem"><img src="${encodeURI(c.foto)}" onerror="this.src='https://via.placeholder.com/100x100?text=${encodeURIComponent(c.nombre)}'"><div style="flex:1"><b>${c.nombre}</b><br><small>$${c.precio} USD c/u</small><div class="qty"><button class="btnSmall" onclick="cambiarCantCarrito(${i},-1)">-</button><b>${c.cant}</b><button class="btnSmall" onclick="cambiarCantCarrito(${i},1)">+</button><span><b>$${c.precio*c.cant} USD</b></span></div></div><button onclick="cambiarCantCarrito(${i},-${c.cant})" style="border:0;background:none;font-size:18px">🗑️</button></div>`});document.getElementById('itemsCarrito').innerHTML=html||'<p>No hay productos.</p>'}
+function vaciarCarrito(){carrito=[];guardarCarrito();actualizarCarritoFlotante();renderCarrito();mostrar(filtroActual)}
+function agregarOtroTel(){let div=document.createElement('div');div.innerHTML=`<input class="otroTel" placeholder="Otro número">`;document.getElementById('otrosTels').appendChild(div)}
+function elegirMoneda(m){monedaElegida=m;renderBotonesPago();llenarSelectsMultipago();let mon=getMoneda(m);document.getElementById('textoMonedaElegida').innerText=mon?`✅ Vas a pagar en ${mon.nombre} - ${mon.valor.toLocaleString()} MN`:'';let p1=document.getElementById('pago1Moneda');if(p1)p1.value=m;calcularTodo()}
+function irAFinalizar(){if(carrito.length===0){alert('Primero escoge productos.');return}cerrarTodo();document.getElementById('overlayPedido').classList.remove('hidden');document.getElementById('fechaDia').innerText='📅 Fecha: '+fechaHoyTexto();let totalUSD=carrito.reduce((a,b)=>a+b.precio*b.cant,0);let detalle=carrito.map(c=>`<div class="row"><span>${c.cant}x ${c.nombre}</span><b>$${c.precio*c.cant} USD</b></div>`).join('');document.getElementById('resumenPedido').innerHTML=`<div class="totalBox"><h3 style="margin:0">Pedido</h3>${detalle}<hr><div class="row"><span><b>Total:</b></span><b>$${totalUSD} USD</b></div></div>`;document.getElementById('totalUSDTexto').innerText='$'+totalUSD+' USD';document.getElementById('pago1Monto').value=0;document.getElementById('pago2Monto').value=0;document.getElementById('pago3Monto').value=0;let hoy=new Date();document.getElementById('pFechaEntrega').value=hoy.getFullYear()+'-'+String(hoy.getMonth()+1).padStart(2,'0')+'-'+String(hoy.getDate()).padStart(2,'0');renderBotonesPago();llenarSelectsMultipago();elegirMoneda(monedaElegida);actualizarSelectMensajeros();calcularTodo()}
+function cerrarPedido(){document.getElementById('overlayPedido').classList.add('hidden')}
+function normalizar(t){return (t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim()}
+function buscarPrecioMensajeria(texto){let limpio=normalizar(texto);if(!limpio)return{precio:0,nombre:'',encontrado:false};if(mensajeria[texto]!==undefined)return{precio:mensajeria[texto],nombre:texto,encontrado:true};let claves=Object.keys(mensajeria);for(let k of claves){if(normalizar(k)===limpio)return{precio:mensajeria[k],nombre:k,encontrado:true}}for(let k of claves){if(normalizar(k).includes(limpio))return{precio:mensajeria[k],nombre:k,encontrado:true}}return{precio:0,nombre:'',encontrado:false}}
+function calcularCostoMensajeria(){let muni=document.getElementById('pMunicipio').value.trim();let tipo=document.getElementById('pTipoEquipo')?document.getElementById('pTipoEquipo').value:'normal';let idx=document.getElementById('pMensajero').value;let base=0,nombreLugar=muni;let buscado=buscarPrecioMensajeria(muni);if(idx!==''&&mensajeros[idx]){base=mensajeros[idx].precio;nombreLugar=mensajeros[idx].municipio}else if(buscado.encontrado){base=buscado.precio;nombreLugar=buscado.nombre}let final=base,regla='Normal';if(tipo==='grande'){final=base*2;regla='Grande - DOBLE'}else if(tipo==='3mas'){final=base*2;regla='3 o más - DOBLE'}else if(tipo==='nevera'){final=base*2+500;regla='Nevera - DOBLE + 500'}else if(tipo==='exhibidora'){final=base*2+1000;regla='Exhibidora - DOBLE + 1000'}else if(tipo==='frio15'){final=base+800;regla='Frío 15+ - + 800'}else if(tipo==='fuera'){final=0;regla='Fuera Habana - PREGUNTAR'}return{base,final,regla,tipo,nombreLugar}}
+function actualizarSelectMensajeros(){let sel=document.getElementById('pMensajero');if(!sel)return;let lista=mensajeros.filter(m=>m.activo);sel.innerHTML='<option value="">-- Escoge mensajero --</option>'+lista.map(m=>`<option value="${mensajeros.indexOf(m)}">${m.nombre} - ${m.municipio} - $${m.precio} MN</option>`).join('')}
+function actualizarMensajeria(){let texto=document.getElementById('pMunicipio').value.trim();let buscado=buscarPrecioMensajeria(texto);let aviso=document.getElementById('avisoLugar');if(texto&&buscado.encontrado){aviso.classList.remove('hidden');aviso.innerText='✅ Detectado: '+buscado.nombre+' - $'+buscado.precio.toLocaleString()+' MN.'}else if(texto){aviso.classList.remove('hidden');aviso.innerText='⚠️ No encontré ese lugar. Escoge de la lista.'}else aviso.classList.add('hidden');actualizarSelectMensajeros();calcularTodo()}
+function convertirTotal(totalUSD,monedaNombre){if(monedaNombre==='USD'||monedaNombre==='EUR')return totalUSD;if(monedaNombre==='MN')return totalUSD*getTasaFinal();let mon=getMoneda(monedaNombre);if(!mon)return totalUSD;let totalMN=totalUSD*getTasaFinal();return totalMN/mon.valor}
+function calcularMultipago(){let pagos=[];for(let i=1;i<=3;i++){let mon=document.getElementById('pago'+i+'Moneda').value;let monto=parseFloat(document.getElementById('pago'+i+'Monto').value)||0;let equiv=monto*valorMonedaEnMN(mon);pagos.push({moneda:mon,monto:monto,equiv:equiv})}return{pagos,totalPagadoMN:pagos.reduce((a,b)=>a+b.equiv,0)}}
+function completarRestoEnMN(){let pago=calcularTodo();if(pago.faltaMN<=0)return alert('Ya no falta nada.');document.getElementById('pago2Moneda').value='MN';document.getElementById('pago2Monto').value=pago.faltaMN;calcularTodo()}
+function calcularTodo(){let totalUSD=carrito.reduce((a,b)=>a+b.precio*b.cant,0);let mon=getMoneda(monedaElegida)||getMoneda('USD');let totalEnMoneda=convertirTotal(totalUSD,monedaElegida);let totalMN=totalUSD*getTasaFinal();let mensa=calcularCostoMensajeria();let costoMensajeria=mensa.final;let multi=calcularMultipago();let totalAdeberMN=totalMN+costoMensajeria;let pagadoMN=multi.totalPagadoMN;let faltaMN=Math.max(0,totalAdeberMN-pagadoMN);let vueltoMN=Math.max(0,pagadoMN-totalAdeberMN);document.getElementById('totalMonedaTexto').innerText='$'+totalEnMoneda.toLocaleString(undefined,{maximumFractionDigits:2})+' '+monedaElegida;document.getElementById('totalCUPTexto').innerText='$'+totalMN.toLocaleString()+' MN';document.getElementById('muestraMuni').innerText=mensa.nombreLugar||document.getElementById('pMunicipio').value.trim()||'-';document.getElementById('muestraMensajeriaBase').innerText='$'+mensa.base.toLocaleString()+' MN';document.getElementById('muestraReglaMensajeria').innerText=mensa.regla;document.getElementById('muestraMensajeria').innerText='$'+costoMensajeria.toLocaleString()+' MN';multi.pagos.forEach((p,idx)=>{let el=document.getElementById('pago'+(idx+1)+'Equiv');if(el)el.innerText=p.monto>0?`= ${p.equiv.toLocaleString()} MN`:''});document.getElementById('muestraPagadoMN').innerText='$'+pagadoMN.toLocaleString()+' MN';document.getElementById('muestraFaltaMN').innerText='$'+faltaMN.toLocaleString()+' MN';document.getElementById('muestraExcesoMoneda').innerText='$'+vueltoMN.toLocaleString()+' MN';let cajaFalta=document.getElementById('cajaFalta');if(cajaFalta)cajaFalta.style.display=faltaMN>0?'block':'none';document.getElementById('totalRecoger').innerText=`TOTAL A RECOGER: ${totalMN.toLocaleString()} MN productos + ${costoMensajeria.toLocaleString()} MN mensajería = ${totalAdeberMN.toLocaleString()} MN`;document.getElementById('muestraVuelto').innerText=pagadoMN===0?'-':faltaMN>0?'Falta $'+faltaMN.toLocaleString()+' MN':vueltoMN===0?'Sin vuelto - Pago exacto':`VUELTO: $${vueltoMN.toLocaleString()} MN`;return{totalUSD,totalMN,totalEnMoneda,totalAdeberMN,moneda:monedaElegida,pagos:multi.pagos,pagadoMN,faltaMN,vueltoMN,costoMensajeria,nombreLugar:mensa.nombreLugar,reglaMensajeria:mensa.regla,totalRecogerTexto:`TOTAL A RECOGER: ${totalMN.toLocaleString()} MN + ${costoMensajeria.toLocaleString()} MN = ${totalAdeberMN.toLocaleString()} MN`}}
+function enviarPedido(){if(carrito.length===0)return alert('Carrito vacío');let nombre=document.getElementById('pNombre').value.trim();let tel=document.getElementById('pTel').value.trim();let muni=document.getElementById('pMunicipio').value.trim();let dir=document.getElementById('pDireccion').value.trim();if(!nombre||!tel||!muni||!dir)return alert('Falta nombre, teléfono, municipio o dirección');let otros=[...document.querySelectorAll('.otroTel')].map(i=>i.value).filter(v=>v).join(', ');let fechaEntrega=document.getElementById('pFechaEntrega').value;let notas=document.getElementById('pNotas').value;let pago=calcularTodo();let detalle=carrito.map(c=>`- ${c.cant}x ${c.nombre} $${c.precio} = $${c.precio*c.cant} USD`).join('\n');let hoy=fechaHoyTexto();let idxMens=document.getElementById('pMensajero').value;let mensajeroElegido=idxMens!==''&&mensajeros[idxMens]?mensajeros[idxMens].nombre+' ('+mensajeros[idxMens].telefono+')':'Sin asignar';let multipagoTexto=pago.pagos.filter(p=>p.monto>0).map(p=>`${p.monto} ${p.moneda} = ${p.equiv.toLocaleString()} MN`).join(' + ')||'Sin pago';let msg=`🛒 NUEVO PEDIDO KAIROS\n📅 Fecha: ${hoy}\nCliente: ${nombre}\nTeléfono: ${tel}\nOtros: ${otros||'-'}\nMunicipio: ${muni}\nDirección: ${dir}\nFecha entrega: ${fechaEntrega||'A coordinar'}\nNotas: ${notas||'-'}\n\nPRODUCTOS:\n${detalle}\n\n💰 TOTAL: $${pago.totalUSD} USD = $${pago.totalMN.toLocaleString()} MN\n\n💳 MULTIPAGO:\n${multipagoTexto}\nTotal pagado: $${pago.pagadoMN.toLocaleString()} MN\nDebe total: $${pago.totalAdeberMN.toLocaleString()} MN\nFalta: $${pago.faltaMN.toLocaleString()} MN\nVuelto: $${pago.vueltoMN.toLocaleString()} MN\n\n🛵 MENSAJERÍA: ${pago.nombreLugar||muni} - ${pago.reglaMensajeria} - $${pago.costoMensajeria.toLocaleString()} MN - ${mensajeroElegido}\n\n✅ ${pago.totalRecogerTexto}`;window.open('https://wa.me/'+NUMERO_TIENDA+'?text='+encodeURIComponent(msg),'_blank');alert('Pedido enviado.');carrito=[];guardarCarrito();actualizarCarritoFlotante();cerrarPedido();mostrar(filtroActual)}
+mostrar();actualizarCarritoFlotante();intentarToque();
+</script>
+</body>
+</html><!DOCTYPE html>
+<html lang="es">
+<head>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0a1e46">
   <meta charset="UTF-8">
