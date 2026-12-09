@@ -9,13 +9,14 @@
   body{font-family:Arial,sans-serif;background:#f2f2f2;margin:0;padding:12px}
   h1{text-align:center;margin:8px 0}
   .caja{background:#fff;border-radius:12px;padding:14px;max-width:700px;margin:12px auto;box-shadow:0 2px 8px rgba(0,0,0,.1)}
-  input{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:8px;font-size:16px}
+  input,select{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:8px;font-size:16px}
   button{width:100%;padding:12px;border:0;border-radius:8px;font-size:16px;font-weight:bold;cursor:pointer;background:#111;color:#fff;margin:6px 0}
   button:disabled{opacity:.5}
   .btn-verde{background:#16a34a}
   .btn-rojo{background:#dc2626}
   .btn-gris{background:#6b7280}
   .btn-amarillo{background:#f59e0b}
+  .btn-azul{background:#2563eb}
   .vale{border:1px solid #ddd;border-radius:10px;padding:12px;margin:10px 0;background:#fafafa}
   .estado-pendiente{color:#b45309;font-weight:bold}
   .estado-confirmado{color:#16a34a;font-weight:bold}
@@ -23,21 +24,26 @@
   .fila-btns button{flex:1}
   .top{display:flex;gap:8px}
   .top button{flex:1}
-  .tabs{display:flex;gap:8px}
-  .tabs button{flex:1}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap}
+  .tabs button{flex:1;min-width:80px}
   .tab-activo{outline:3px solid #111}
   #panelAdmin{display:none}
   #panelLogin{display:block}
   .ok{color:green;text-align:center}
   .err{color:red;text-align:center}
   small{color:#666}
+  .etiqueta-almacen{background:#111;color:#fff;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold;display:inline-block}
+  .etiqueta-almacen-1{background:#111}
+  .etiqueta-almacen-2{background:#2563eb}
+  .etiqueta-almacen-3{background:#16a34a}
+  .prod-img{width:100%;max-height:180px;object-fit:cover;border-radius:8px}
 </style>
 </head>
 <body>
 
 <h1>🛠️ ADMIN - KAIROS</h1>
 
-<!-- UN SOLO LOGIN, UNA SOLA VEZ -->
+<!-- UN SOLO LOGIN -->
 <div class="caja" id="panelLogin">
   <h2 style="text-align:center;margin:0">Entrar al Panel</h2>
   <p id="msgLogin" style="text-align:center"></p>
@@ -49,15 +55,17 @@
 <!-- PANEL ADMIN -->
 <div class="caja" id="panelAdmin">
   <div class="top">
-    <button class="btn-gris" onclick="mostrarVentas()">🔄 Actualizar</button>
+    <button class="btn-gris" onclick="actualizarTodo()">🔄 Actualizar todo</button>
     <button class="btn-rojo" onclick="salir()">Salir</button>
   </div>
   <div class="tabs" style="margin-top:8px">
     <button id="tabBtnVentas" class="tab-activo" onclick="verTab('ventas')">Vales</button>
     <button id="tabBtnGestores" onclick="verTab('gestores')">Gestores</button>
+    <button id="tabBtnProductos" onclick="verTab('productos')">Productos</button>
   </div>
   <p id="msgGeneral" style="text-align:center"></p>
 
+  <!-- TAB VALES -->
   <div id="panelVentas" style="display:block">
     <h3>Vales / Ventas</h3>
     <input id="filtroVentas" placeholder="Buscar por cliente, vendedor, producto..." oninput="aplicarFiltrosVentas()">
@@ -70,9 +78,10 @@
     <button class="btn-rojo" onclick="borrarTodasVentas()">🗑️ BORRAR TODAS LAS VENTAS</button>
   </div>
 
+  <!-- TAB GESTORES -->
   <div id="panelGestores" style="display:none">
     <h3>Gestores</h3>
-    <p><small>El gestor se registra solo. Cuando se registra te sale aquí como PENDIENTE. Tú lo apruebas y ya puede hacer vales. Cada gestor tiene su vínculo con su nombre y su comisión.</small></p>
+    <p><small>El gestor se registra solo. Tú lo apruebas y ya puede hacer vales. Cada gestor tiene su vínculo con su nombre y su comisión.</small></p>
     <button class="btn-gris" onclick="mostrarGestores()">🔄 Actualizar gestores</button>
     <div id="listaGestores"><p style="text-align:center">Cargando gestores...</p></div>
     <h4>Crear gestor nuevo desde aquí</h4>
@@ -81,25 +90,52 @@
     <input id="nuevoGestorPass" type="password" placeholder="Contraseña">
     <input id="nuevoGestorComision" type="number" placeholder="Comisión % ej: 10">
     <button class="btn-verde" onclick="crearGestor()">➕ CREAR GESTOR</button>
-    <p><small>El vínculo del gestor será: tu-pagina.com/?gestor=TELEFONO - Cuando el cliente toca ese vínculo ya le sale el nombre de ese gestor.</small></p>
+  </div>
+
+  <!-- TAB PRODUCTOS - PROBLEMA 6: ALMACÉN 1, 2 o 3 -->
+  <div id="panelProductos" style="display:none">
+    <h3>📦 Productos - Almacén</h3>
+    <h4>Guardar producto nuevo</h4>
+    <input id="prodNombre" placeholder="Nombre del producto">
+    <input id="prodPrecio" type="number" placeholder="Precio">
+    <input id="prodFoto" placeholder="Link de la foto (opcional)">
+    <label><b>¿De qué almacén es este producto?</b></label>
+    <select id="productoAlmacen">
+      <option value="1">Almacén 1</option>
+      <option value="2">Almacén 2</option>
+      <option value="3">Almacén 3</option>
+    </select>
+    <button class="btn-azul" onclick="guardarProducto()">💾 GUARDAR PRODUCTO</button>
+
+    <h4>Ver productos</h4>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button class="btn-gris" style="flex:1" onclick="filtrarAlmacen('todos')">Todos</button>
+      <button style="flex:1;background:#111" onclick="filtrarAlmacen('Almacén 1')">Almacén 1</button>
+      <button class="btn-azul" style="flex:1" onclick="filtrarAlmacen('Almacén 2')">Almacén 2</button>
+      <button class="btn-verde" style="flex:1" onclick="filtrarAlmacen('Almacén 3')">Almacén 3</button>
+    </div>
+    <button class="btn-gris" onclick="mostrarProductos()">🔄 Actualizar productos</button>
+    <div id="listaProductos"><p style="text-align:center">Cargando productos...</p></div>
   </div>
 </div>
 
 <script>
-// TU URL YA PUESTA
 const URL_SHEET = "https://script.google.com/macros/s/AKfycbyeESZNUN2ijVOthwVSXnJXEqCKQJFrM5Cv4a49eg89nybFj3P3n8dI-hZ6CKK-vi5U6w/exec";
 
 let ventasNube = [];
+let productosNube = [];
 let filtroEstadoActual = 'todos';
+let filtroAlmacenActual = 'todos';
 
 async function llamarAPI(datos){
   let r = await fetch(URL_SHEET, {method:'POST', headers:{'Content-Type':'text/plain'}, body: JSON.stringify(datos)});
   let texto = await r.text();
   if(texto.trim().startsWith('<') || texto.trim().startsWith('<!DOCTYPE')){
-    throw new Error('Google devolvió HTML. Haz en Apps Script: Implementar > Nueva implementación > Cualquier persona, y pega la URL nueva que termina en /exec');
+    throw new Error('Google devolvió HTML. Haz en Apps Script: Implementar > Nueva implementación > Cualquier persona');
   }
   try{ return JSON.parse(texto); }catch(e){ throw new Error('Google respondió esto y no es JSON: ' + texto.substring(0,200)); }
 }
+function escapeHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
 async function hacerLogin(){
   let tel = document.getElementById('loginTel').value.trim();
@@ -116,27 +152,29 @@ async function hacerLogin(){
     mostrarVentas();
   }catch(e){ msg.innerHTML = '<span class="err">Error de conexión: '+e.message+'</span>'; }
 }
-function salir(){
-  document.getElementById('panelAdmin').style.display = 'none';
-  document.getElementById('panelLogin').style.display = 'block';
-}
+function salir(){ document.getElementById('panelAdmin').style.display = 'none'; document.getElementById('panelLogin').style.display = 'block'; }
 function verTab(cual){
   document.getElementById('panelVentas').style.display = cual==='ventas' ? 'block' : 'none';
   document.getElementById('panelGestores').style.display = cual==='gestores' ? 'block' : 'none';
+  document.getElementById('panelProductos').style.display = cual==='productos' ? 'block' : 'none';
   document.getElementById('tabBtnVentas').classList.toggle('tab-activo', cual==='ventas');
   document.getElementById('tabBtnGestores').classList.toggle('tab-activo', cual==='gestores');
+  document.getElementById('tabBtnProductos').classList.toggle('tab-activo', cual==='productos');
   if(cual==='gestores') mostrarGestores();
+  if(cual==='productos') mostrarProductos();
 }
+function actualizarTodo(){ mostrarVentas(); mostrarGestores(); mostrarProductos(); }
+
+// ---------- VALES ----------
 async function mostrarVentas(){
   let box = document.getElementById('listaVentas');
-  let msg = document.getElementById('msgGeneral');
   box.innerHTML = '<p style="text-align:center">Cargando...</p>';
   try{
     let j = await llamarAPI({accion:'listar_ventas'});
     if(!j.ok) throw new Error(j.msg || 'Error al listar');
     ventasNube = (j.ventas || []).map((v, i) => { v.fila = i + 2; v.estado = (v.estado || 'pendiente').toString().toLowerCase().trim(); return v; });
     aplicarFiltrosVentas();
-    msg.innerHTML = '<span class="ok">'+ventasNube.length+' vales cargados</span>';
+    document.getElementById('msgGeneral').innerHTML = '<span class="ok">'+ventasNube.length+' vales cargados</span>';
   }catch(e){ box.innerHTML = '<p class="err">Error: '+e.message+'</p>'; }
 }
 function filtrarEstado(est){ filtroEstadoActual = est; aplicarFiltrosVentas(); }
@@ -169,7 +207,6 @@ function aplicarFiltrosVentas(){
     </div>`;
   }).join('');
 }
-function escapeHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 async function confirmarVenta(fila, btn){
   if(!confirm('¿Confirmar este vale? Fila ' + fila)) return;
   if(btn){ btn.disabled = true; btn.innerText = '⏳ Confirmando...'; }
@@ -181,10 +218,7 @@ async function confirmarVenta(fila, btn){
     aplicarFiltrosVentas();
     alert('Vale confirmado ✅');
     setTimeout(mostrarVentas, 800);
-  }catch(e){
-    alert('NO se confirmó en Sheets: ' + e.message);
-    if(btn){ btn.disabled = false; btn.innerText = '✅ CONFIRMAR VALE'; }
-  }
+  }catch(e){ alert('NO se confirmó en Sheets: ' + e.message); if(btn){ btn.disabled = false; btn.innerText = '✅ CONFIRMAR VALE'; } }
 }
 async function borrarVenta(fila){
   if(!confirm('¿Borrar este vale? Fila ' + fila)) return;
@@ -195,6 +229,8 @@ async function borrarTodasVentas(){
   if(!confirm('¿De verdad, de verdad borrar TODO?')) return;
   try{ let j = await llamarAPI({accion:'borrar_todas_ventas'}); if(!j.ok) throw new Error(j.msg || 'Error'); alert('Todo borrado ✅'); mostrarVentas(); }catch(e){ alert('No se pudo borrar todo: ' + e.message); }
 }
+
+// ---------- GESTORES ----------
 async function mostrarGestores(){
   let box = document.getElementById('listaGestores');
   box.innerHTML = '<p style="text-align:center">Cargando gestores...</p>';
@@ -240,6 +276,54 @@ async function crearGestor(){
   }catch(e){ alert('No se pudo crear: '+e.message); }
 }
 function copiarLink(link){ navigator.clipboard.writeText(link).then(()=>alert('Vínculo copiado ✅\n'+link)).catch(()=>prompt('Copia el vínculo:', link)); }
+
+// ---------- PRODUCTOS - PROBLEMA 6: ALMACÉN 1, 2 o 3 ----------
+async function guardarProducto(){
+  let nombre = document.getElementById('prodNombre').value.trim();
+  let precio = document.getElementById('prodPrecio').value.trim();
+  let foto = document.getElementById('prodFoto').value.trim();
+  let almacen = document.getElementById('productoAlmacen').value; // 1, 2 o 3
+  if(!nombre || !precio){ alert('Pon nombre y precio'); return; }
+  try{
+    let j = await llamarAPI({accion:'guardar_producto', nombre:nombre, precio:precio, foto:foto, almacen:almacen});
+    if(!j.ok) throw new Error(j.msg || 'Error');
+    alert('Producto guardado en Almacén ' + almacen + ' ✅');
+    document.getElementById('prodNombre').value=''; document.getElementById('prodPrecio').value=''; document.getElementById('prodFoto').value='';
+    mostrarProductos();
+  }catch(e){ alert('No se pudo guardar: ' + e.message); }
+}
+function filtrarAlmacen(a){ filtroAlmacenActual = a; aplicarFiltroProductos(); }
+function aplicarFiltroProductos(){
+  let box = document.getElementById('listaProductos');
+  let lista = productosNube.filter(p => filtroAlmacenActual==='todos' || p.almacen===filtroAlmacenActual);
+  if(lista.length===0){ box.innerHTML = '<p style="text-align:center">No hay productos en ' + filtroAlmacenActual + '</p>'; return; }
+  box.innerHTML = lista.map(p => {
+    let num = String(p.almacen||'Almacén 1').replace('Almacén ','').trim();
+    let clase = num==='2' ? 'etiqueta-almacen-2' : num==='3' ? 'etiqueta-almacen-3' : 'etiqueta-almacen-1';
+    return `<div class="vale">
+      ${p.foto ? `<img class="prod-img" src="${escapeHtml(p.foto)}">` : ''}
+      <b>${escapeHtml(p.nombre||'')}</b><br>
+      Precio: <b>${p.precio||0}</b><br>
+      <span class="etiqueta-almacen ${clase}">${escapeHtml(p.almacen||'Almacén 1')}</span><br>
+      <small>Fila Sheets: ${p.fila}</small><br>
+      <div class="fila-btns"><button class="btn-rojo" onclick="borrarProducto(${p.fila})">🗑️ Borrar producto</button></div>
+    </div>`;
+  }).join('');
+}
+async function mostrarProductos(){
+  let box = document.getElementById('listaProductos');
+  box.innerHTML = '<p style="text-align:center">Cargando productos...</p>';
+  try{
+    let j = await llamarAPI({accion:'listar_productos'});
+    if(!j.ok) throw new Error(j.msg || 'Falta agregar guardar_producto y listar_productos en el Code.gs, abajo te lo doy');
+    productosNube = j.productos || [];
+    aplicarFiltroProductos();
+  }catch(e){ box.innerHTML = '<p class="err">'+e.message+'</p>'; }
+}
+async function borrarProducto(fila){
+  if(!confirm('¿Borrar este producto? Fila ' + fila)) return;
+  try{ let j = await llamarAPI({accion:'borrar_producto', fila:fila}); if(!j.ok) throw new Error(j.msg||'Error'); alert('Producto borrado ✅'); mostrarProductos(); }catch(e){ alert('No se pudo borrar: '+e.message); }
+}
 </script>
 </body>
 </html>
