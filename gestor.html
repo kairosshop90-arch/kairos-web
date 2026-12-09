@@ -57,6 +57,110 @@ input{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:9
 </div>
 
 <script>
+const API = "https://script.google.com/macros/s/AKfycbzLrXgJSnB5XcPscXfGzeVUWaMkGvHK-whQH72tbBjfqp_TSxwRiXNqAPvPkx2iqOPx/exec";
+
+function ver(p){ ['elegir','registro','login','panel'].forEach(x=>document.getElementById('p-'+x).classList.add('hidden')); document.getElementById('p-'+p).classList.remove('hidden'); }
+function showMsg(t){ let m=document.getElementById('msg'); m.textContent=t; m.classList.remove('hidden'); setTimeout(()=>m.classList.add('hidden'),4000); }
+
+async function enviar(datos){
+  let url = API + "?" + new URLSearchParams(datos).toString();
+  let r = await fetch(url);
+  return await r.json();
+}
+
+async function registrar(){
+  let nombre=document.getElementById('rNombre').value.trim();
+  let tel=document.getElementById('rTel').value.trim().replace(/\D/g,'');
+  let p1=document.getElementById('rPass').value;
+  let p2=document.getElementById('rPass2').value;
+  if(!nombre||!tel||!p1) return alert('Te falta nombre, teléfono o contraseña');
+  if(p1.length<8) return alert('Mínimo 8 caracteres');
+  if(p1!==p2) return alert('Las contraseñas no coinciden');
+  document.getElementById('btnReg').textContent='Enviando...';
+  try{
+    let res = await enviar({accion:'registrar', nombre, telefono: tel, pass: p1});
+    document.getElementById('btnReg').textContent='REGISTRARME →';
+    if(res.ok){ showMsg('✅ '+res.msg); ver('login'); } else { alert(res.msg); }
+  }catch(e){ document.getElementById('btnReg').textContent='REGISTRARME →'; alert('Error de conexión, revisa tu internet y prueba de nuevo'); }
+}
+
+async function login(){
+  let tel=document.getElementById('lTel').value.trim().replace(/\D/g,'');
+  let pass=document.getElementById('lPass').value;
+  if(!tel||!pass) return alert('Pon teléfono y contraseña');
+  document.getElementById('btnLog').textContent='Entrando...';
+  try{
+    let res = await enviar({accion:'login', telefono: tel, pass});
+    document.getElementById('btnLog').textContent='ENTRAR →';
+    if(!res.ok) return alert(res.msg);
+    document.getElementById('nombrePanel').textContent=res.nombre;
+    document.getElementById('rolPanel').textContent = res.rol==='ADMIN' ? '👑 ERES ADMIN' : '💼 ERES GESTOR';
+    if(res.rol==='ADMIN') document.getElementById('avisoAdmin').classList.remove('hidden');
+    ver('panel');
+  }catch(e){ document.getElementById('btnLog').textContent='ENTRAR →'; alert('Error de conexión'); }
+}
+function salir(){ ver('elegir'); }
+</script>
+</body>
+</html><!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gestor - KAIROS</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#f6f6f6;padding:15px}
+.card{background:#fff;border-radius:14px;padding:18px;max-width:450px;margin:20px auto;box-shadow:0 2px 10px rgba(0,0,0,.1)}
+h1{text-align:center;color:#0a7a42}
+input{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:9px}
+.btn{width:100%;padding:13px;border:0;border-radius:9px;background:#0a7a42;color:#fff;font-weight:bold;font-size:16px;margin-top:8px}
+.btn2{background:#111}
+.btnLink{background:none;border:0;color:#0a7a42;text-decoration:underline;margin-top:10px;width:100%}
+.hidden{display:none!important}
+.msg{text-align:center;padding:10px;background:#fff3cd;border-radius:8px}
+</style>
+</head>
+<body>
+<h1>KAIROS 💼</h1>
+<p style="text-align:center"><small>Solo personal autorizado</small></p>
+<div id="msg" class="msg hidden"></div>
+
+<div id="p-elegir" class="card">
+<h3>¿Qué quieres hacer?</h3>
+<button class="btn" onclick="ver('registro')">📝 REGISTRARME POR PRIMERA VEZ</button>
+<button class="btn btn2" onclick="ver('login')">🔑 YA ESTOY REGISTRADO - INICIAR SESIÓN</button>
+<button class="btnLink" onclick="location.href='index.html'">← Volver al Catálogo</button>
+</div>
+
+<div id="p-registro" class="card hidden">
+<h3>📝 Registrarme</h3>
+<p><small>El Admin tiene que aprobarte. Sin su aprobación no entras.</small></p>
+<input id="rNombre" placeholder="Tu nombre completo *">
+<input id="rTel" placeholder="Tu teléfono *">
+<input id="rPass" type="password" placeholder="Crea contraseña (mínimo 8) *">
+<input id="rPass2" type="password" placeholder="Repite contraseña *">
+<button class="btn" id="btnReg" onclick="registrar()">REGISTRARME →</button>
+<button class="btnLink" onclick="ver('elegir')">← Volver</button>
+</div>
+
+<div id="p-login" class="card hidden">
+<h3>🔑 Iniciar Sesión</h3>
+<input id="lTel" placeholder="Tu teléfono *">
+<input id="lPass" type="password" placeholder="Tu contraseña *">
+<button class="btn" id="btnLog" onclick="login()">ENTRAR →</button>
+<button class="btnLink" onclick="ver('elegir')">← Volver</button>
+</div>
+
+<div id="p-panel" class="card hidden">
+<h3>Hola <span id="nombrePanel"></span></h3>
+<p><b id="rolPanel"></b></p>
+<p id="avisoAdmin" class="hidden">👑 Eres Admin. Para aprobar gestores, abre tu Google Sheet <b>KAIROS GESTORES</b> y pon <b>SI</b> en la columna aprobado.</p>
+<button class="btn" onclick="location.href='index.html'">🛍️ IR A VENDER →</button>
+<button class="btn btn2" onclick="salir()">Salir</button>
+</div>
+
+<script>
 const API = "https://script.google.com/macros/s/AKfycbznnMH3SFdZhGu4u2fYktKi4gV2e_y77oWYzUqyKYBemDfbiN6WBdxGi249fHIvYAm2/exec";
 
 function ver(p){ ['elegir','registro','login','panel'].forEach(x=>document.getElementById('p-'+x).classList.add('hidden')); document.getElementById('p-'+p).classList.remove('hidden'); }
