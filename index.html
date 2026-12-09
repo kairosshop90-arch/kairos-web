@@ -14,7 +14,6 @@
   .btn-verde{background:#16a34a}
   .btn-gris{background:#6b7280}
   .btn-azul{background:#2563eb}
-  .btn-amarillo{background:#f59e0b}
   .vale{border:1px solid #ddd;border-radius:10px;padding:12px;margin:10px 0;background:#fafafa}
   .prod{border:2px solid #ddd;border-radius:12px;padding:12px;margin:10px 0;background:#fff;cursor:pointer}
   .prod.seleccionado{border-color:#16a34a;background:#dcfce7}
@@ -34,7 +33,6 @@
 <h1>🛍️ KAIROS</h1>
 <p style="text-align:center;margin:0"><small>Tu tienda - Haz tu vale aquí</small></p>
 
-<!-- LOGIN / REGISTRO -->
 <div class="caja" id="panelLogin">
   <h2 style="text-align:center;margin:0">Entrar o Registrarte</h2>
   <p id="msgLogin" style="text-align:center"></p>
@@ -46,7 +44,6 @@
   <p style="text-align:center"><small>Si eres gestor y te pasaron un vínculo, entra con tu teléfono y contraseña. Si es la primera vez, regístrate y espera que el Admin te apruebe.</small></p>
 </div>
 
-<!-- TIENDA -->
 <div class="caja" id="panelTienda">
   <p style="text-align:center" id="bienvenida"></p>
   <p style="text-align:center" id="infoGestor"></p>
@@ -96,7 +93,8 @@
 </div>
 
 <script>
-const URL_SHEET = "https://script.google.com/macros/s/AKfycbyeESZNUN2ijVOthwVSXnJXEqCKQJFrM5Cv4a49eg89nybFj3P3n8dI-hZ6CKK-vi5U6w/exec";
+// TU URL NUEVA YA PUESTA
+const URL_SHEET = "https://script.google.com/macros/s/AKfycbzJLM8GhsY55OR2L37n10kzjS2y6lYMVDQvtiFL50Rdq4JwgtMBSPAGF7RuQwXnLyEHnA/exec";
 let usuarioActual = null;
 let productosTienda = [];
 let filtroAlmacenTiendaActual = 'todos';
@@ -111,7 +109,6 @@ async function llamarAPI(datos){
   try{ return JSON.parse(texto); }catch(e){ throw new Error('No es JSON: ' + texto.substring(0,200)); }
 }
 
-// Si viene con ?gestor=telefono, lo guardamos
 function getGestorDeURL(){
   let params = new URLSearchParams(location.search);
   return params.get('gestor') || '';
@@ -167,7 +164,6 @@ function cambiarEntrega(){
   document.getElementById('cajaDireccion').style.display = v === 'mensajeria' ? 'block' : 'none';
 }
 
-// PRODUCTOS EN LA TIENDA
 async function cargarProductos(){
   let box = document.getElementById('listaProductosTienda');
   box.innerHTML = '<p style="text-align:center">Cargando productos...</p>';
@@ -213,7 +209,6 @@ function seleccionarProducto(fila){
   window.scrollTo({top: document.getElementById('valeProducto').offsetTop - 20, behavior:'smooth'});
 }
 
-// CREAR VALE
 async function guardarVale(){
   let msg = document.getElementById('msgVale');
   if(!usuarioActual){ alert('Entra primero'); return; }
@@ -254,7 +249,6 @@ async function cargarMisVales(){
   }catch(e){ box.innerHTML = '<p class="err">'+e.message+'</p>'; }
 }
 
-// Si viene con ?gestor=, lo dejamos puesto en el teléfono para que entre rápido
 window.onload = function(){
   let g = getGestorDeURL();
   if(g){ document.getElementById('regTel').value = g; }
