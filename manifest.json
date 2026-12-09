@@ -10,15 +10,15 @@
   "id": "./index.html",
   "icons": [
     {
-      "src": "https://raw.githubusercontent.com/kairosshop90-arch/kairos-web/main/icono.webp",
+      "src": "icon-192.png",
       "sizes": "192x192",
-      "type": "image/webp",
+      "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "https://raw.githubusercontent.com/kairosshop90-arch/kairos-web/main/icono.webp",
+      "src": "icon-512.png",
       "sizes": "512x512",
-      "type": "image/webp",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]
