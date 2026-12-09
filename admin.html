@@ -15,25 +15,29 @@
   .btn-verde{background:#16a34a}
   .btn-rojo{background:#dc2626}
   .btn-gris{background:#6b7280}
+  .btn-amarillo{background:#f59e0b}
   .vale{border:1px solid #ddd;border-radius:10px;padding:12px;margin:10px 0;background:#fafafa}
-  .vale b{font-size:16px}
   .estado-pendiente{color:#b45309;font-weight:bold}
   .estado-confirmado{color:#16a34a;font-weight:bold}
   .fila-btns{display:flex;gap:8px}
   .fila-btns button{flex:1}
   .top{display:flex;gap:8px}
   .top button{flex:1}
-  #panelVentas{display:none}
+  .tabs{display:flex;gap:8px}
+  .tabs button{flex:1}
+  .tab-activo{outline:3px solid #111}
+  #panelAdmin{display:none}
   #panelLogin{display:block}
   .ok{color:green;text-align:center}
   .err{color:red;text-align:center}
+  small{color:#666}
 </style>
 </head>
 <body>
 
 <h1>🛠️ ADMIN - KAIROS</h1>
 
-<!-- ===== UN SOLO PANEL DE LOGIN, UNA SOLA VEZ ===== -->
+<!-- UN SOLO LOGIN, UNA SOLA VEZ -->
 <div class="caja" id="panelLogin">
   <h2 style="text-align:center;margin:0">Entrar al Panel</h2>
   <p id="msgLogin" style="text-align:center"></p>
@@ -42,39 +46,61 @@
   <button onclick="hacerLogin()">ENTRAR</button>
 </div>
 
-<!-- ===== PANEL DE VENTAS ===== -->
-<div class="caja" id="panelVentas">
+<!-- PANEL ADMIN -->
+<div class="caja" id="panelAdmin">
   <div class="top">
     <button class="btn-gris" onclick="mostrarVentas()">🔄 Actualizar</button>
     <button class="btn-rojo" onclick="salir()">Salir</button>
   </div>
-  <p id="msgVentas" style="text-align:center"></p>
+  <div class="tabs" style="margin-top:8px">
+    <button id="tabBtnVentas" class="tab-activo" onclick="verTab('ventas')">Vales</button>
+    <button id="tabBtnGestores" onclick="verTab('gestores')">Gestores</button>
+  </div>
+  <p id="msgGeneral" style="text-align:center"></p>
 
-  <h3>Vales / Ventas</h3>
-  <input id="filtroVentas" placeholder="Buscar por cliente, vendedor, producto..." oninput="aplicarFiltrosVentas()">
-
-  <div style="display:flex;gap:8px">
-    <button class="btn-gris" style="flex:1" onclick="filtrarEstado('todos')">Todos</button>
-    <button style="flex:1;background:#f59e0b" onclick="filtrarEstado('pendiente')">Pendientes</button>
-    <button class="btn-verde" style="flex:1" onclick="filtrarEstado('confirmado')">Confirmados</button>
+  <div id="panelVentas" style="display:block">
+    <h3>Vales / Ventas</h3>
+    <input id="filtroVentas" placeholder="Buscar por cliente, vendedor, producto..." oninput="aplicarFiltrosVentas()">
+    <div style="display:flex;gap:8px">
+      <button class="btn-gris" style="flex:1" onclick="filtrarEstado('todos')">Todos</button>
+      <button class="btn-amarillo" style="flex:1" onclick="filtrarEstado('pendiente')">Pendientes</button>
+      <button class="btn-verde" style="flex:1" onclick="filtrarEstado('confirmado')">Confirmados</button>
+    </div>
+    <div id="listaVentas"><p style="text-align:center">Cargando...</p></div>
+    <button class="btn-rojo" onclick="borrarTodasVentas()">🗑️ BORRAR TODAS LAS VENTAS</button>
   </div>
 
-  <div id="listaVentas"><p style="text-align:center">Cargando...</p></div>
-
-  <button class="btn-rojo" onclick="borrarTodasVentas()">🗑️ BORRAR TODAS LAS VENTAS</button>
+  <div id="panelGestores" style="display:none">
+    <h3>Gestores</h3>
+    <p><small>El gestor se registra solo. Cuando se registra te sale aquí como PENDIENTE. Tú lo apruebas y ya puede hacer vales. Cada gestor tiene su vínculo con su nombre y su comisión.</small></p>
+    <button class="btn-gris" onclick="mostrarGestores()">🔄 Actualizar gestores</button>
+    <div id="listaGestores"><p style="text-align:center">Cargando gestores...</p></div>
+    <h4>Crear gestor nuevo desde aquí</h4>
+    <input id="nuevoGestorNombre" placeholder="Nombre del gestor">
+    <input id="nuevoGestorTel" placeholder="Teléfono del gestor">
+    <input id="nuevoGestorPass" type="password" placeholder="Contraseña">
+    <input id="nuevoGestorComision" type="number" placeholder="Comisión % ej: 10">
+    <button class="btn-verde" onclick="crearGestor()">➕ CREAR GESTOR</button>
+    <p><small>El vínculo del gestor será: tu-pagina.com/?gestor=TELEFONO - Cuando el cliente toca ese vínculo ya le sale el nombre de ese gestor.</small></p>
+  </div>
 </div>
 
 <script>
-// ============ PEGA AQUI TU URL NUEVA DE APPS SCRIPT ============
-const URL_SHEET = "PEGA-AQUI-TU-URL-NUEVA-DE-APPS-SCRIPT";
-// =============================================================
+// TU URL YA PUESTA
+const URL_SHEET = "https://script.google.com/macros/s/AKfycbyeESZNUN2ijVOthwVSXnJXEqCKQJFrM5Cv4a49eg89nybFj3P3n8dI-hZ6CKK-vi5U6w/exec";
 
-let ventasNube = []; // lista en orden de Sheets, SIN reverse. fila real = indice + 2
-let filtroTexto = '';
+let ventasNube = [];
 let filtroEstadoActual = 'todos';
-let usuarioActual = null;
 
-// ---------- LOGIN ----------
+async function llamarAPI(datos){
+  let r = await fetch(URL_SHEET, {method:'POST', headers:{'Content-Type':'text/plain'}, body: JSON.stringify(datos)});
+  let texto = await r.text();
+  if(texto.trim().startsWith('<') || texto.trim().startsWith('<!DOCTYPE')){
+    throw new Error('Google devolvió HTML. Haz en Apps Script: Implementar > Nueva implementación > Cualquier persona, y pega la URL nueva que termina en /exec');
+  }
+  try{ return JSON.parse(texto); }catch(e){ throw new Error('Google respondió esto y no es JSON: ' + texto.substring(0,200)); }
+}
+
 async function hacerLogin(){
   let tel = document.getElementById('loginTel').value.trim();
   let pass = document.getElementById('loginPass').value.trim();
@@ -82,51 +108,38 @@ async function hacerLogin(){
   if(!tel || !pass){ msg.innerHTML = '<span class="err">Pon teléfono y contraseña</span>'; return; }
   msg.innerText = 'Entrando...';
   try{
-    let r = await fetch(URL_SHEET, {method:'POST', headers:{'Content-Type':'text/plain'}, body: JSON.stringify({accion:'login', telefono:tel, pass:pass})});
-    let j = await r.json();
+    let j = await llamarAPI({accion:'login', telefono:tel, pass:pass});
     if(!j.ok){ msg.innerHTML = '<span class="err">'+(j.msg||'Error')+'</span>'; return; }
-    usuarioActual = j;
-    // Si entraste, YA NO se muestra más el login
     document.getElementById('panelLogin').style.display = 'none';
-    document.getElementById('panelVentas').style.display = 'block';
+    document.getElementById('panelAdmin').style.display = 'block';
+    verTab('ventas');
     mostrarVentas();
-  }catch(e){
-    msg.innerHTML = '<span class="err">Error de conexión: '+e.message+'</span>';
-  }
+  }catch(e){ msg.innerHTML = '<span class="err">Error de conexión: '+e.message+'</span>'; }
 }
 function salir(){
-  usuarioActual = null;
-  document.getElementById('panelVentas').style.display = 'none';
+  document.getElementById('panelAdmin').style.display = 'none';
   document.getElementById('panelLogin').style.display = 'block';
 }
-
-// ---------- MOSTRAR VENTAS ----------
+function verTab(cual){
+  document.getElementById('panelVentas').style.display = cual==='ventas' ? 'block' : 'none';
+  document.getElementById('panelGestores').style.display = cual==='gestores' ? 'block' : 'none';
+  document.getElementById('tabBtnVentas').classList.toggle('tab-activo', cual==='ventas');
+  document.getElementById('tabBtnGestores').classList.toggle('tab-activo', cual==='gestores');
+  if(cual==='gestores') mostrarGestores();
+}
 async function mostrarVentas(){
   let box = document.getElementById('listaVentas');
-  let msg = document.getElementById('msgVentas');
+  let msg = document.getElementById('msgGeneral');
   box.innerHTML = '<p style="text-align:center">Cargando...</p>';
   try{
-    let r = await fetch(URL_SHEET, {method:'POST', headers:{'Content-Type':'text/plain'}, body: JSON.stringify({accion:'listar_ventas'})});
-    let j = await r.json();
+    let j = await llamarAPI({accion:'listar_ventas'});
     if(!j.ok) throw new Error(j.msg || 'Error al listar');
-    // Guardamos en orden de Sheets y le ponemos su fila real
-    ventasNube = (j.ventas || []).map((v, i) => {
-      v.fila = i + 2; // fila 2 es la primera venta en Sheets
-      v.estado = (v.estado || 'pendiente').toString().toLowerCase().trim();
-      return v;
-    });
+    ventasNube = (j.ventas || []).map((v, i) => { v.fila = i + 2; v.estado = (v.estado || 'pendiente').toString().toLowerCase().trim(); return v; });
     aplicarFiltrosVentas();
     msg.innerHTML = '<span class="ok">'+ventasNube.length+' vales cargados</span>';
-  }catch(e){
-    box.innerHTML = '<p class="err">Error: '+e.message+'</p>';
-  }
+  }catch(e){ box.innerHTML = '<p class="err">Error: '+e.message+'</p>'; }
 }
-
-function filtrarEstado(est){
-  filtroEstadoActual = est;
-  aplicarFiltrosVentas();
-}
-
+function filtrarEstado(est){ filtroEstadoActual = est; aplicarFiltrosVentas(); }
 function aplicarFiltrosVentas(){
   let texto = document.getElementById('filtroVentas').value.toLowerCase().trim();
   let box = document.getElementById('listaVentas');
@@ -136,17 +149,12 @@ function aplicarFiltrosVentas(){
     let todo = ((v.cliente||'')+' '+(v.vendedor||'')+' '+(v.producto||'')+' '+(v.telefono||'')).toLowerCase();
     return todo.includes(texto);
   });
-  // Mostramos los más nuevos primero, pero SIN tocar ventasNube, así la fila sigue bien
   let listaMostrar = [...lista].reverse();
-  if(listaMostrar.length === 0){
-    box.innerHTML = '<p style="text-align:center">No hay vales con ese filtro</p>';
-    return;
-  }
+  if(listaMostrar.length === 0){ box.innerHTML = '<p style="text-align:center">No hay vales con ese filtro</p>'; return; }
   box.innerHTML = listaMostrar.map(v => {
     let fecha = v.fecha ? new Date(v.fecha).toLocaleString('es-CU') : '';
     let esConf = v.estado === 'confirmado';
-    return `
-    <div class="vale">
+    return `<div class="vale">
       <b>${escapeHtml(v.cliente || 'Sin nombre')}</b><br>
       <small>${fecha} - Fila Sheets: ${v.fila}</small><br>
       Producto: ${escapeHtml(v.producto || '')}<br>
@@ -155,64 +163,83 @@ function aplicarFiltrosVentas(){
       Estado: <span class="${esConf ? 'estado-confirmado' : 'estado-pendiente'}">${esConf ? '✅ CONFIRMADO' : '⏳ PENDIENTE'}</span><br>
       ${v.multipago ? 'Pago: '+escapeHtml(v.multipago)+'<br>' : ''}
       <div class="fila-btns">
-        ${esConf
-          ? '<button class="btn-verde" disabled>✅ VALE CONFIRMADO</button>'
-          : `<button class="btn-verde" onclick="confirmarVenta(${v.fila}, this)">✅ CONFIRMAR VALE</button>`
-        }
+        ${esConf ? '<button class="btn-verde" disabled>✅ VALE CONFIRMADO</button>' : `<button class="btn-verde" onclick="confirmarVenta(${v.fila}, this)">✅ CONFIRMAR VALE</button>`}
         <button class="btn-rojo" onclick="borrarVenta(${v.fila})">🗑️ Borrar</button>
       </div>
     </div>`;
   }).join('');
 }
-
-function escapeHtml(s){
-  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-}
-
-// ---------- PROBLEMA 1: CONFIRMAR - ARREGLADO ----------
+function escapeHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 async function confirmarVenta(fila, btn){
   if(!confirm('¿Confirmar este vale? Fila ' + fila)) return;
   if(btn){ btn.disabled = true; btn.innerText = '⏳ Confirmando...'; }
   try{
-    let r = await fetch(URL_SHEET, {method:'POST', headers:{'Content-Type':'text/plain'}, body: JSON.stringify({accion:'confirmar_venta', fila:fila})});
-    let j = await r.json().catch(()=>({}));
+    let j = await llamarAPI({accion:'confirmar_venta', fila:fila});
     if(j.ok === false) throw new Error(j.msg || 'Error en Sheets');
-    // Cambio inmediato en pantalla
     let v = ventasNube.find(x => x.fila === fila);
     if(v) v.estado = 'confirmado';
     aplicarFiltrosVentas();
     alert('Vale confirmado ✅');
     setTimeout(mostrarVentas, 800);
   }catch(e){
-    alert('NO se confirmó en Sheets: ' + e.message + '\n¿Ya pegaste el Code.gs nuevo y publicaste la URL nueva?');
+    alert('NO se confirmó en Sheets: ' + e.message);
     if(btn){ btn.disabled = false; btn.innerText = '✅ CONFIRMAR VALE'; }
   }
 }
-
-// ---------- BORRAR UNA ----------
 async function borrarVenta(fila){
   if(!confirm('¿Borrar este vale? Fila ' + fila)) return;
-  try{
-    let r = await fetch(URL_SHEET, {method:'POST', headers:{'Content-Type':'text/plain'}, body: JSON.stringify({accion:'borrar_venta', fila:fila})});
-    let j = await r.json();
-    if(!j.ok) throw new Error(j.msg || 'Error');
-    alert('Borrado ✅');
-    mostrarVentas();
-  }catch(e){ alert('No se pudo borrar: ' + e.message); }
+  try{ let j = await llamarAPI({accion:'borrar_venta', fila:fila}); if(!j.ok) throw new Error(j.msg || 'Error'); alert('Borrado ✅'); mostrarVentas(); }catch(e){ alert('No se pudo borrar: ' + e.message); }
 }
-
-// ---------- BORRAR TODAS ----------
 async function borrarTodasVentas(){
   if(!confirm('¿SEGURO? Se borran TODAS las ventas')) return;
   if(!confirm('¿De verdad, de verdad borrar TODO?')) return;
-  try{
-    let r = await fetch(URL_SHEET, {method:'POST', headers:{'Content-Type':'text/plain'}, body: JSON.stringify({accion:'borrar_todas_ventas'})});
-    let j = await r.json();
-    if(!j.ok) throw new Error(j.msg || 'Error');
-    alert('Todo borrado ✅');
-    mostrarVentas();
-  }catch(e){ alert('No se pudo borrar todo: ' + e.message); }
+  try{ let j = await llamarAPI({accion:'borrar_todas_ventas'}); if(!j.ok) throw new Error(j.msg || 'Error'); alert('Todo borrado ✅'); mostrarVentas(); }catch(e){ alert('No se pudo borrar todo: ' + e.message); }
 }
+async function mostrarGestores(){
+  let box = document.getElementById('listaGestores');
+  box.innerHTML = '<p style="text-align:center">Cargando gestores...</p>';
+  try{
+    let j = await llamarAPI({accion:'listar_usuarios'});
+    if(!j.ok) throw new Error(j.msg || 'Falta el Code.gs nuevo');
+    let gestores = j.usuarios || [];
+    if(gestores.length===0){ box.innerHTML = '<p style="text-align:center">No hay gestores todavía</p>'; return; }
+    box.innerHTML = gestores.map((g,i)=>{
+      let fila = i+2;
+      let aprobado = String(g.aprobado||'').toLowerCase() === 'si';
+      let link = location.origin + location.pathname.replace('admin.html','index.html') + '?gestor=' + encodeURIComponent(g.telefono||'');
+      return `<div class="vale">
+        <b>${escapeHtml(g.nombre||'')}</b> - ${escapeHtml(g.rol||'GESTOR')}<br>
+        Tel: ${escapeHtml(g.telefono||'')} - Aprobado: <b>${aprobado ? '✅ SI' : '⏳ NO - PENDIENTE'}</b><br>
+        Comisión: ${g.comision || 'No puesta'}%<br>
+        <small>Vínculo: ${link}</small><br>
+        <div class="fila-btns">
+          ${aprobado ? '' : `<button class="btn-verde" onclick="aprobarGestor(${fila}, this)">✅ APROBAR GESTOR</button>`}
+          <button class="btn-gris" onclick="copiarLink('${link}')">🔗 Copiar vínculo</button>
+        </div>
+      </div>`;
+    }).join('');
+  }catch(e){ box.innerHTML = '<p class="err">'+e.message+'</p>'; }
+}
+async function aprobarGestor(fila, btn){
+  if(!confirm('¿Aprobar este gestor? Ya podrá hacer vales.')) return;
+  if(btn){ btn.disabled=true; btn.innerText='⏳ Aprobando...'; }
+  try{ let j = await llamarAPI({accion:'aprobar_usuario', fila:fila}); if(!j.ok) throw new Error(j.msg||'Error'); alert('Gestor aprobado ✅'); mostrarGestores(); }catch(e){ alert('No se pudo aprobar: '+e.message); if(btn){btn.disabled=false; btn.innerText='✅ APROBAR GESTOR';} }
+}
+async function crearGestor(){
+  let nombre = document.getElementById('nuevoGestorNombre').value.trim();
+  let tel = document.getElementById('nuevoGestorTel').value.trim();
+  let pass = document.getElementById('nuevoGestorPass').value.trim();
+  let comision = document.getElementById('nuevoGestorComision').value.trim() || '0';
+  if(!nombre || !tel || !pass){ alert('Falta nombre, teléfono y contraseña'); return; }
+  try{
+    let j = await llamarAPI({accion:'registrar', nombre:nombre, telefono:tel, pass:pass, rol:'GESTOR', comision:comision, aprobado:'si'});
+    if(!j.ok) throw new Error(j.msg||'Error');
+    alert('Gestor creado ✅');
+    document.getElementById('nuevoGestorNombre').value=''; document.getElementById('nuevoGestorTel').value=''; document.getElementById('nuevoGestorPass').value=''; document.getElementById('nuevoGestorComision').value='';
+    mostrarGestores();
+  }catch(e){ alert('No se pudo crear: '+e.message); }
+}
+function copiarLink(link){ navigator.clipboard.writeText(link).then(()=>alert('Vínculo copiado ✅\n'+link)).catch(()=>prompt('Copia el vínculo:', link)); }
 </script>
 </body>
 </html>
