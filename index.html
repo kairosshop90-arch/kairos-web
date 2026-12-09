@@ -17,6 +17,7 @@
   .btn-gris{background:#6b7280}
   .btn-azul{background:#2563eb}
   .btn-github{background:#24292f;font-size:19px;padding:18px}
+  .btn-usar{background:#16a34a;font-size:18px;padding:16px}
   .vale{border:1px solid #ddd;border-radius:10px;padding:12px;margin:10px 0;background:#fafafa}
   .fila-btns{display:flex;gap:8px}
   .fila-btns button{flex:1}
@@ -29,10 +30,6 @@
   .err{color:red;text-align:center}
   small{color:#666}
   .prod-img{width:100%;max-height:200px;object-fit:cover;border-radius:8px}
-  .galeria{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
-  .foto{border:3px solid #ddd;border-radius:10px;padding:4px;text-align:center;cursor:pointer;background:#fff}
-  .foto img{width:100%;height:110px;object-fit:cover;border-radius:8px}
-  .foto.marcada{border-color:#16a34a;background:#dcfce7}
 </style>
 </head>
 <body>
@@ -80,16 +77,18 @@
     <input id="prodNombre" placeholder="Nombre del producto">
     <input id="prodPrecio" type="number" placeholder="Precio">
 
-    <!-- AQUI ESTA LO QUE TU QUIERES -->
-    <label><b>📸 Foto del producto</b></label>
-    <button class="btn-github" type="button" onclick="cargarFotosGithub()">🐙 ESCOGER FOTO DEL REPOSITORIO DE GITHUB</button>
-    <p style="text-align:center"><small>Toca el botón, te salen todas tus fotos del repositorio y marcas una.</small></p>
+    <label><b>📸 Foto del producto - Desde tu Repositorio de GitHub</b></label>
+    <!-- ESTE BOTON SIEMPRE FUNCIONA, ABRE GITHUB DIRECTO -->
+    <button class="btn-github" type="button" onclick="abrirRepositorio()">🐙 ABRIR MI REPOSITORIO DE GITHUB</button>
+    <p style="text-align:center"><small>1. Toca el botón de arriba, se te abre GitHub.<br>2. Busca tu foto, mira cómo se llama, ejemplo: <b>ALARMA.webp</b><br>3. Regresa aquí y escribe ese nombre abajo.</small></p>
 
-    <div id="galeriaGithub"></div>
+    <label><b>✍️ Escribe el nombre de la foto como está en GitHub:</b></label>
+    <input id="nombreFotoGithub" placeholder="Ejemplo: ALARMA.webp">
+    <button class="btn-usar" type="button" onclick="usarFotoGithub()">✅ USAR ESTA FOTO</button>
 
     <p style="text-align:center"><b>Foto escogida:</b></p>
     <img id="vistaPreviaFoto" style="display:none;width:100%;max-height:220px;object-fit:cover;border-radius:8px;margin:6px 0">
-    <p id="textoFoto" style="text-align:center"><small>Todavía no has marcado ninguna foto</small></p>
+    <p id="textoFoto" style="text-align:center"><small>Todavía no has escogido foto</small></p>
     <input id="prodFoto" type="hidden">
 
     <label><b>📝 Características</b></label>
@@ -158,32 +157,25 @@ function verTab(cual){
 }
 function actualizarTodo(){ mostrarVentas(); mostrarGestores(); mostrarProductos(); }
 
-// ===== ESTE ES EL BOTON QUE TE LLEVA AL REPOSITORIO Y TE DEJA MARCAR LA FOTO =====
-async function cargarFotosGithub(){
-  let box = document.getElementById('galeriaGithub');
-  box.innerHTML = '<p style="text-align:center">⏳ Abriendo tu repositorio...</p>';
-  try{
-    let r = await fetch('https://api.github.com/repos/' + GITHUB_USUARIO + '/' + GITHUB_REPO + '/contents/');
-    let lista = await r.json();
-    if(!Array.isArray(lista)) throw new Error('GitHub no devolvió lista');
-    let fotos = lista.filter(f => f.type === 'file' && /\.(webp|jpg|jpeg|png|gif)$/i.test(f.name));
-    if(fotos.length === 0){ box.innerHTML = '<p style="text-align:center">No hay fotos en la raíz del repositorio.<br>Sube tus fotos .webp a la raíz.</p>'; return; }
-    box.innerHTML = '<p style="text-align:center"><b>👇 Marca la foto que quieres:</b></p><div class="galeria">' + fotos.map(f => {
-      let raw = 'https://raw.githubusercontent.com/' + GITHUB_USUARIO + '/' + GITHUB_REPO + '/main/' + encodeURIComponent(f.name);
-      return `<div class="foto" onclick="marcarFoto('${raw}', '${escapeHtml(f.name)}', this)"><img src="${raw}"><br><small>${escapeHtml(f.name)}</small></div>`;
-    }).join('') + '</div>';
-  }catch(e){
-    box.innerHTML = '<p class="err">No se pudo abrir el repositorio: ' + e.message + '</p>';
-  }
+// ESTOS 2 BOTONES SIEMPRE FUNCIONAN, NO USAN API
+function abrirRepositorio(){
+  window.open('https://github.com/' + GITHUB_USUARIO + '/' + GITHUB_REPO, '_blank');
 }
-function marcarFoto(urlRaw, nombre, el){
-  document.querySelectorAll('.foto').forEach(d => d.classList.remove('marcada'));
-  if(el) el.classList.add('marcada');
+function usarFotoGithub(){
+  let nombre = document.getElementById('nombreFotoGithub').value.trim();
+  if(!nombre){ alert('Escribe el nombre de la foto, ejemplo: ALARMA.webp'); return; }
+  // Si pegaste el link completo, lo limpiamos y dejamos solo el nombre
+  if(nombre.includes('/')) nombre = nombre.split('/').pop();
+  nombre = nombre.replace('https://github.com','').replace('blob','').trim();
+  let urlRaw = 'https://raw.githubusercontent.com/' + GITHUB_USUARIO + '/' + GITHUB_REPO + '/main/' + encodeURIComponent(nombre);
   document.getElementById('prodFoto').value = urlRaw;
   let img = document.getElementById('vistaPreviaFoto');
   img.src = urlRaw;
   img.style.display = 'block';
-  document.getElementById('textoFoto').innerHTML = '<b>✅ Foto marcada: ' + nombre + '</b>';
+  document.getElementById('textoFoto').innerHTML = '<b>✅ Foto escogida: ' + nombre + '</b><br><small>' + urlRaw + '</small>';
+  // Si la foto no existe en GitHub, te avisa
+  img.onerror = function(){ alert('Esa foto NO existe en GitHub con ese nombre. Revisa que escribiste bien el nombre, con mayúsculas y el .webp al final. Ejemplo: ALARMA.webp'); document.getElementById('textoFoto').innerHTML = '<span class="err">❌ Esa foto no existe en GitHub. Revisa el nombre.</span>'; };
+  img.onload = function(){ document.getElementById('textoFoto').innerHTML = '<b>✅ Foto escogida: ' + nombre + '</b>'; };
 }
 
 // VENTAS
@@ -235,12 +227,12 @@ async function guardarProducto(){
   let caracteristicas = document.getElementById('prodCaracteristicas').value.trim();
   let almacen = document.getElementById('productoAlmacen').value;
   if(!nombre || !precio){ alert('Pon nombre y precio'); return; }
-  if(!foto){ alert('Toca el botón 🐙 ESCOGER FOTO DEL REPOSITORIO y marca una foto'); return; }
+  if(!foto){ alert('Primero abre GitHub, mira el nombre de la foto, escríbelo y dale a USAR ESTA FOTO'); return; }
   try{
     let j = await llamarAPI({accion:'guardar_producto', nombre:nombre, precio:precio, foto:foto, caracteristicas:caracteristicas, almacen:almacen});
     if(!j.ok) throw new Error(j.msg || 'Revisa Code.gs y Nueva implementación');
     alert('Producto guardado en Almacén ' + almacen + ' ✅');
-    document.getElementById('prodNombre').value=''; document.getElementById('prodPrecio').value=''; document.getElementById('prodFoto').value=''; document.getElementById('prodCaracteristicas').value=''; document.getElementById('vistaPreviaFoto').style.display='none'; document.getElementById('textoFoto').innerHTML='<small>Todavía no has marcado ninguna foto</small>'; document.getElementById('galeriaGithub').innerHTML='';
+    document.getElementById('prodNombre').value=''; document.getElementById('prodPrecio').value=''; document.getElementById('prodFoto').value=''; document.getElementById('nombreFotoGithub').value=''; document.getElementById('prodCaracteristicas').value=''; document.getElementById('vistaPreviaFoto').style.display='none'; document.getElementById('textoFoto').innerHTML='<small>Todavía no has escogido foto</small>';
     mostrarProductos();
   }catch(e){ alert('No se pudo guardar: ' + e.message); }
 }
