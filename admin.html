@@ -64,7 +64,6 @@
   </div>
   <p id="msgGeneral" style="text-align:center"></p>
 
-  <!-- VALES -->
   <div id="panelVentas" style="display:block">
     <h3>Vales / Ventas</h3>
     <input id="filtroVentas" placeholder="Buscar por cliente, vendedor, producto..." oninput="aplicarFiltrosVentas()">
@@ -77,10 +76,8 @@
     <button class="btn-rojo" onclick="borrarTodasVentas()">🗑️ BORRAR TODAS LAS VENTAS</button>
   </div>
 
-  <!-- GESTORES -->
   <div id="panelGestores" style="display:none">
     <h3>Gestores</h3>
-    <p><small>El gestor se registra solo. Tú lo apruebas y ya puede hacer vales. Cada gestor tiene su vínculo con su nombre y su comisión.</small></p>
     <button class="btn-gris" onclick="mostrarGestores()">🔄 Actualizar gestores</button>
     <div id="listaGestores"><p style="text-align:center">Cargando gestores...</p></div>
     <h4>Crear gestor nuevo desde aquí</h4>
@@ -91,33 +88,25 @@
     <button class="btn-verde" onclick="crearGestor()">➕ CREAR GESTOR</button>
   </div>
 
-  <!-- PRODUCTOS COMPLETO -->
   <div id="panelProductos" style="display:none">
     <h3>📦 Productos</h3>
     <h4>Guardar producto nuevo</h4>
     <input id="prodNombre" placeholder="Nombre del producto">
     <input id="prodPrecio" type="number" placeholder="Precio">
-
     <label><b>📸 Foto del producto - Desde tu Repositorio de GitHub</b></label>
     <button class="btn-github" type="button" onclick="abrirRepositorio()">🐙 ABRIR MI REPOSITORIO DE GITHUB</button>
     <p style="text-align:center"><small>1. Toca el botón, se te abre GitHub.<br>2. Busca tu foto, mira cómo se llama, ejemplo: <b>ALARMA.webp</b><br>3. Regresa aquí y escribe ese nombre abajo.</small></p>
-
     <label><b>✍️ Escribe el nombre de la foto como está en GitHub:</b></label>
     <input id="nombreFotoGithub" placeholder="Ejemplo: ALARMA.webp">
     <button class="btn-usar" type="button" onclick="usarFotoGithub()">✅ USAR ESTA FOTO</button>
-
     <p style="text-align:center"><b>Foto escogida:</b></p>
     <img id="vistaPreviaFoto" style="display:none;width:100%;max-height:220px;object-fit:cover;border-radius:8px;margin:6px 0">
     <p id="textoFoto" style="text-align:center"><small>Todavía no has escogido foto</small></p>
     <input id="prodFoto" type="hidden">
-
-    <!-- TAMBIEN PUEDES BUSCAR EN JILU SI QUIERES -->
     <button type="button" style="background:#6b7280" onclick="document.getElementById('prodFotoArchivo').click()">📁 O BUSCAR EN MI GALERÍA / JILU</button>
     <input type="file" id="prodFotoArchivo" accept=".webp,.jpg,.jpeg,.png,image/*" style="display:none" onchange="previsualizarFotoLocal(event)">
-
     <label><b>📝 Características del producto</b></label>
     <textarea id="prodCaracteristicas" placeholder="Ej: Talla M, color rojo, material algodón, incluye cargador, garantía 1 mes..."></textarea>
-
     <label><b>¿De qué almacén es este producto?</b></label>
     <select id="productoAlmacen">
       <option value="1">Almacén 1</option>
@@ -125,7 +114,6 @@
       <option value="3">Almacén 3</option>
     </select>
     <button class="btn-azul" onclick="guardarProducto()">💾 GUARDAR PRODUCTO</button>
-
     <h4>Ver productos</h4>
     <div style="display:flex;gap:6px;flex-wrap:wrap">
       <button class="btn-gris" style="flex:1" onclick="filtrarAlmacen('todos')">Todos</button>
@@ -182,7 +170,6 @@ function verTab(cual){
 }
 function actualizarTodo(){ mostrarVentas(); mostrarGestores(); mostrarProductos(); }
 
-// VALES
 async function mostrarVentas(){
   let box = document.getElementById('listaVentas');
   box.innerHTML = '<p style="text-align:center">Cargando...</p>';
@@ -234,7 +221,6 @@ async function borrarTodasVentas(){
   try{ let j = await llamarAPI({accion:'borrar_todas_ventas'}); if(!j.ok) throw new Error(j.msg || 'Error'); alert('Todo borrado ✅'); mostrarVentas(); }catch(e){ alert('No se pudo: '+e.message); }
 }
 
-// GESTORES
 async function mostrarGestores(){
   let box = document.getElementById('listaGestores');
   box.innerHTML = '<p style="text-align:center">Cargando gestores...</p>';
@@ -272,7 +258,7 @@ async function crearGestor(){
 }
 function copiarLink(link){ navigator.clipboard.writeText(link).then(()=>alert('Vínculo copiado ✅\n'+link)).catch(()=>prompt('Copia el vínculo:', link)); }
 
-// PRODUCTOS - FOTO GITHUB + JILU + CARACTERISTICAS + ALMACEN
+// PRODUCTOS - CON ARREGLO DE GUARDAR
 function abrirRepositorio(){ window.open('https://github.com/' + GITHUB_USUARIO + '/' + GITHUB_REPO, '_blank'); }
 function usarFotoGithub(){
   let nombre = document.getElementById('nombreFotoGithub').value.trim();
@@ -300,17 +286,23 @@ function previsualizarFotoLocal(event){
   };
   lector.readAsDataURL(archivo);
 }
+
+// GUARDAR CON CARTELES PARA VER DONDE SE TRABA - NUEVO ARREGLO
 async function guardarProducto(){
+  alert('1 - Botón tocado, sí funciona');
   let nombre = document.getElementById('prodNombre').value.trim();
   let precio = document.getElementById('prodPrecio').value.trim();
   let foto = document.getElementById('prodFoto').value.trim();
   let caracteristicas = document.getElementById('prodCaracteristicas').value.trim();
   let almacen = document.getElementById('productoAlmacen').value;
-  if(!nombre || !precio){ alert('Pon nombre y precio'); return; }
-  if(!foto){ alert('Primero escoge la foto: abre GitHub, escribe el nombre y dale a USAR ESTA FOTO, o busca en Jilu'); return; }
+  alert('2 - Nombre: ' + nombre + ' Precio: ' + precio + ' Foto: ' + (foto ? 'SI tiene foto' : 'NO tiene foto'));
+  if(!nombre || !precio){ alert('Falta nombre o precio'); return; }
+  if(!foto){ alert('Primero escoge la foto'); return; }
+  alert('3 - Voy a conectarme con Google Sheets...');
   try{
     let j = await llamarAPI({accion:'guardar_producto', nombre:nombre, precio:precio, foto:foto, caracteristicas:caracteristicas, almacen:almacen});
-    if(!j.ok) throw new Error(j.msg || 'Error - revisa Code.gs y Nueva implementación');
+    alert('4 - Google respondió: ' + JSON.stringify(j));
+    if(!j.ok) throw new Error(j.msg || 'Error');
     alert('Producto guardado en Almacén ' + almacen + ' ✅');
     document.getElementById('prodNombre').value=''; document.getElementById('prodPrecio').value=''; document.getElementById('prodFoto').value=''; document.getElementById('nombreFotoGithub').value=''; document.getElementById('prodCaracteristicas').value=''; document.getElementById('prodFotoArchivo').value=''; document.getElementById('vistaPreviaFoto').style.display='none'; document.getElementById('textoFoto').innerHTML='<small>Todavía no has escogido foto</small>';
     mostrarProductos();
