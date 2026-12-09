@@ -127,7 +127,8 @@
 </div>
 
 <script>
-const URL_SHEET = "https://script.google.com/macros/s/AKfycbyeESZNUN2ijVOthwVSXnJXEqCKQJFrM5Cv4a49eg89nybFj3P3n8dI-hZ6CKK-vi5U6w/exec";
+// TU URL NUEVA YA PUESTA
+const URL_SHEET = "https://script.google.com/macros/s/AKfycbzJLM8GhsY55OR2L37n10kzjS2y6lYMVDQvtiFL50Rdq4JwgtMBSPAGF7RuQwXnLyEHnA/exec";
 const GITHUB_USUARIO = "kairosshop90-arch";
 const GITHUB_REPO = "kairos-web";
 let ventasNube = [];
@@ -258,7 +259,6 @@ async function crearGestor(){
 }
 function copiarLink(link){ navigator.clipboard.writeText(link).then(()=>alert('Vínculo copiado ✅\n'+link)).catch(()=>prompt('Copia el vínculo:', link)); }
 
-// PRODUCTOS - CON ARREGLO DE GUARDAR
 function abrirRepositorio(){ window.open('https://github.com/' + GITHUB_USUARIO + '/' + GITHUB_REPO, '_blank'); }
 function usarFotoGithub(){
   let nombre = document.getElementById('nombreFotoGithub').value.trim();
@@ -286,22 +286,16 @@ function previsualizarFotoLocal(event){
   };
   lector.readAsDataURL(archivo);
 }
-
-// GUARDAR CON CARTELES PARA VER DONDE SE TRABA - NUEVO ARREGLO
 async function guardarProducto(){
-  alert('1 - Botón tocado, sí funciona');
   let nombre = document.getElementById('prodNombre').value.trim();
   let precio = document.getElementById('prodPrecio').value.trim();
   let foto = document.getElementById('prodFoto').value.trim();
   let caracteristicas = document.getElementById('prodCaracteristicas').value.trim();
   let almacen = document.getElementById('productoAlmacen').value;
-  alert('2 - Nombre: ' + nombre + ' Precio: ' + precio + ' Foto: ' + (foto ? 'SI tiene foto' : 'NO tiene foto'));
-  if(!nombre || !precio){ alert('Falta nombre o precio'); return; }
+  if(!nombre || !precio){ alert('Pon nombre y precio'); return; }
   if(!foto){ alert('Primero escoge la foto'); return; }
-  alert('3 - Voy a conectarme con Google Sheets...');
   try{
     let j = await llamarAPI({accion:'guardar_producto', nombre:nombre, precio:precio, foto:foto, caracteristicas:caracteristicas, almacen:almacen});
-    alert('4 - Google respondió: ' + JSON.stringify(j));
     if(!j.ok) throw new Error(j.msg || 'Error');
     alert('Producto guardado en Almacén ' + almacen + ' ✅');
     document.getElementById('prodNombre').value=''; document.getElementById('prodPrecio').value=''; document.getElementById('prodFoto').value=''; document.getElementById('nombreFotoGithub').value=''; document.getElementById('prodCaracteristicas').value=''; document.getElementById('prodFotoArchivo').value=''; document.getElementById('vistaPreviaFoto').style.display='none'; document.getElementById('textoFoto').innerHTML='<small>Todavía no has escogido foto</small>';
