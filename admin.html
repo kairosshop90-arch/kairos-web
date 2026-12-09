@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin - KAIROS</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#f6f6f6;padding:10px}
+.card{background:#fff;border-radius:12px;padding:14px;margin:10px 0}
+input,select,textarea{width:100%;padding:11px;margin:5px 0;border:1px solid #ccc;border-radius:9px}
+.btn{width:100%;padding:12px;border:0;border-radius:9px;background:#0a7a42;color:#fff;font-weight:bold;margin-top:6px}
+.btn2{background:#111!important}.btnRojo{background:#c00!important}
+.hidden{display:none!important}
+.tabs{display:flex;gap:5px;flex-wrap:wrap}
+.tabs button{padding:9px 12px;border:1px solid #ddd;border-radius:20px;background:#fff;font-weight:bold}
+.tabs button.on{background:#0a7a42;color:#fff}
+.tab{display:none}.tab.activo{display:block}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.card img{width:100%;height:110px;object-fit:cover;border-radius:8px}
+</style>
+</head>
+<body>
+<h1 style="text-align:center;color:#0a7a42">👑 ADMIN KAIROS</h1>
+<p style="text-align:center"><small>Solo tú. Link: <b>.../kairos-web/admin.html</b></small></p>
+<button class="btn btn2" onclick="location.href='index.html'">← VOLVER A LA TIENDA</button>
+<button class="btn btn2" onclick="location.href='gestor.html'">← IR A GESTOR / LOGIN</button>
+
+<div class="tabs" style="margin-top:10px">
+<button id="t-agregar" class="on" onclick="tab('agregar')">➕ Agregar</button>
+<button id="t-productos" onclick="tab('productos')">📦 Productos</button>
+<button id="t-comisiones" onclick="tab('comisiones')">💰 Comisiones</button>
+<button id="t-monedas" onclick="tab('monedas')">💱 Monedas</button>
+<button id="t-mensajeria" onclick="tab('mensajeria')">🛵 Mensajería</button>
+<button id="t-gestores" onclick="tab('gestores')">💼 Gestores</button>
+</div>
+
+<div id="tab-agregar" class="tab activo"><div class="card"><h3>➕ Nuevo Producto</h3>
+<label>Nombre *</label><input id="nNombre" placeholder="Ej: Ventilador">
+<label>Precio USD *</label><input id="nPrecio" type="number" placeholder="Ej: 20">
+<label>Comisión gestor MN *</label><input id="nComision" type="number" placeholder="Ej: 1200">
+<label>Características *</label><textarea id="nCarac" rows="3"></textarea>
+<label>Cantidad</label><input id="nCant" type="number" placeholder="Ej: 5">
+<label>Categoría</label><input id="nCat" placeholder="Ej: Ventiladores">
+<label>Foto (nombre del archivo en GitHub) *</label><input id="nFoto" placeholder="Ej: ALARMA.webp">
+<button class="btn" onclick="agregar()">+ GUARDAR PRODUCTO</button>
+</div></div>
+
+<div id="tab-productos" class="tab"><div class="card"><h3>📦 Mis Productos</h3></div><div id="listaAdmin"></div></div>
+<div id="tab-comisiones" class="tab"><div class="card"><h3>💰 Comisiones - SIEMPRE EN MN</h3><div id="listaComisiones"></div></div></div>
+<div id="tab-monedas" class="tab"><div class="card"><h3>💱 Monedas</h3><div id="listaMonedas"></div><hr><h4>+ Agregar moneda</h4><input id="nmNombre" placeholder="Ej: MLC"><input id="nmValor" type="number" placeholder="Valor en MN"><button class="btn" onclick="agregarMoneda()">+ AGREGAR MONEDA</button></div></div>
+<div id="tab-mensajeria" class="tab"><div class="card"><h3>🛵 Mensajería</h3><div id="listaMensajeria"></div><hr><input id="nuevoMuni" placeholder="Nuevo lugar"><input id="nuevoPrecio" type="number" placeholder="Precio MN"><button class="btn" onclick="agregarMuni()">+ AGREGAR LUGAR</button></div><div class="card"><h3>🏍️ Mensajeros</h3><input id="mNombre" placeholder="Nombre *"><input id="mTel" placeholder="Teléfono *"><input id="mMuni" placeholder="Zona *"><input id="mPrecio" type="number" placeholder="Precio"><button class="btn" onclick="agregarMensajero()">+ GUARDAR MENSAJERO</button><div id="listaMensajeros"></div></div></div>
+<div id="tab-gestores" class="tab"><div class="card"><h3>💼 Gestores y Ventas</h3><p><small>Los gestores se aprueban en tu Google Sheet <b>KAIROS GESTORES</b> poniendo <b>SI</b> en aprobado. Aquí ves las ventas guardadas en este teléfono.</small></p><p><b id="resumenVentas"></b></p><div id="listaVentas"></div></div></div>
+
+<script>
+let productos=JSON.parse(localStorage.getItem('kairos_prod'))||[];
+let monedas=JSON.parse(localStorage.getItem('kairos_monedas'))||[];
+let mensajeria=JSON.parse(localStorage.getItem('kairos_mensajeria'))||{};
+let mensajeros=JSON.parse(localStorage.getItem('kairos_mensajeros'))||[];
+let ventas=JSON.parse(localStorage.getItem('kairos_ventas'))||[];
+function saveP(){localStorage.setItem('kairos_prod',JSON.stringify(productos))}
+function saveM(){localStorage.setItem('kairos_monedas',JSON.stringify(monedas))}
+function tab(t){document.querySelectorAll('.tab').forEach(x=>x.classList.remove('activo'));document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));document.getElementById('tab-'+t).classList.add('activo');document.getElementById('t-'+t).classList.add('on');if(t==='productos')mostrarAdmin();if(t==='comisiones')mostrarCom();if(t==='monedas')mostrarMon();if(t==='mensajeria'){mostrarMens();mostrarMensajeros()}if(t==='gestores')mostrarVentas()}
+function agregar(){let n=document.getElementById('nNombre').value.trim();let pr=parseFloat(document.getElementById('nPrecio').value);let co=parseFloat(document.getElementById('nComision').value)||0;let ca=document.getElementById('nCarac').value.trim();let cant=parseInt(document.getElementById('nCant').value)||1;let cat=document.getElementById('nCat').value.trim()||'Hogar';let foto=document.getElementById('nFoto').value.trim();if(!n||!pr||!foto)return alert('Falta nombre, precio o foto');productos.push({nombre:n,precio:pr,comision:co,carac:ca,cant:cant,cat:cat,foto:foto,agotado:false});saveP();alert('Guardado: '+n);['nNombre','nPrecio','nComision','nCarac','nCant','nCat','nFoto'].forEach(id=>document.getElementById(id).value='');mostrarAdmin()}
+function mostrarAdmin(){let h='';productos.forEach((p,i)=>{h+=`<div class="card"><img src="${encodeURI(p.foto)}" onerror="this.src='https://via.placeholder.com/600x300?text=${encodeURIComponent(p.nombre)}'"><div class="row"><b>${p.nombre}</b><b>$${p.precio} USD</b></div><p>${p.carac||''} • ${p.cat} • Cant: ${p.cant} • Comisión: $${p.comision||0} MN • ${p.agotado||p.cant<=0?'🔴 AGOTADO':'🟢 EN STOCK'}</p><button class="btn" style="background:${p.agotado?'#0a7a42':'#c00'}" onclick="toggle(${i})">${p.agotado?'✅ EN STOCK':'⛔ AGOTADO'}</button><button class="btn btnRojo" onclick="eliminar(${i})" style="margin-top:6px">🗑️ ELIMINAR</button></div>`});document.getElementById('listaAdmin').innerHTML=h||'<p>No hay productos.</p>'}
+function toggle(i){productos[i].agotado=!productos[i].agotado;if(!productos[i].agotado&&productos[i].cant<=0)productos[i].cant=1;saveP();mostrarAdmin()}
+function eliminar(i){if(confirm('¿ELIMINAR '+productos[i].nombre+'?')){productos.splice(i,1);saveP();mostrarAdmin()}}
+function mostrarCom(){let h='';productos.forEach((p,i)=>{h+=`<div class="row" style="background:#f6f6f6;padding:10px;border-radius:10px;margin:6px 0"><span><b>${p.nombre}</b><br><small>$${p.precio} USD</small></span><span>Comisión: <input style="width:100px;display:inline" type="number" value="${p.comision||0}" onchange="productos[${i}].comision=parseFloat(this.value)||0;saveP();mostrarCom()"> MN</span></div>`});document.getElementById('listaComisiones').innerHTML=h||'<p>No hay productos.</p>'}
+function mostrarMon(){let h='';monedas.forEach((m,i)=>{h+=`<div class="row" style="margin:6px 0"><b>${m.nombre}</b><span><input style="width:90px;display:inline" type="number" value="${m.valor}" onchange="monedas[${i}].valor=parseFloat(this.value)||0;saveM();mostrarMon()"> MN <button onclick="monedas[${i}].activo=!monedas[${i}].activo;saveM();mostrarMon()">${m.activo?'⛔':'✅'}</button> <button onclick="if(confirm('¿Eliminar?')){monedas.splice(${i},1);saveM();mostrarMon()}">🗑️</button></span></div>`});document.getElementById('listaMonedas').innerHTML=h||'<p>No hay monedas.</p>'}
+function agregarMoneda(){let n=document.getElementById('nmNombre').value.trim();let v=parseFloat(document.getElementById('nmValor').value)||0;if(!n||!v)return alert('Pon nombre y valor');monedas.push({nombre:n,simbolo:'$',valor:v,activo:true});saveM();mostrarMon();document.getElementById('nmNombre').value='';document.getElementById('nmValor').value=''}
+function mostrarMens(){let h='';Object.keys(mensajeria).forEach(k=>{h+=`<div class="row" style="margin:4px 0"><span>${k}</span><span><input style="width:80px;display:inline" type="number" value="${mensajeria[k]}" onchange="mensajeria['${k}']=parseFloat(this.value)||0;localStorage.setItem('kairos_mensajeria',JSON.stringify(mensajeria))"> MN <button onclick="delete mensajeria['${k}'];localStorage.setItem('kairos_mensajeria',JSON.stringify(mensajeria));mostrarMens()">🗑️</button></span></div>`});document.getElementById('listaMensajeria').innerHTML=h||'<p>No hay lugares.</p>'}
+function agregarMuni(){let m=document.getElementById('nuevoMuni').value.trim();let p=parseFloat(document.getElementById('nuevoPrecio').value)||0;if(!m||!p)return alert('Pon lugar y precio');mensajeria[m]=p;localStorage.setItem('kairos_mensajeria',JSON.stringify(mensajeria));mostrarMens();document.getElementById('nuevoMuni').value='';document.getElementById('nuevoPrecio').value=''}
+function agregarMensajero(){let n=document.getElementById('mNombre').value.trim();let t=document.getElementById('mTel').value.trim();let mu=document.getElementById('mMuni').value.trim();let p=parseFloat(document.getElementById('mPrecio').value)||0;if(!n||!t||!mu)return alert('Falta nombre, teléfono o zona');mensajeros.push({nombre:n,telefono:t,municipio:mu,precio:p,activo:true});localStorage.setItem('kairos_mensajeros',JSON.stringify(mensajeros));mostrarMensajeros();document.getElementById('mNombre').value='';document.getElementById('mTel').value='';document.getElementById('mMuni').value='';document.getElementById('mPrecio').value=''}
+function mostrarMensajeros(){let h='';mensajeros.forEach((m,i)=>{h+=`<div class="card"><b>${m.nombre}</b> - ${m.municipio} - $${m.precio} MN - ${m.activo?'🟢':'🔴'}<br>${m.telefono}<br><button class="btn" onclick="mensajeros[${i}].activo=!mensajeros[${i}].activo;localStorage.setItem('kairos_mensajeros',JSON.stringify(mensajeros));mostrarMensajeros()">${m.activo?'⛔ Desactivar':'✅ Activar'}</button></div>`});document.getElementById('listaMensajeros').innerHTML=h||'<p>No hay mensajeros.</p>'}
+function mostrarVentas(){document.getElementById('resumenVentas').innerText=`Ventas: ${ventas.length}`;let h='';ventas.slice().reverse().forEach(v=>{h+=`<div class="card"><b>${v.producto}</b><br>${v.vendedor} • ${v.fecha} • $${v.total} USD • Comisión: $${(v.comision||0).toFixed(2)} MN • ${v.estado||'pendiente'}</div>`});document.getElementById('listaVentas').innerHTML=h||'<p>No hay ventas.</p>'}
+mostrarAdmin();mostrarCom();mostrarMon();mostrarMens();mostrarMensajeros();mostrarVentas();
+</script>
+</body>
+</html>
