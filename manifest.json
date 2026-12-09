@@ -1,61 +1,21 @@
 {
-  "name": "Kairos Shop",
-  "short_name": "Kairos Shop",
+  "name": "KAIROS",
+  "short_name": "KAIROS",
+  "description": "Tienda KAIROS - Catálogo y pedidos",
   "start_url": "/kairos-web/",
   "display": "standalone",
-  "orientation": "portrait",
   "background_color": "#ffffff",
-  "theme_color": "#0a1e46",
-  "description": "Calidad que llega a tu hogar",
-  "categories": ["shopping", "business"],
-  "lang": "es",
+  "theme_color": "#0a7a42",
   "icons": [
     {
-      "src": "icon-192.png",
+      "src": "https://cdn-icons-png.flaticon.com/512/3081/3081559.png",
       "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
+      "type": "image/png"
     },
     {
-      "src": "icon-512.png",
+      "src": "https://cdn-icons-png.flaticon.com/512/3081/3081559.png",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
+      "type": "image/png"
     }
-  ],
-  "shortcuts": [
-    {
-      "name": "Ver Ofertas",
-      "short_name": "Ofertas",
-      "url": "/kairos-web/",
-      "icons": [{ "src": "icon-192.png", "sizes": "192x192" }]
-    },
-    {
-      "name": "Ver Ventiladores",
-      "short_name": "Ventiladores",
-      "url": "/kairos-web/",
-      "icons": [{ "src": "icon-192.png", "sizes": "192x192" }]
-    },
-    {
-      "name": "Ver Arroceras",
-      "short_name": "Arroceras",
-      "url": "/kairos-web/",
-      "icons": [{ "src": "icon-192.png", "sizes": "192x192" }]
-    }
-  ],
-  "share_target": {
-    "action": "/kairos-web/",
-    "method": "GET",
-    "params": {
-      "title": "title",
-      "text": "text",
-      "url": "url"
-    }
-  }
+  ]
 }
