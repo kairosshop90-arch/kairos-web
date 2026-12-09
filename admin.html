@@ -168,8 +168,9 @@ async function entrarAdmin(){
   }
 }
 function mostrarContenido(usuario){
-  document.getElementById('pantallaLogin').classList.add('hidden');
-  document.getElementById('contenidoAdmin').classList.remove('hidden');
+  document.getElementById('pantallaLogin').style.display = 'none';
+  document.getElementById('contenidoAdmin').style.display = 'block';
+  document.body.style.overflow = 'auto';
   document.getElementById('nombreAdmin').innerText = usuario;
   mostrarAdmin();mostrarCom();mostrarMon();mostrarMens();mostrarMensajeros();
 }
