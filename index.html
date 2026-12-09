@@ -96,8 +96,43 @@ let tasa=980,toqueOK=false,toqueMsg='Buscando El Toque...';
 function getMoneda(n){return monedas.find(m=>m.nombre===n)}function getUSD(){let u=getMoneda('USD');return u?u.valor:980}function getTasaFinal(){return getUSD()+10}
 function valorMonedaEnMN(n){if(n==='USD'||n==='EUR')return getUSD();if(n==='MN')return 1;let m=getMoneda(n);return m?m.valor:getUSD()}
 function syncMonedas(){let usd=getMoneda('USD');if(usd)tasa=usd.valor;let eur=getMoneda('EUR');if(eur&&usd)eur.valor=usd.valor;localStorage.setItem('kairos_monedas',JSON.stringify(monedas));actualizarTicker();renderBotonesPago();llenarSelectsMultipago()}
-async function intentarToque(){try{let r=await fetch('https://api.exchangerate-api.com/v4/latest/USD',{signal:AbortSignal.timeout(5000)});let d=await r.json();let cup=d&&d.rates&&d.rates.CUP?Math.round(d.rates.CUP):null;if(cup&&cup>100){getMoneda('USD').valor=cup;toqueOK=true;toqueMsg='✅ USD: '+cup+' MN'}else throw 0}catch(e){toqueOK=false;toqueMsg='⚠️ Usando: '+getUSD()+' MN'}syncMonedas();mostrarEstadoToque()}
-function mostrarEstadoToque(){let b=document.getElementById('avisoToqueBox');if(b)b.innerHTML=`<div class="${toqueOK?'avisoToqueOk':'avisoToque'}">${toqueMsg}</div>`}
+//api para el toque 
+  async function intentarToque(){
+  try{
+    // 1. Intenta API libre de El Toque (informal)
+    let r = await fetch('https://cubausdrateapi.5-l.cc/api/v2/rates/USD', {signal: AbortSignal.timeout(8000)});
+    if(!r.ok) throw 0;
+    let j = await r.json();
+    // La API puede devolver varias formas, probamos todas
+    let cup = j?.data?.informal?.usd_to_cup || j?.data?.informal?.USD || j?.informal?.usd_to_cup || j?.usd_to_cup || j?.data?.usd_to_cup;
+    // Si viene como array
+    if(!cup && Array.isArray(j?.data)){
+      let u = j.data.find(x => (x.code||x.moneda||'').toString().toUpperCase()==='USD');
+      cup = u?.informal || u?.rate || u?.valor || u?.price;
+    }
+    // Si viene como lista de tasas
+    if(!cup && Array.isArray(j)){
+      let u = j.find(x => (x.code||'').toString().toUpperCase()==='USD');
+      cup = u?.informal || u?.rate;
+    }
+    cup = Math.round(parseFloat(cup)||0);
+    if(cup && cup > 100){
+      getMoneda('USD').valor = cup;
+      // EUR espejo de USD como tenías
+      let eur = getMoneda('EUR');
+      if(eur) eur.valor = cup;
+      toqueOK = true;
+      toqueMsg = '✅ El Toque USD: ' + cup + ' MN';
+    } else throw 0;
+  }catch(e){
+    // 2. Si falla, NO pone 24, usa lo que ya tenías guardado
+    toqueOK = false;
+    toqueMsg = '⚠️ No se pudo obtener El Toque. Usando guardado: ' + getUSD() + ' MN. Cambia la tasa a mano en Admin > Monedas';
+  }
+  syncMonedas();
+  mostrarEstadoToque();
+}
+  function mostrarEstadoToque(){let b=document.getElementById('avisoToqueBox');if(b)b.innerHTML=`<div class="${toqueOK?'avisoToqueOk':'avisoToque'}">${toqueMsg}</div>`}
 function actualizarTicker(){let act=monedas.filter(m=>m.activo);let txt=act.map(m=>`${m.nombre}: ${m.valor.toLocaleString()} MN • `).join('')+'KAIROS • ';document.getElementById('tickerTexto').innerText=txt+txt}
 function renderBotonesPago(){let c=document.getElementById('botonesPago');if(!c)return;let act=monedas.filter(m=>m.activo);c.innerHTML=act.map(m=>`<button data-mon="${m.nombre}" onclick="elegirMoneda('${m.nombre}')">${m.nombre} ${m.simbolo}</button>`).join('');if(!monedas.find(m=>m.nombre===monedaElegida&&m.activo))monedaElegida=act[0].nombre;c.querySelectorAll('button').forEach(b=>{if(b.dataset.mon===monedaElegida)b.classList.add('on')})}
 function llenarSelectsMultipago(){let act=monedas.filter(m=>m.activo);let opts=act.map(m=>`<option value="${m.nombre}">${m.nombre}</option>`).join('');['pago1Moneda','pago2Moneda','pago3Moneda'].forEach((id,idx)=>{let el=document.getElementById(id);if(!el)return;let cur=el.value;el.innerHTML=opts;if(cur&&act.find(m=>m.nombre===cur))el.value=cur;else{if(idx===0)el.value=monedaElegida||'USD';if(idx>0)el.value='MN'}})}
