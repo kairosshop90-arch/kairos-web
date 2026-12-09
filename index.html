@@ -1,165 +1,224 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>KAIROS - Catálogo</title>
-  <link rel="icon" type="image/png" href="icon-192.png">
-  <link rel="apple-touch-icon" href="icon-512.png">
-  <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#0a7a42">
-  <meta name="description" content="Tienda KAIROS - Catálogo y pedidos">
-  <style>
-    *{box-sizing:border-box;font-family:Arial,sans-serif}
-    body{margin:0;background:#f2f4f3;padding-bottom:80px}
-    header{background:linear-gradient(135deg,#0a7a42,#00c853);color:#fff;padding:16px;text-align:center;position:sticky;top:0;z-index:10}
-    header h1{margin:0;font-size:28px;letter-spacing:2px}
-    header p{margin:2px 0 0;font-size:13px;opacity:.9}
-    .topBtns{position:absolute;right:10px;top:12px;display:flex;gap:6px}
-    .topBtns button{border:0;background:rgba(255,255,255,.25);color:#fff;width:36px;height:36px;border-radius:50%;font-size:18px;cursor:pointer}
-    .buscador{padding:12px}
-    .buscador input{width:100%;padding:12px;border-radius:12px;border:1px solid #ddd;background:#fff}
-    .cats{display:flex;gap:8px;overflow-x:auto;padding:0 12px 8px}
-    .cats button{white-space:nowrap;padding:9px 16px;border:0;border-radius:22px;background:#fff;font-weight:bold;box-shadow:0 2px 6px rgba(0,0,0,.07)}
-    .cats button.on{background:#0a7a42;color:#fff}
-    .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 12px}
-    .card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 3px 12px rgba(0,0,0,.07)}
-    .card img{width:100%;height:130px;object-fit:cover}
-    .cardBody{padding:10px}
-    .cardBody b{font-size:14px;display:block;min-height:36px}
-    .cardBody small{color:#777}
-    .precio{color:#0a7a42;font-weight:bold;font-size:17px;margin:6px 0}
-    .btn{width:100%;padding:10px;border:0;border-radius:10px;background:#0a7a42;color:#fff;font-weight:bold;cursor:pointer}
-    .btnAgotado{background:#ccc!important}
-    .carritoBtn{position:fixed;bottom:16px;left:12px;right:12px;background:#111;color:#fff;padding:14px;border-radius:14px;border:0;font-weight:bold;font-size:16px;z-index:20}
-    .drawer{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;z-index:30}
-    .drawerBox{position:absolute;bottom:0;left:0;right:0;background:#fff;border-radius:20px 20px 0 0;padding:16px;max-height:85vh;overflow:auto}
-    .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
-    .itemCar{border-bottom:1px solid #eee;padding:10px 0}
-    input,select,textarea{width:100%;padding:12px;margin:5px 0;border:1px solid #e0e0e0;border-radius:10px;background:#fafafa}
-    .hidden{display:none!important}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KAIROS - Pedido</title>
+<style>
+  *{box-sizing:border-box}
+  body{font-family:Arial,sans-serif;background:#f2f2f2;margin:0;padding:12px}
+  h1{text-align:center}
+  .caja{background:#fff;border-radius:12px;padding:14px;max-width:700px;margin:12px auto;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+  input,select{width:100%;padding:12px;margin:6px 0;border:1px solid #ccc;border-radius:8px;font-size:16px}
+  button{width:100%;padding:12px;border:0;border-radius:8px;font-size:16px;font-weight:bold;cursor:pointer;background:#111;color:#fff;margin:6px 0}
+  .btn-azul{background:#2563eb}
+  .btn-verde{background:#16a34a}
+  .btn-gris{background:#6b7280}
+  .prod{border:1px solid #ddd;border-radius:10px;padding:12px;margin:10px 0;background:#fafafa;cursor:pointer}
+  .prod-seleccionado{border:3px solid #16a34a;background:#e8f5e9}
+  .etiqueta-almacen{background:#111;color:#fff;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold;display:inline-block}
+  .etiqueta-almacen-2{background:#2563eb}
+  .etiqueta-almacen-3{background:#16a34a}
+  .caja-recogida{background:#e8f5e9;padding:12px;border-radius:8px;margin:8px 0;display:none}
+  .caja-mensajeria{display:none}
+  .prod-img{width:100%;max-height:180px;object-fit:cover;border-radius:8px}
+  small{color:#666}
+</style>
 </head>
 <body>
 
-<header>
-  <h1>KAIROS</h1>
-  <p>Catálogo • Pedidos • Envíos en La Habana</p>
-  <div class="topBtns">
-    <button onclick="location.href='gestor.html'" title="Gestor">👤</button>
-    <button onclick="location.href='admin.html'" title="Admin">⚙️</button>
-  </div>
-</header>
+<h1>🛍️ KAIROS - Haz tu pedido</h1>
 
-<div class="buscador">
-  <input id="buscar" placeholder="🔎 Buscar: Ventilador, Alarma..." oninput="mostrar()">
+<!-- PRODUCTOS -->
+<div class="caja">
+  <h3>1. Escoge tu producto</h3>
+  <div style="display:flex;gap:6px;flex-wrap:wrap">
+    <button class="btn-gris" style="flex:1" onclick="filtrarAlmacen('todos')">Todos</button>
+    <button style="flex:1;background:#111" onclick="filtrarAlmacen('Almacén 1')">Almacén 1</button>
+    <button class="btn-azul" style="flex:1" onclick="filtrarAlmacen('Almacén 2')">Almacén 2</button>
+    <button class="btn-verde" style="flex:1" onclick="filtrarAlmacen('Almacén 3')">Almacén 3</button>
+  </div>
+  <button class="btn-gris" onclick="cargarProductos()">🔄 Actualizar productos</button>
+  <div id="listaProductos"><p style="text-align:center">Cargando productos...</p></div>
+  <p id="productoEscogido" style="text-align:center;font-weight:bold"></p>
 </div>
 
-<div class="cats" id="cats"></div>
-<div class="grid" id="grid"></div>
-<p id="vacio" style="text-align:center;color:#888;display:none">No hay productos todavía.<br>Entra a Admin y agrega.</p>
+<!-- DATOS DEL CLIENTE -->
+<div class="caja">
+  <h3>2. Tus datos</h3>
+  <input id="nombreCliente" placeholder="Tu nombre completo">
+  <input id="telefonoCliente" placeholder="Tu teléfono">
+  <input id="nombreGestor" placeholder="Gestor (si vienes por un vínculo, ya sale solo)">
+</div>
 
-<button class="carritoBtn" onclick="abrirCarrito()">🛒 Ver Carrito (<span id="numCar">0</span>) • <span id="totalCar">$0</span> USD</button>
-
-<div class="drawer" id="drawer">
-  <div class="drawerBox">
-    <div class="row"><h3 style="margin:0">🛒 Mi Carrito</h3><button onclick="cerrarCarrito()" style="border:0;background:#eee;padding:8px 12px;border-radius:50%">✕</button></div>
-    <div id="listaCar"></div>
-    <hr>
-    <label>👤 Tu nombre *</label>
-    <input id="cliNombre" placeholder="Ej: Reina">
-    <label>📞 Tu teléfono *</label>
-    <input id="cliTel" placeholder="Ej: 5355..." inputmode="numeric">
-    <label>📍 Municipio / Dirección *</label>
-    <input id="cliDir" placeholder="Ej: Centro Habana, Calle...">
-    <label>💳 ¿Cómo pagas?</label>
-    <select id="cliPago">
-      <option value="Efectivo USD">Efectivo USD</option>
-      <option value="Efectivo MN">Efectivo MN</option>
-      <option value="Transferencia">Transferencia</option>
-      <option value="MLC">MLC</option>
-    </select>
-    <label>💼 ¿Te atendió un gestor? (opcional)</label>
-    <input id="cliGestor" placeholder="Nombre del gestor">
-    <button class="btn" onclick="pedir()">✅ HACER PEDIDO POR WHATSAPP</button>
-    <p style="font-size:12px;color:#888;text-align:center">El pedido se envía por WhatsApp y queda guardado en el sistema.</p>
+<!-- ENTREGA - PROBLEMA 7 RECTIFICADO -->
+<div class="caja">
+  <h3>3. ¿Cómo quieres recibir tu pedido?</h3>
+  <div style="display:flex;gap:8px">
+    <button type="button" id="btnMensajeria" onclick="elegirEntrega('mensajeria')" style="flex:1;background:#2563eb">🛵 MENSAJERÍA</button>
+    <button type="button" id="btnRecogida" onclick="elegirEntrega('recogida')" style="flex:1;background:#6b7280">🏪 RECOGIDA EN LOCAL</button>
   </div>
+
+  <!-- MENSAJERÍA -->
+  <div id="cajaMensajeria" class="caja-mensajeria" style="display:block">
+    <input id="direccionCliente" placeholder="Tu dirección completa: calle, número, entre calles, municipio">
+    <p><small>Precio mensajería: <b id="precioMensajeriaTexto">150</b></small></p>
+  </div>
+
+  <!-- RECOGIDA -->
+  <div id="cajaRecogida" class="caja-recogida">
+    <b>🏪 Recogida en local</b><br>
+    <span id="textoDireccionLocal">Escoge primero un producto para ver de qué almacén es</span><br>
+    <small>No pagas mensajería. Cuando llegues, dices tu nombre.</small>
+  </div>
+
+  <h3>Total a pagar: <span id="totalFinal">0</span></h3>
+  <p><small id="detalleTotal"></small></p>
+  <button class="btn-verde" onclick="hacerPedido()">✅ HACER PEDIDO</button>
+  <p id="msgPedido" style="text-align:center"></p>
 </div>
 
 <script>
-const URL_SHEET='https://script.google.com/macros/s/AKfycbx6N8cr_vPQzQUxUKAqN8OYbVSf4JDfumU_x-Cbc9liImT_m6YmmH-9BMbffQSZ3dYmwg/exec';
-let productos = JSON.parse(localStorage.getItem('kairos_prod')) || [];
-let carrito = JSON.parse(localStorage.getItem('kairos_car')) || [];
-let catActual = 'Todos';
+const URL_SHEET = "https://script.google.com/macros/s/AKfycbyeESZNUN2ijVOthwVSXnJXEqCKQJFrM5Cv4a49eg89nybFj3P3n8dI-hZ6CKK-vi5U6w/exec";
 
-function cats(){
-  let catsUnicos = ['Todos', ...new Set(productos.map(p=>p.cat||'Hogar'))];
-  document.getElementById('cats').innerHTML = catsUnicos.map(c=>`<button class="${c===catActual?'on':''}" onclick="catActual='${c}';mostrar();cats()">${c}</button>`).join('');
+// ===== DIRECCIONES REALES - RECTIFICADO =====
+const DIRECCIONES_LOCALES = {
+  "Almacén 1": "Calle 1ra No. 23306 / 4ta y 6ta. Altura del Mirador. San Miguel.",
+  "Almacén 2": "Calle 2da #18532 / E y D. Luyano Moderno, San Miguel del Padrón",
+  "Almacén 3": "PENDIENTE - Me falta la dirección del Almacén 3"
+};
+const PRECIO_MENSAJERIA = 150;
+
+let productosNube = [];
+let filtroAlmacenActual = 'todos';
+let productoEscogido = null;
+let tipoEntregaActual = 'mensajeria';
+
+async function llamarAPI(datos){
+  let r = await fetch(URL_SHEET, {method:'POST', headers:{'Content-Type':'text/plain'}, body: JSON.stringify(datos)});
+  let texto = await r.text();
+  if(texto.trim().startsWith('<')) throw new Error('Google devolvió HTML. Revisa la URL en Apps Script');
+  return JSON.parse(texto);
 }
-function mostrar(){
-  let q = (document.getElementById('buscar').value||'').toLowerCase();
-  let lista = productos.filter(p=>{
-    let okCat = catActual==='Todos' || (p.cat||'Hogar')===catActual;
-    let okQ = !q || p.nombre.toLowerCase().includes(q) || (p.carac||'').toLowerCase().includes(q);
-    return okCat && okQ;
-  });
-  document.getElementById('vacio').style.display = lista.length ? 'none':'block';
-  document.getElementById('grid').innerHTML = lista.map((p)=>{
-    let idx = productos.indexOf(p);
-    let agotado = p.agotado || p.cant<=0;
-    return `<div class="card"><img src="${encodeURI(p.foto)}" onerror="this.src='https://via.placeholder.com/400x300?text=${encodeURIComponent(p.nombre)}'"><div class="cardBody"><b>${p.nombre}</b><small>${p.carac||''}</small><div class="precio">$${p.precio} USD</div><small>Stock: ${agotado?'🔴 Agotado':'🟢 '+p.cant}</small><button class="btn ${agotado?'btnAgotado':''}" ${agotado?'disabled':''} onclick="agregar(${idx})">${agotado?'AGOTADO':'+ AGREGAR'}</button></div></div>`;
-  }).join('');
-  actualizarCar();
-}
-function agregar(i){
-  let p = productos[i];
-  let enCar = carrito.find(x=>x.nombre===p.nombre);
-  if(enCar) enCar.cant++;
-  else carrito.push({nombre:p.nombre, precio:p.precio, comision:p.comision||0, cant:1});
-  localStorage.setItem('kairos_car', JSON.stringify(carrito));
-  actualizarCar();
-  alert('Agregado: '+p.nombre);
-}
-function actualizarCar(){
-  let total = carrito.reduce((a,b)=>a+b.precio*b.cant,0);
-  let num = carrito.reduce((a,b)=>a+b.cant,0);
-  document.getElementById('numCar').innerText = num;
-  document.getElementById('totalCar').innerText = '$'+total;
-}
-function abrirCarrito(){
-  if(!carrito.length) return alert('Carrito vacío');
-  let h='';
-  carrito.forEach((it,i)=>{
-    h+=`<div class="itemCar"><div class="row"><b>${it.nombre}</b><b>$${it.precio*it.cant} USD</b></div><small>Cant: ${it.cant} • $${it.precio} c/u</small><br><button onclick="carrito[${i}].cant++;localStorage.setItem('kairos_car',JSON.stringify(carrito));abrirCarrito();actualizarCar()">➕</button> <button onclick="carrito[${i}].cant--;if(carrito[${i}].cant<=0)carrito.splice(${i},1);localStorage.setItem('kairos_car',JSON.stringify(carrito));abrirCarrito();actualizarCar()">➖</button> <button onclick="carrito.splice(${i},1);localStorage.setItem('kairos_car',JSON.stringify(carrito));abrirCarrito();actualizarCar()">🗑️</button></div>`;
-  });
-  document.getElementById('listaCar').innerHTML = h;
-  document.getElementById('drawer').style.display='block';
-}
-function cerrarCarrito(){ document.getElementById('drawer').style.display='none'; }
-async function pedir(){
-  let nom = document.getElementById('cliNombre').value.trim();
-  let tel = document.getElementById('cliTel').value.trim();
-  let dir = document.getElementById('cliDir').value.trim();
-  let pago = document.getElementById('cliPago').value;
-  let gestor = document.getElementById('cliGestor').value.trim() || 'Tienda';
-  if(!nom || !tel || !dir) return alert('Pon nombre, teléfono y dirección');
-  if(!carrito.length) return alert('Carrito vacío');
-  let total = carrito.reduce((a,b)=>a+b.precio*b.cant,0);
-  let totalCom = carrito.reduce((a,b)=>a+(b.comision||0)*b.cant,0);
-  let detalle = carrito.map(c=>`• ${c.cant}x ${c.nombre} - $${c.precio*c.cant} USD`).join('\n');
-  let msg = `🛍️ PEDIDO KAIROS\n\n👤 Cliente: ${nom}\n📞 Tel: ${tel}\n📍 Dir: ${dir}\n💳 Pago: ${pago}\n💼 Gestor: ${gestor}\n\n${detalle}\n\n💰 Total: $${total} USD`;
-  // Guardar cada producto como venta en Sheets
-  for(let it of carrito){
-    try{
-      await fetch(URL_SHEET, {method:'POST', headers:{'Content-Type':'text/plain'}, body: JSON.stringify({accion:'guardar_venta', vendedor:gestor, telefono:tel, cliente:nom+' - '+dir, producto: it.cant+'x '+it.nombre, total: it.precio*it.cant, comision: (it.comision||0)*it.cant, estado:'pendiente', multipago:pago})});
-    }catch(e){}
+function escapeHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// Si viene por vínculo de gestor, el nombre ya sale solo
+(function(){
+  let params = new URLSearchParams(location.search);
+  let gestor = params.get('gestor');
+  if(gestor){
+    // Aquí buscamos el nombre del gestor por su teléfono
+    llamarAPI({accion:'listar_usuarios'}).then(j => {
+      let g = (j.usuarios||[]).find(u => String(u.telefono)===String(gestor));
+      if(g) document.getElementById('nombreGestor').value = g.nombre + ' - ' + g.telefono;
+      else document.getElementById('nombreGestor').value = gestor;
+    }).catch(()=>{ document.getElementById('nombreGestor').value = gestor; });
   }
-  carrito=[]; localStorage.setItem('kairos_car', JSON.stringify(carrito));
-  actualizarCar(); cerrarCarrito();
-  window.open('https://wa.me/5355555555?text='+encodeURIComponent(msg), '_blank');
-  alert('Pedido enviado ✅');
+  document.getElementById('precioMensajeriaTexto').innerText = PRECIO_MENSAJERIA;
+  cargarProductos();
+})();
+
+function filtrarAlmacen(a){ filtroAlmacenActual = a; mostrarListaProductos(); }
+
+async function cargarProductos(){
+  let box = document.getElementById('listaProductos');
+  box.innerHTML = '<p style="text-align:center">Cargando productos...</p>';
+  try{
+    let j = await llamarAPI({accion:'listar_productos'});
+    productosNube = j.productos || [];
+    mostrarListaProductos();
+  }catch(e){ box.innerHTML = '<p style="text-align:center">Error: '+e.message+'</p>'; }
 }
-cats(); mostrar();
+function mostrarListaProductos(){
+  let box = document.getElementById('listaProductos');
+  let lista = productosNube.filter(p => filtroAlmacenActual==='todos' || p.almacen===filtroAlmacenActual);
+  if(lista.length===0){ box.innerHTML = '<p style="text-align:center">No hay productos en '+filtroAlmacenActual+'</p>'; return; }
+  box.innerHTML = lista.map(p => {
+    let num = String(p.almacen||'Almacén 1').replace('Almacén ','').trim();
+    let clase = num==='2' ? 'etiqueta-almacen-2' : num==='3' ? 'etiqueta-almacen-3' : '';
+    let sel = productoEscogido && productoEscogido.fila===p.fila ? 'prod-seleccionado' : '';
+    return `<div class="prod ${sel}" onclick="escogerProducto(${p.fila})">
+      ${p.foto ? `<img class="prod-img" src="${escapeHtml(p.foto)}">` : ''}
+      <b>${escapeHtml(p.nombre||'')}</b><br>
+      Precio: <b>${p.precio||0}</b><br>
+      <span class="etiqueta-almacen ${clase}">${escapeHtml(p.almacen||'Almacén 1')}</span>
+    </div>`;
+  }).join('');
+}
+function escogerProducto(fila){
+  productoEscogido = productosNube.find(p => p.fila===fila);
+  document.getElementById('productoEscogido').innerText = '✅ Escogiste: ' + productoEscogido.nombre + ' - ' + productoEscogido.almacen;
+  mostrarListaProductos();
+  // Si ya estaba en recogida, actualiza la dirección del almacén de este producto
+  if(tipoEntregaActual==='recogida') elegirEntrega('recogida');
+  else actualizarTotal();
+}
+
+function elegirEntrega(tipo){
+  tipoEntregaActual = tipo;
+  document.getElementById('btnMensajeria').style.background = tipo==='mensajeria' ? '#2563eb' : '#6b7280';
+  document.getElementById('btnRecogida').style.background = tipo==='recogida' ? '#16a34a' : '#6b7280';
+  if(tipo==='mensajeria'){
+    document.getElementById('cajaMensajeria').style.display = 'block';
+    document.getElementById('cajaRecogida').style.display = 'none';
+  } else {
+    document.getElementById('cajaMensajeria').style.display = 'none';
+    document.getElementById('cajaRecogida').style.display = 'block';
+    let almacen = productoEscogido ? (productoEscogido.almacen || 'Almacén 1') : 'Almacén 1';
+    let direccion = DIRECCIONES_LOCALES[almacen] || DIRECCIONES_LOCALES["Almacén 1"];
+    document.getElementById('textoDireccionLocal').innerText = almacen + ': ' + direccion;
+  }
+  actualizarTotal();
+}
+
+function actualizarTotal(){
+  if(!productoEscogido){ document.getElementById('totalFinal').innerText = '0'; return; }
+  let base = Number(productoEscogido.precio||0);
+  let total = tipoEntregaActual==='mensajeria' ? base + PRECIO_MENSAJERIA : base;
+  document.getElementById('totalFinal').innerText = total;
+  document.getElementById('detalleTotal').innerText = tipoEntregaActual==='mensajeria'
+    ? 'Producto: ' + base + ' + Mensajería: ' + PRECIO_MENSAJERIA
+    : 'Producto: ' + base + ' + Recogida en local: 0 - No pagas mensajería';
+}
+
+async function hacerPedido(){
+  let nombre = document.getElementById('nombreCliente').value.trim();
+  let telefono = document.getElementById('telefonoCliente').value.trim();
+  let gestor = document.getElementById('nombreGestor').value.trim();
+  let msg = document.getElementById('msgPedido');
+  if(!productoEscogido){ alert('Escoge primero un producto'); return; }
+  if(!nombre || !telefono){ alert('Pon tu nombre y teléfono'); return; }
+  let direccion = '';
+  if(tipoEntregaActual==='mensajeria'){
+    direccion = document.getElementById('direccionCliente').value.trim();
+    if(!direccion){ alert('Pon tu dirección completa para la mensajería'); return; }
+  } else {
+    let almacen = productoEscogido.almacen || 'Almacén 1';
+    direccion = DIRECCIONES_LOCALES[almacen] || '';
+  }
+  let base = Number(productoEscogido.precio||0);
+  let total = tipoEntregaActual==='mensajeria' ? base + PRECIO_MENSAJERIA : base;
+  msg.innerText = 'Enviando pedido...';
+  try{
+    let j = await llamarAPI({
+      accion:'guardar_venta',
+      vendedor: gestor || 'Tienda',
+      telefono: telefono,
+      cliente: nombre,
+      producto: productoEscogido.nombre + ' (' + (productoEscogido.almacen||'Almacén 1') + ')',
+      total: total,
+      comision: 0,
+      estado: 'pendiente',
+      multipago: '',
+      tipo_entrega: tipoEntregaActual,
+      direccion: direccion,
+      almacen: productoEscogido.almacen || 'Almacén 1'
+    });
+    if(!j.ok) throw new Error(j.msg||'Error');
+    msg.innerText = '✅ Pedido enviado. Te van a contactar para confirmar.';
+    alert('✅ Pedido enviado\n' + (tipoEntregaActual==='recogida' ? 'Recogida en: ' + direccion : 'Mensajería a: ' + direccion));
+  }catch(e){ msg.innerText = 'Error: ' + e.message; }
+}
 </script>
 </body>
 </html>
