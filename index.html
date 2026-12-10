@@ -44,6 +44,16 @@ button{width:100%;padding:12px;border:0;border-radius:10px;font-size:16px;font-w
 
 <div id="panelTienda" class="caja">
 <p id="bienvenida"></p>
+  <div style="background:#fef3c7;border:2px solid #f59e0b;border-radius:12px;padding:10px;margin:10px 0">
+<b>💵 VALOR DEL USD HOY (Toque manual)</b><br>
+<small>Si lo dejas vacío usa el automático de Google. Si pones un número, ese manda.</small>
+<div style="display:flex;gap:6px;margin-top:6px">
+<input id="toqueManual" type="number" placeholder="Ej: 500" style="flex:1;margin:0">
+<button onclick="guardarToqueManual()" class="btn-naranja" style="width:120px;margin:0">💾 GUARDAR</button>
+<button onclick="quitarToqueManual()" class="btn-gris" style="width:120px;margin:0">🔄 AUTO</button>
+</div>
+<p id="infoToque" style="margin:6px 0 0;text-align:center;font-weight:bold">Toque actual: 500 CUP</p>
+</div>
 <button class="btn-rojo" onclick="salir()">🚪 Salir</button>
 <div class="tabs">
 <button id="tabCatalogo" onclick="verTabTienda('catalogo')">🛍️ Catálogo</button>
