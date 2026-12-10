@@ -181,7 +181,35 @@ function mostrarCarrito(){let box=document.getElementById('listaCarrito');if(!bo
 function iniciarMunicipios(){let sel=document.getElementById('selMunicipio');if(!sel)return;let mun=[...new Set(MENSAJERIA.map(x=>x.m))];sel.innerHTML=mun.map(m=>`<option value="${esc(m)}">${esc(m)}</option>`).join('');cargarZonas()}
 function cargarZonas(){let selM=document.getElementById('selMunicipio');let selZ=document.getElementById('selZona');if(!selM||!selZ)return;let m=selM.value;let zonas=MENSAJERIA.filter(x=>x.m===m);selZ.innerHTML=zonas.map(z=>`<option value="${esc(z.z)}" data-precio="${z.p}">${esc(z.z)} - ${z.p} CUP</option>`).join('');actualizarPrecioMensajeria();recalcular()}
 function cambiarEntrega(){let sel=document.getElementById('tipoEntrega');if(!sel)return;let v=sel.value;let cajaM=document.getElementById('cajaMensajeria');let cajaR=document.getElementById('cajaRecogida');if(cajaM)cajaM.style.display=v==='mensajeria'?'block':'none';if(cajaR)cajaR.style.display=v==='recogida'?'block':'none';if(v==='recogida'){let info=document.getElementById('infoRecogida');if(info){let alms=[...new Set(carrito.map(c=>c.almacen))];let txt=alms.map(a=>a+': '+(DIRECCION_RECOGIDA[a]||'Preguntar')).join('<br>');info.innerHTML='📍 Recoger en:<br>'+txt}}actualizarPrecioMensajeria();}
-function extraPorAlmacen(almacen){
+
+  let toqueManual=null;
+function guardarToqueManual(){
+  let v=document.getElementById('toqueManual').value;
+  let num=parseFloat(v);
+  if(!num||num<=0){alert('Pon un número válido, ej: 500');return;}
+  toqueManual=num;
+  monedas.USD=num;
+  toqueUSD=num;
+  actualizarInfoToque();
+  recalcular();
+  alert('✅ Toque manual guardado: 1 USD = '+num+' CUP\nAlmacén 1 usará '+(num+5)+' | Almacén 2 usará '+(num+10));
+}
+function quitarToqueManual(){
+  toqueManual=null;
+  document.getElementById('toqueManual').value='';
+  cargarMonedas();
+  alert('🔄 Vuelto a Toque automático');
+}
+function actualizarInfoToque(){
+  let el=document.getElementById('infoToque');
+  if(!el) return;
+  let t=monedas.USD||toqueUSD||500;
+  el.innerHTML='Toque actual: <b>'+t+' CUP</b> '+(toqueManual?' (MANUAL)':' (AUTO)')+' | Alm 1: '+(t+5)+' | Alm 2: '+(t+10);
+}
+  
+  
+  
+  function extraPorAlmacen(almacen){
   let a=String(almacen||'').toLowerCase();
   if(a.includes('1')) return 5;
   if(a.includes('2')) return 10;
