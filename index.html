@@ -215,7 +215,7 @@ document.getElementById('listaMensajeria').innerHTML=[...mis].filter(v=>String(v
 document.getElementById('listaRecogida').innerHTML=[...mis].filter(v=>String(v.tipo_entrega||'').includes('recog')).reverse().map(v=>`<div class="vale"><b>🏠 ${esc(v.cliente)}</b><br>${esc(v.producto)}<br>Recoger en: ${esc(DIRECCION_RECOGIDA[v.almacen]||'Preguntar')}<br>Nota: ${esc(v.nota||'')}</div>`).join('')||'<p>No hay recogida</p>';
 }catch(e){box.innerHTML='<p class="err">'+e.message+'</p>'}
 }
-window.onload=function(){cambiarEntrega();cargarSliderMonedas()};
+window.onload=function(){try{cambiarEntrega()}catch(e){} cargarSliderMonedas()};
 // Para slider inicial sin login
 async function cargarSliderMonedas(){try{let j=await api({accion:'listar_monedas'});if(j.ok){monedasSlider=j.monedas.filter(m=>m.activa);mostrarSlider()}}catch(e){document.getElementById('textoSliderMonedas').innerText='💵 1 USD = 500 CUP • Toque'}}
 
