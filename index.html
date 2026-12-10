@@ -125,8 +125,23 @@ function mostrarCarrito(){let box=document.getElementById('listaCarrito');if(!ca
 // MUNICIPIO / ZONA
 function iniciarMunicipios(){let sel=document.getElementById('selMunicipio');let mun=[...new Set(MENSAJERIA.map(x=>x.m))];sel.innerHTML=mun.map(m=>`<option value="${esc(m)}">${esc(m)}</option>`).join('');cargarZonas()}
 function cargarZonas(){let m=document.getElementById('selMunicipio').value;let zonas=MENSAJERIA.filter(x=>x.m===m);document.getElementById('selZona').innerHTML=zonas.map(z=>`<option value="${esc(z.z)}" data-precio="${z.p}">${esc(z.z)} - ${z.p} CUP</option>`).join('')}
-function cambiarEntrega(){let v=document.getElementById('tipoEntrega').value;document.getElementById('cajaMensajeria').style.display=v==='mensajeria'?'block':'none';document.getElementById('cajaRecogida').style.display=v==='recogida'?'block':'none';if(v==='recogida'){let alms=[...new Set(carrito.map(c=>c.almacen))];let txt=alms.map(a=>a+': '+DIRECCION_RECOGIDA[a]).join('<br>');document.getElementById('infoRecogida').innerHTML='📍 Recoger en:<br>'+txt}}
-function precioMensajeriaBase(){let sel=document.getElementById('selZona');if(!sel||!sel.options.length)return 0;return parseFloat(sel.options[sel.selectedIndex].dataset.precio)||0}
+function cambiarEntrega(){
+  let sel = document.getElementById('tipoEntrega');
+  if(!sel) return;
+  let v = sel.value;
+  let cajaM = document.getElementById('cajaMensajeria');
+  let cajaR = document.getElementById('cajaRecogida');
+  if(cajaM) cajaM.style.display = v==='mensajeria'?'block':'none';
+  if(cajaR) cajaR.style.display = v==='recogida'?'block':'none';
+  if(v==='recogida'){
+    let info = document.getElementById('infoRecogida');
+    if(info){
+      let alms=[...new Set(carrito.map(c=>c.almacen))];
+      let txt=alms.map(a=>a+': '+(DIRECCION_RECOGIDA[a]||'Preguntar')).join('<br>');
+      info.innerHTML='📍 Recoger en:<br>'+txt;
+    }
+  }
+}function precioMensajeriaBase(){let sel=document.getElementById('selZona');if(!sel||!sel.options.length)return 0;return parseFloat(sel.options[sel.selectedIndex].dataset.precio)||0}
 function recalcular(){
 if(!carrito.length){document.getElementById('resumenPedido').innerHTML='<p>Carrito vacío</p>';return}
 let totalUSD=carrito.reduce((a,b)=>a+b.precio*b.cant,0);
