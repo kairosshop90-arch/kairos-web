@@ -219,12 +219,14 @@ async function cargarSliderMonedas(){try{let j=await api({accion:'listar_monedas
 
 
 document.getElementById('btnWP').addEventListener('click', function(e){
-  let nombre = document.getElementById('pNombre') ? document.getElementById('pNombre').value : '';
-  let tel = document.getElementById('pTel') ? document.getElementById('pTel').value : '';
-  let muni = document.getElementById('pMunicipio') ? document.getElementById('pMunicipio').value : '';
-  let dir = document.getElementById('pDireccion') ? document.getElementById('pDireccion').value : '';
-  let nota = document.getElementById('notaPedido') ? document.getElementById('notaPedido').value : '';
-
+ let nombre = document.getElementById('cliNombre') ? document.getElementById('cliNombre').value : '';
+let tel = document.getElementById('cliTel') ? document.getElementById('cliTel').value : '';
+let muni = document.getElementById('selMunicipio') ? document.getElementById('selMunicipio').value : '';
+let zona = document.getElementById('selZona') ? document.getElementById('selZona').value : '';
+let dir = document.getElementById('dirCompleta') ? document.getElementById('dirCompleta').value : '';
+let pago = document.getElementById('pagoMoneda') ? document.getElementById('pagoMoneda').value : 'USD';
+let entrega = document.getElementById('tipoEntrega') ? document.getElementById('tipoEntrega').value : '';
+let nota = document.getElementById('notaPedido') ? document.getElementById('notaPedido').value : '';
   let detalle = '';
   let total = 0;
   if (typeof carrito !== 'undefined' && carrito.length > 0){
