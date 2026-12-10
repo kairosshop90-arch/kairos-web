@@ -70,7 +70,6 @@ button{width:100%;padding:12px;border:0;border-radius:10px;font-size:16px;font-w
 <div id="cajaRecogida" style="display:none"><p id="infoRecogida" style="text-align:center;font-weight:bold"></p></div>
 <label><b>Nota - Aclara lo que quieras</b></label>
 <textarea id="notaPedido" placeholder="Ej: A las 2 de la tarde, color rosado, llamar antes..."></textarea>
-  <button class="btn" onclick="enviarPedido()">✅ ENVIAR POR WHATSAPP</button>
 <div id="resumenPedido" class="resumen"></div>
 <button class="btn-verde" onclick="finalizarPedido()">✅ FINALIZAR PEDIDO - CREAR VALE</button>
 <p id="msgVale" style="text-align:center"></p>
@@ -215,9 +214,8 @@ document.getElementById('listaRecogida').innerHTML=[...mis].filter(v=>String(v.t
 }catch(e){box.innerHTML='<p class="err">'+e.message+'</p>'}
 }
 window.onload=function(){cambiarEntrega();cargarSliderMonedas()};
-
-  
-  
-  script>
+// Para slider inicial sin login
+async function cargarSliderMonedas(){try{let j=await api({accion:'listar_monedas'});if(j.ok){monedasSlider=j.monedas.filter(m=>m.activa);mostrarSlider()}}catch(e){document.getElementById('textoSliderMonedas').innerText='💵 1 USD = 500 CUP • Toque'}}
+</script>
 </body>
 </html>
