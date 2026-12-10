@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>KAIROS - Tienda</title>
-  <button class="btn" onclick="descargarCatalogo()" style="background:#111; margin-top:10px;">📄 DESCARGAR CATÁLOGO EN PDF</button>
 <style>
 *{box-sizing:border-box}body{font-family:Arial,sans-serif;background:#fff7ed;margin:0;padding:0}
 header{background:#111;color:#fff;padding:14px;text-align:center}
@@ -238,50 +237,8 @@ let nota = document.getElementById('notaPedido') ? document.getElementById('nota
   }
 
  let mensaje = '🧾 VALE KAIROS SHOP\n\nCliente: ' + nombre + '\nTel: ' + tel + '\nMunicipio: ' + muni + '\nZona: ' + zona + '\nDirección: ' + dir + '\nPago: ' + pago + '\nEntrega: ' + entrega + '\n\n' + detalle + '\n\nTotal: $' + total + ' USD\nNota: ' + nota;
-// para descargar catalogo
-function descargarCatalogo(){
-  let ventana = window.open('', '_blank');
-  let html = '<h1 style="text-align:center;">KAIROS-SHOP - CATÁLOGO</h1><p style="text-align:center;">WhatsApp: +1 (570) 217-1840</p><hr>';
-  
-  // Agarramos todos los productos que están en la página
-  let tarjetas = document.querySelectorAll('.producto, .card, .item');
-  if(tarjetas.length === 0){
-    // Si no encuentra tarjetas, usa el carrito de productos que tienes en el código
-    html += '<p>Catálogo KAIROS SHOP - Todos los productos disponibles. Precios en USD.</p>';
-  } else {
-    tarjetas.forEach(t => {
-      html += '<div style="border:1px solid #ccc; padding:10px; margin:10px;">' + t.innerHTML + '</div>';
-    });
-  }
-  html += '<hr><p style="text-align:center;">Gracias por comprar en KAIROS-SHOP</p>';
-  
-  ventana.document.write('<html><head><title>Catálogo KAIROS-SHOP</title></head><body>' + html + '</body></html>');
-  ventana.document.close();
-  setTimeout(()=>{ ventana.print(); }, 500);
-}
 
-function descargarCatalogo(){
-  let ventana = window.open('', '_blank');
-  let html = '<h1 style="text-align:center;">KAIROS-SHOP - CATÁLOGO</h1><p style="text-align:center;">WhatsApp: +1 (570) 217-1840</p><hr>';
-  
-  // Agarramos todos los productos que están en la página
-  let tarjetas = document.querySelectorAll('.producto, .card, .item');
-  if(tarjetas.length === 0){
-    // Si no encuentra tarjetas, usa el carrito de productos que tienes en el código
-    html += '<p>Catálogo KAIROS SHOP - Todos los productos disponibles. Precios en USD.</p>';
-  } else {
-    tarjetas.forEach(t => {
-      html += '<div style="border:1px solid #ccc; padding:10px; margin:10px;">' + t.innerHTML + '</div>';
-    });
-  }
-  html += '<hr><p style="text-align:center;">Gracias por comprar en KAIROS-SHOP</p>';
-  
-  ventana.document.write('<html><head><title>Catálogo KAIROS-SHOP</title></head><body>' + html + '</body></html>');
-  ventana.document.close();
-  setTimeout(()=>{ ventana.print(); }, 500);
-}
 
-  
 </script>
 </body>
 </html>
