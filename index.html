@@ -221,26 +221,29 @@ async function cargarSliderMonedas(){try{let j=await api({accion:'listar_monedas
 
 
 document.getElementById('btnWP').addEventListener('click', function(e){
- let nombre = document.getElementById('cliNombre') ? document.getElementById('cliNombre').value : '';
-let tel = document.getElementById('cliTel') ? document.getElementById('cliTel').value : '';
-let muni = document.getElementById('selMunicipio') ? document.getElementById('selMunicipio').value : '';
-let zona = document.getElementById('selZona') ? document.getElementById('selZona').value : '';
-let dir = document.getElementById('dirCompleta') ? document.getElementById('dirCompleta').value : '';
-let pago = document.getElementById('pagoMoneda') ? document.getElementById('pagoMoneda').value : 'USD';
-let entrega = document.getElementById('tipoEntrega') ? document.getElementById('tipoEntrega').value : '';
-let nota = document.getElementById('notaPedido') ? document.getElementById('notaPedido').value : '';
-  let detalle = '';
-  let total = 0;
-  if (typeof carrito !== 'undefined' && carrito.length > 0){
-    detalle = carrito.map(c => c.cant + 'x ' + c.nombre + ' - $' + (c.precio*c.cant)).join('\n');
-    total = carrito.reduce((a,b)=> a + b.precio*b.cant, 0);
-  } else {
-    detalle = '(Carrito vacío - revisa)';
-  }
+  e.preventDefault();
+  let nombre = document.getElementById('cliNombre').value.trim();
+  let tel = document.getElementById('cliTel').value.trim();
+  let muni = document.getElementById('selMunicipio').value;
+  let zona = document.getElementById('selZona').value;
+  let dir = document.getElementById('dirCompleta').value.trim();
+  let pago = document.getElementById('pagoMoneda').value;
+  let entrega = document.getElementById('tipoEntrega').value;
+  let nota = document.getElementById('notaPedido').value.trim();
 
- let mensaje = '🧾 VALE KAIROS SHOP\n\nCliente: ' + nombre + '\nTel: ' + tel + '\nMunicipio: ' + muni + '\nZona: ' + zona + '\nDirección: ' + dir + '\nPago: ' + pago + '\nEntrega: ' + entrega + '\n\n' + detalle + '\n\nTotal: $' + total + ' USD\nNota: ' + nota;
+  if(!nombre){ alert('⚠️ Te falta el Nombre del cliente en el Carrito'); return; }
+  if(!tel){ alert('⚠️ Te falta el Teléfono'); return; }
+  if(entrega==='mensajeria' && !dir){ alert('⚠️ Te falta la Dirección'); return; }
+  if(!carrito.length){ alert('⚠️ Carrito vacío'); return; }
 
+  let codigo = 'K' + (1000 + Math.floor(Math.random()*9000));
+  let detalle = carrito.map(c => c.cant + 'x ' + c.nombre + ' - $' + (c.precio*c.cant) + ' USD').join('\n');
+  let total = carrito.reduce((a,b)=> a + b.precio*b.cant, 0);
+  let totalCom = carrito.reduce((a,b)=> a + b.cant*(b.comision||0), 0);
 
+  let mensaje = '🧾 VALE KAIROS SHOP - ' + codigo + '\n\nCliente: ' + nombre + '\nTel: ' + tel + '\nMunicipio: ' + muni + '\nZona: ' + zona + '\nDirección: ' + dir + '\nPago: ' + pago + '\nEntrega: ' + entrega + '\n\n' + detalle + '\n\nTotal: $' + total + ' USD\nComisión: ' + totalCom + ' CUP\nNota: ' + nota;
+
+  window.open('https://wa.me/15702171840?text=' + encodeURIComponent(mensaje), '_blank');
 });
 </script>
 </body>
