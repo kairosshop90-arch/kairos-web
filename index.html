@@ -70,8 +70,7 @@ button{width:100%;padding:12px;border:0;border-radius:10px;font-size:16px;font-w
 <div id="cajaRecogida" style="display:none"><p id="infoRecogida" style="text-align:center;font-weight:bold"></p></div>
 <label><b>Nota - Aclara lo que quieras</b></label>
 <textarea id="notaPedido" placeholder="Ej: A las 2 de la tarde, color rosado, llamar antes..."></textarea>
-  <a class="btn" href="https://wa.me/15702171840?text=Hola%20KAIROS-SHOP%20quiero%20hacer%20un%20pedido" target="_blank" style="display:block; text-align:center; text-decoration:none; margin-top:10px;">✅ ENVIAR POR WHATSAPP</a>
-<div id="resumenPedido" class="resumen"></div>
+<a id="btnWP" class="btn" href="https://wa.me/15702171840" target="_blank" style="display:block; text-align:center; text-decoration:none; margin-top:10px;">✅ ENVIAR POR WHATSAPP</a><div id="resumenPedido" class="resumen"></div>
 <button class="btn-verde" onclick="finalizarPedido()">✅ FINALIZAR PEDIDO - CREAR VALE</button>
 <p id="msgVale" style="text-align:center"></p>
 </div>
@@ -217,6 +216,30 @@ document.getElementById('listaRecogida').innerHTML=[...mis].filter(v=>String(v.t
 window.onload=function(){cambiarEntrega();cargarSliderMonedas()};
 // Para slider inicial sin login
 async function cargarSliderMonedas(){try{let j=await api({accion:'listar_monedas'});if(j.ok){monedasSlider=j.monedas.filter(m=>m.activa);mostrarSlider()}}catch(e){document.getElementById('textoSliderMonedas').innerText='💵 1 USD = 500 CUP • Toque'}}
+
+
+document.getElementById('btnWP').addEventListener('click', function(e){
+  let nombre = document.getElementById('pNombre') ? document.getElementById('pNombre').value : '';
+  let tel = document.getElementById('pTel') ? document.getElementById('pTel').value : '';
+  let muni = document.getElementById('pMunicipio') ? document.getElementById('pMunicipio').value : '';
+  let dir = document.getElementById('pDireccion') ? document.getElementById('pDireccion').value : '';
+  let nota = document.getElementById('notaPedido') ? document.getElementById('notaPedido').value : '';
+
+  let detalle = '';
+  let total = 0;
+  if (typeof carrito !== 'undefined' && carrito.length > 0){
+    detalle = carrito.map(c => c.cant + 'x ' + c.nombre + ' - $' + (c.precio*c.cant)).join('\n');
+    total = carrito.reduce((a,b)=> a + b.precio*b.cant, 0);
+  } else {
+    detalle = '(Carrito vacío - revisa)';
+  }
+
+  let mensaje = '🧾 VALE KAIROS SHOP\n\nCliente: ' + nombre + '\nTel: ' + tel + '\nMunicipio: ' + muni + '\nDirección: ' + dir + '\n\n' + detalle + '\n\nTotal: $' + total + ' USD\nNota: ' + nota;
+  this.href = 'https://wa.me/15702171840?text=' + encodeURIComponent(mensaje);
+});
+
+
+
 </script>
 </body>
 </html>
