@@ -68,6 +68,7 @@ body{background:#f2f2f2;display:flex;justify-content:center}
 <label>Carné de Identidad</label><input id="v-carnet" placeholder="Ej: 90010112345">
 <label>Número del cliente</label><input id="v-numero" placeholder="Ej: 5351234567">
 <label>Dirección completa</label><input id="v-direccion" placeholder="Calle, #, entre..., Municipio">
+  <div id="direccion-auto" style="background:#e8f5e9;padding:10px;border-radius:8px;margin:5px 0;font-weight:bold;display:none"></div>
 <label>Tipo de Vale</label><select id="v-tipo"><option>MENSAJERIA</option><option>LOCAL</option></select>
 <label>Mensajería (si es Mensajería)</label><select id="v-mensajeria"><option value="0">Selecciona lugar...</option></select>
 <label>¿Cómo va a pagar?</label><select id="v-moneda" onchange="calcularTotal()"><option value="USD">USD</option><option value="CUP">Moneda Nacional (CUP)</option></select>
