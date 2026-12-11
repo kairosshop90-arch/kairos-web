@@ -126,10 +126,11 @@ async function loginHuella(){
   try{
     let desafio=new Uint8Array(32); window.crypto.getRandomValues(desafio);
     await navigator.credentials.get({publicKey:{challenge:desafio,rpId:location.hostname,allowCredentials:[{id:aB64(id),type:'public-key',transports:['internal']}],userVerification:'required',timeout:60000}});
+    alert('Huella aceptada ✅ Entrando...');
     document.getElementById('l-tel').value=tel;
     document.getElementById('l-pass').value=pass;
-    login();
-  }catch(e){ alert('Huella no reconocida. Vuelve a registrarla.'); }
+    setTimeout(()=>{ login(); }, 300);
+  }catch(e){ alert('Huella cancelada o no reconocida'); }
 }
 function setRol(r){ rolElegido=r; document.getElementById('b-g').classList.toggle('activo',r==='GESTOR'); document.getElementById('b-a').classList.toggle('activo',r==='ADMINISTRADOR'); }
 async function post(d){ let r=await fetch(URL_SHEET,{method:'POST',body:JSON.stringify(d)}); return await r.json(); }
