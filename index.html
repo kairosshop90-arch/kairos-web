@@ -312,6 +312,14 @@ document.getElementById('btnWP').addEventListener('click', function(e){
   let mensaje='🧾 VALE KAIROS SHOP - '+codigo+'\n\nCliente: '+nombre+'\nTel: '+tel+'\nMunicipio: '+muni+'\nZona: '+zona+'\nDirección: '+dir+'\nPago: '+pago+'\nEntrega: '+entrega+'\n\n'+detalle+'\n\nTotal productos: $'+total+' USD\nMensajería: '+mens+' CUP\nTotal a pagar en CUP con mensajería: '+totalConMensajeriaCUP.toLocaleString()+' CUP\nComisión: '+totalCom+' CUP\nNota: '+nota;
   window.open('https://wa.me/15702171840?text='+encodeURIComponent(mensaje),'_blank');
 });
+
+  function irMisVales(){
+  document.querySelectorAll('div[id^="sec"]').forEach(d=>d.style.display='none');
+  let s=document.getElementById('secMisvales');
+  if(s) s.style.display='block';
+  window.scrollTo(0,0);
+  cargarMisVales();
+}
 </script>
 </body>
 </html>
