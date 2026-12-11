@@ -313,13 +313,7 @@ document.getElementById('btnWP').addEventListener('click', function(e){
   window.open('https://wa.me/15702171840?text='+encodeURIComponent(mensaje),'_blank');
 });
 
-  function irMisVales(){
-  document.querySelectorAll('div[id^="sec"]').forEach(d=>d.style.display='none');
-  let s=document.getElementById('secMisvales');
-  if(s) s.style.display='block';
-  window.scrollTo(0,0);
-  cargarMisVales();
-}
+  
 
 function esc(t){ return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 
