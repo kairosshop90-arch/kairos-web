@@ -3,176 +3,303 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KAIROS SHOP</title>
+<title>KAIROS - Tienda</title>
 <style>
-body{font-family:Arial,sans-serif;margin:0;padding:0;background:#f5f5f5}
-header{background:#111;color:white;padding:15px;text-align:center}
-header h1{margin:0}
-#textoSliderMonedas{background:#25D366;color:white;padding:8px;text-align:center;font-weight:bold}
-nav{display:flex;gap:8px;justify-content:center;padding:10px;background:white;flex-wrap:wrap}
-nav button{padding:10px 14px;border:none;border-radius:8px;background:#111;color:white;font-weight:bold;cursor:pointer}
-nav button.azul{background:#007bff}
-section{padding:12px;max-width:900px;margin:auto}
-.card{background:white;border-radius:12px;padding:12px;margin:10px 0;box-shadow:0 2px 6px rgba(0,0,0,.08)}
-input,select,textarea{width:100%;padding:10px;margin:6px 0;border:1px solid #ddd;border-radius:8px;box-sizing:border-box}
-.btn{padding:11px;border:none;border-radius:8px;font-weight:bold;cursor:pointer;width:100%}
-.btn-verde{background:#25D366;color:white}
-.btn-negro{background:#111;color:white}
-.btn-azul{background:#007bff;color:white}
-.vale{border:1px solid #ddd;border-radius:10px;padding:10px;margin:8px 0;background:white}
-.filtros{background:#f8f8f8;padding:10px;border-radius:10px;margin-bottom:10px}
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;background:#fff7ed;margin:0;padding:0}
+header{background:#111;color:#fff;padding:14px;text-align:center}
+header h1{margin:0;font-size:26px;letter-spacing:2px}header p{margin:4px 0 0;color:#fbbf24;font-size:13px}
+#sliderMonedas{background:#ea580c;color:#fff;text-align:center;padding:10px;font-weight:bold;font-size:16px}
+.caja{background:#fff;border-radius:14px;padding:14px;max-width:720px;margin:12px auto;box-shadow:0 2px 10px rgba(0,0,0,.1)}
+input,select,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:10px;font-size:16px}
+button{width:100%;padding:12px;border:0;border-radius:10px;font-size:16px;font-weight:bold;cursor:pointer;background:#111;color:#fff;margin:6px 0}
+.btn-verde{background:#16a34a}.btn-gris{background:#6b7280}.btn-azul{background:#2563eb}.btn-naranja{background:#ea580c}.btn-rojo{background:#dc2626}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}.tabs button{flex:1;min-width:90px;padding:10px;font-size:14px}
+.tab-activo{outline:3px solid #111}
+.prod{border:2px solid #eee;border-radius:14px;padding:12px;margin:10px 0;background:#fff}
+.prod-img{width:100%;max-height:200px;object-fit:cover;border-radius:10px}
+.etiqueta{background:#111;color:#fff;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold}
+.etiqueta-2{background:#2563eb}.etiqueta-3{background:#16a34a}
+.vale{border:1px solid #eee;border-left:5px solid #111;border-radius:12px;padding:12px;margin:10px 0;background:#fffaf0}
+#panelTienda{display:none}.ok{color:green;text-align:center}.err{color:red;text-align:center}small{color:#666}
+.cant{display:flex;gap:6px;align-items:center}.cant button{width:40px;padding:8px}
+.resumen{background:#f0fdf4;border:2px solid #16a34a;border-radius:12px;padding:12px;margin:10px 0}
 </style>
 </head>
 <body>
 
+  <button onclick="irMisVales()" style="width:100%;padding:12px;background:#2563eb;color:white;border:none;border-radius:10px;font-weight:bold;margin:5px 0">🧾 MIS VALES - VER TODOS</button>
 <header>
-<h1>🛍️ KAIROS SHOP</h1>
-<p>Tienda - La Habana</p>
+<h1>KAIROS-SHOP</h1>
+<p>Tienda • Mensajería • Recogida</p>
 </header>
-<div id="textoSliderMonedas">💵 1 USD = 970 CUP • Toque</div>
+<div id="sliderMonedas"><span id="textoSliderMonedas">💵 1 USD = 500 CUP • Toque</span></div>
 
-<nav>
-<button onclick="irSeccion('secTienda')">🏪 Tienda</button>
-<button onclick="irSeccion('secCarrito')">🛒 Carrito (<span id="numCarrito">0</span>)</button>
-<button class="azul" onclick="irMisVales()">🧾 MIS VALES - VER TODOS</button>
-</nav>
+<div id="panelLogin" class="caja">
+<h2 style="text-align:center;">🔐 Entrar a KAIROS-SHOP</h2>
+<input id="regNombre" placeholder="Nombre">
+<input id="regTel" placeholder="Teléfono">
+<input id="regPass" type="password" placeholder="Contraseña">
+<p id="msgLogin"></p>
+<button class="btn-verde" onclick="hacerLogin()">✅ ENTRAR</button>
+<button class="btn-azul" onclick="registrarse()">📝 REGISTRARSE</button>
+</div>
 
-<div id="secTienda">
-<section>
-<h3>Productos</h3>
-<div id="listaProductos"><p style="text-align:center">Cargando productos...</p></div>
-</section>
+<div id="panelTienda" class="caja">
+<p id="bienvenida"></p>
+  <div style="background:#fef3c7;border:2px solid #f59e0b;border-radius:12px;padding:10px;margin:10px 0">
+<b>💵 VALOR DEL USD HOY (Toque manual)</b><br>
+<small>Si lo dejas vacío usa el automático de Google. Si pones un número, ese manda.</small>
+<div style="display:flex;gap:6px;margin-top:6px">
+<input id="toqueManual" type="number" placeholder="Ej: 500" style="flex:1;margin:0">
+<button onclick="guardarToqueManual()" class="btn-naranja" style="width:120px;margin:0">💾 GUARDAR</button>
+<button onclick="quitarToqueManual()" class="btn-gris" style="width:120px;margin:0">🔄 AUTO</button>
+</div>
+<p id="infoToque" style="margin:6px 0 0;text-align:center;font-weight:bold">Toque actual: 500 CUP</p>
+</div>
+<button class="btn-rojo" onclick="salir()">🚪 Salir</button>
+<div class="tabs">
+<button id="tabCatalogo" onclick="verTabTienda('catalogo')">🛍️ Catálogo</button>
+<button id="tabCarrito" onclick="verTabTienda('carrito')">🛒 Carrito (<span id="numCarrito">0</span>)</button>
+<button id="tabMensajeria" onclick="verTabTienda('mensajeria')">🛵 Mensajería</button>
+<button id="tabRecogida" onclick="verTabTienda('recogida')">🏠 Recogida</button>
+<button id="tabMisVales" onclick="verTabTienda('misvales')">🧾 Mis Vales</button>
+</div>
+
+<div id="secCatalogo">
+<h3>🛍️ Catálogo</h3>
+<div>
+<button class="btn-gris" onclick="filtrarAlm('todos')">Todos</button>
+<button class="btn-azul" onclick="filtrarAlm('Almacén 1')">Almacén 1</button>
+<button class="btn-azul" onclick="filtrarAlm('Almacén 2')">Almacén 2</button>
+<button class="btn-verde" onclick="filtrarAlm('Almacén 3')">Almacén 3</button>
+</div>
+<button class="btn-gris" onclick="cargarProductos()">🔄 Actualizar productos</button>
+<div id="listaProductos"></div>
 </div>
 
 <div id="secCarrito" style="display:none">
-<section>
-<h3>🛒 Carrito</h3>
-<div id="listaCarrito"></div>
-<input id="cliNombre" placeholder="Nombre del cliente *">
-<input id="cliTel" placeholder="Teléfono *">
-<select id="selMunicipio">
-<option value="">Municipio</option>
-<option>Plaza de la Revolución</option>
-<option>Centro Habana</option>
-<option>Habana Vieja</option>
-<option>Diez de Octubre</option>
-<option>Cerro</option>
-<option>Marianao</option>
-<option>La Lisa</option>
-<option>Playa</option>
-<option>Arroyo Naranjo</option>
-<option>Boyeros</option>
-<option>Regla</option>
-<option>Guanabacoa</option>
-<option>San Miguel del Padrón</option>
-<option>Cotorro</option>
-<option>Habana del Este</option>
-</select>
-<input id="selZona" placeholder="Zona / Reparto">
-<input id="dirCompleta" placeholder="Dirección completa (si es mensajería)">
-<select id="pagoMoneda">
-<option value="USD">Pago: USD</option>
-<option value="CUP">Pago: CUP</option>
-<option value="MLC">Pago: MLC</option>
-</select>
-<select id="tipoEntrega">
-<option value="recogida">🏠 Recogida</option>
-<option value="mensajeria">🛵 Mensajería</option>
-</select>
-<textarea id="notaPedido" placeholder="Nota del pedido"></textarea>
-<button id="btnWP" class="btn btn-verde">📲 Enviar Vale por WhatsApp</button>
-</section>
+<h3>🛒 Carrito</h3><div id="listaCarrito"></div>
+<h3>🧾 Finalizar Pedido</h3>
+<input id="cliNombre" placeholder="Nombre del cliente">
+<input id="cliTel" placeholder="Teléfono del cliente">
+<label><b>¿Cómo va a pagar?</b></label>
+<select id="pagoMoneda" onchange="recalcular()"><option value="USD">USD - Dólar</option><option value="CUP">CUP - Moneda Nacional</option><option value="MLC">MLC</option><option value="EUR">EUR - Euro</option></select>
+<label><b>¿Cómo lo recibe?</b></label>
+<select id="tipoEntrega" onchange="cambiarEntrega();recalcular()"><option value="mensajeria">🛵 Mensajería</option><option value="recogida">🏠 Recogida</option></select>
+<div id="cajaMensajeria">
+<label><b>Municipio</b></label><select id="selMunicipio" onchange="cargarZonas();recalcular()"></select>
+<label><b>Zona / Reparto</b></label><select id="selZona" onchange="recalcular()"></select>
+<input id="dirCompleta" placeholder="Dirección completa: Ej: San Juan #14 entre 15 y 40">
+<p id="infoMensajeria" style="text-align:center"></p>
+</div>
+<div id="cajaRecogida" style="display:none"><p id="infoRecogida" style="text-align:center;font-weight:bold"></p></div>
+<label><b>Nota - Aclara lo que quieras</b></label>
+<textarea id="notaPedido" placeholder="Ej: A las 2 de la tarde, color rosado, llamar antes..."></textarea>
+<a id="btnWP" class="btn" href="https://wa.me/15702171840" target="_blank" style="display:block;text-align:center;text-decoration:none;margin-top:10px;background:#16a34a;color:#fff;padding:12px;border-radius:10px;font-weight:bold;">✅ ENVIAR POR WHATSAPP</a>
+<div id="resumenPedido" class="resumen"></div>
+<button class="btn-verde" onclick="finalizarPedido()">✅ FINALIZAR PEDIDO - GUARDAR VALE</button>
+<p id="msgVale"></p>
 </div>
 
+<div id="secMensajeria" style="display:none"><h3>🛵 Mensajería</h3><div id="listaMensajeria"></div></div>
+<div id="secRecogida" style="display:none"><h3>🏠 Recogida</h3><div id="listaRecogida"></div></div>
 <div id="secMisvales" style="display:none">
-<section>
-<h3>🧾 Mis Vales</h3>
-<div class="filtros">
-<label>Fecha: <input type="date" id="filtroFecha"></label>
-<label>Gestor: <select id="filtroGestor"><option value="">Todos los gestores</option></select></label>
-<button onclick="aplicarFiltrosVales()" class="btn btn-azul" style="margin-top:8px">🔍 Filtrar</button>
-<button onclick="limpiarFiltrosVales()" class="btn btn-negro" style="margin-top:6px">♻️ Ver todos</button>
-<button onclick="restaurarValesBorrados()" class="btn" style="margin-top:6px;background:#ff9800;color:white">👁️ Restaurar vales borrados de vista</button>
-<br><br>
-<b>Total Comisiones filtradas: <span id="totalComisionesVales">0</span> CUP</b><br>
-<b>Total Ventas filtradas: <span id="totalVentasVales">0</span></b><br>
-<small>El borrar solo oculta en esta vista. En el Sheet sigue guardado.</small>
+  <h3>🧾 Mis Vales</h3>
+  <div style="background:#f8f8f8;padding:10px;border-radius:10px;margin-bottom:10px">
+    <label>Fecha: <input type="date" id="filtroFecha"></label>
+    <label>Gestor: <select id="filtroGestor"><option value="">Todos los gestores</option></select></label>
+    <button onclick="aplicarFiltrosVales()">🔍 Filtrar</button>
+    <button onclick="limpiarFiltrosVales()">♻️ Ver todos</button>
+    <br><br>
+    <b>Total Comisiones filtradas: <span id="totalComisionesVales">0</span> CUP</b><br>
+    <b>Total Ventas filtradas: <span id="totalVentasVales">0</span></b>
+  </div>
+  <div id="listaMisVales"></div>
 </div>
-<div id="listaMisVales"></div>
-</section>
-</div>
-
+//
 <script>
-// ✅ ENLACE NUEVO - EL QUE ME MANDASTE
-const URL_SHEET="https://script.google.com/macros/s/AKfycbyxJ0kKdoCtA1EL0IasiFtYubAn-0LKD0H3vjZnagCKgg5bsBce8vGxZfbFEHlaQWtx6w/exec";
-let usuarioActual=null, productos=[], filtroAlmActual='todos', carrito=[], monedas={USD:970,CUP:1,MLC:970,EUR:1000}, toqueUSD=970;
+const URL_SHEET="https://script.google.com/macros/s/AKfycbzBtAaMPr5R7qaPC-EoNIlD9jigmPt1snb5iddt4GmusQ_dQ2HhWlYTBcIP_OOzFwcIQQ/exec";
+let usuarioActual=null, productos=[], filtroAlmActual='todos', carrito=[], monedas={USD:500,CUP:1,MLC:500,EUR:550}, toqueUSD=500;
 let comisionesProd={}, monedasSlider=[], idxSlider=0, cantTemp={};
-let todosLosVales=[], valesBorradosLocal=JSON.parse(localStorage.getItem('valesBorradosLocal')||'[]');
+const MENSAJERIA=[
+{m:'San Miguel del Padrón',z:'San Miguel',p:1000},
+{m:'San Miguel del Padrón',z:'San Miguel - Lugares entrincados',p:1500},
+{m:'Guanabacoa',z:'Todo Vía Blanca, D’Beche, Reparto Mañana y Centro Guanabacoa',p:2000},
+{m:'Guanabacoa',z:'Roble, Jata, Mikito, Naranjo',p:2500},
+{m:'Guanabacoa',z:'Puente de Santa Fe',p:3000},
+{m:'Guanabacoa',z:'Barreras, Minas',p:4000},
+{m:'Guanabacoa',z:'Campo Florido',p:5000},
+{m:'Regla',z:'Regla',p:2000},
+{m:'Regla',z:'Casa Blanca',p:2500},
+{m:'Regla',z:'Bahía',p:2500},
+{m:'Habana del Este',z:'Cojímar y Villa Panamericana',p:2500},
+{m:'Habana del Este',z:'Alamar',p:2500},
+{m:'Habana del Este',z:'Alamar - Zona 17, 18 y Micro X (por calle ancha, lo último)',p:3000},
+{m:'Habana del Este',z:'Camilo',p:2500},
+{m:'Cotorro',z:'Cotorro hasta el Centro',p:2500},
+{m:'Cotorro',z:'Cotorro del Centro hasta Paradero',p:3000},
+{m:'Cotorro',z:'Santa María del Rosario, Al Berro, Loma de Tierra',p:3500},
+{m:'Cotorro',z:'Cuatro Caminos (Cotorro)',p:4000},
+{m:'Diez de Octubre',z:'Víboras, Mónaco, Santo Suárez, Sevillano',p:2000},
+{m:'Diez de Octubre',z:'Lawton',p:2000},
+{m:'Arroyo Naranjo',z:'Mantilla, Párraga, Palma',p:2500},
+{m:'Arroyo Naranjo',z:'Puente de Calabazar',p:3000},
+{m:'Arroyo Naranjo',z:'Reparto Eléctrico',p:2500},
+{m:'Arroyo Naranjo',z:'Managua',p:4000},
+{m:'Arroyo Naranjo',z:'Las Guásimas',p:3500},
+{m:'Centro Habana',z:'Centro Habana',p:2000},
+{m:'La Habana Vieja',z:'Habana Vieja',p:2000},
+{m:'Cerro',z:'Cerro',p:2000},
+{m:'Cerro',z:'Casino Deportivo, Ayestarán, Boyeros y Camagüey',p:2500},
+{m:'Plaza de la Revolución',z:'Vedado',p:2000},
+{m:'Plaza de la Revolución',z:'Plaza',p:2000},
+{m:'Playa',z:'Playa antes del Paradero',p:3000},
+{m:'Playa',z:'Playa después del Paradero',p:3500},
+{m:'Playa',z:'Jaimanitas',p:4000},
+{m:'Playa',z:'Santa Fe Playa',p:4500},
+{m:'Marianao',z:'Marianao',p:3500},
+{m:'La Lisa',z:'La Lisa hasta calle 222',p:3500},
+{m:'La Lisa',z:'La Lisa después de calle 222',p:4000},
+{m:'La Lisa',z:'Altura de La Lisa',p:3500},
+{m:'La Lisa',z:'Punta Brava',p:5000},
+{m:'La Lisa',z:'Valle Grande',p:5000},
+{m:'La Lisa',z:'Arroyo Arena',p:4500},
+{m:'La Lisa',z:'San Agustín',p:4000},
+{m:'Habana del Este',z:'Guanabo',p:6000},
+{m:'Boyeros',z:'Cien y Aldabó',p:3000},
+{m:'Boyeros',z:'Alta Habana',p:3000},
+{m:'Boyeros',z:'Boyeros - Todos los demás lugares menos Alta Habana',p:4000},
+{m:'Boyeros',z:'Santiago de las Vegas',p:4500},
+{m:'Boyeros',z:'Wajay',p:5000},
+{m:'Boyeros',z:'El Chico',p:5000},
+{m:'Fuera de La Habana',z:'Fuera de La Habana - Siempre preguntar (Güira, San Antonio, etc.)',p:0}
+];
+const DIRECCION_RECOGIDA={'Almacén 1':'Calle 1ra / 2da y 4ta #23306 Altura del mirador, San Miguel del Padrón','Almacén 2':'Calle 2da #18532 entre E y D, Luyano Moderno, San Miguel del Padrón','Almacén 3':'Pendiente - Preguntar al Admin'};
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+async function api(d){let r=await fetch(URL_SHEET,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(d)});let t=await r.text();if(t.trim().startsWith('<'))throw new Error('Google devolvió HTML. Implementar > Nueva implementación > Cualquier persona');try{return JSON.parse(t)}catch(e){throw new Error('No es JSON: '+t.substring(0,200))}}
+async function registrarse(){let n=document.getElementById('regNombre').value.trim(),tel=document.getElementById('regTel').value.trim(),p=document.getElementById('regPass').value.trim(),m=document.getElementById('msgLogin');if(!n||!tel||!p){m.innerHTML='<span class="err">Pon nombre, teléfono y contraseña</span>';return}try{let j=await api({accion:'registrar',nombre:n,telefono:tel,pass:p,rol:'GESTOR',comision:'0'});if(!j.ok){m.innerHTML='<span class="err">'+j.msg+'</span>';return}m.innerHTML='<span class="ok">✅ '+j.msg+'</span>';if(j.aprobado=='si')entrar(n,tel,'GESTOR','0')}catch(e){m.innerHTML='<span class="err">'+e.message+'</span>'}}
+async function hacerLogin(){let tel=document.getElementById('regTel').value.trim(),p=document.getElementById('regPass').value.trim(),m=document.getElementById('msgLogin');try{let j=await api({accion:'login',telefono:tel,pass:p});if(!j.ok){m.innerHTML='<span class="err">'+j.msg+'</span>';return}entrar(j.nombre||'',tel,j.rol||'GESTOR',j.comision||'0')}catch(e){m.innerHTML='<span class="err">'+e.message+'</span>'}}
+function entrar(n,tel,rol,com){usuarioActual={nombre:n,telefono:tel,rol:rol,comision:com};let pL=document.getElementById('panelLogin');let pT=document.getElementById('panelTienda');if(pL)pL.style.display='none';if(pT)pT.style.display='block';let bien=document.getElementById('bienvenida');if(bien)bien.innerHTML='👋 Hola <b>'+esc(n||tel)+'</b> - '+esc(rol);if(document.getElementById('selMunicipio'))iniciarMunicipios();cargarProductos();cargarMonedas();cargarMisVales();verTabTienda('catalogo')}
+function salir(){usuarioActual=null;let pT=document.getElementById('panelTienda');let pL=document.getElementById('panelLogin');if(pT)pT.style.display='none';if(pL)pL.style.display='block'}
+function verTabTienda(c){['catalogo','carrito','mensajeria','recogida','misvales'].forEach(x=>{let el=document.getElementById('sec'+x.charAt(0).toUpperCase()+x.slice(1));if(el)el.style.display=c===x?'block':'none'});['tabCatalogo','tabCarrito','tabMensajeria','tabRecogida','tabMisVales'].forEach(id=>{let el=document.getElementById(id);if(el)el.classList.remove('tab-activo')});let mapa={catalogo:'tabCatalogo',carrito:'tabCarrito',mensajeria:'tabMensajeria',recogida:'tabRecogida',misvales:'tabMisVales'};let tab=document.getElementById(mapa[c]);if(tab)tab.classList.add('tab-activo');if(c==='carrito')mostrarCarrito();if(c==='mensajeria'||c==='recogida'||c==='misvales')cargarMisVales()}
+async function cargarMonedas(){try{let j=await api({accion:'listar_monedas'});if(j.ok&&j.monedas&&j.monedas.length){let auto={};j.monedas.forEach(m=>{if(m.activa)auto[m.moneda]=parseFloat(m.cambio)||1});if(toqueManual){monedas=auto;monedas.USD=toqueManual;toqueUSD=toqueManual;}else{monedas=auto;if(monedas.USD)toqueUSD=monedas.USD;}monedasSlider=j.monedas.filter(m=>m.activa);mostrarSlider();actualizarInfoToque();recalcular()}}catch(e){actualizarInfoToque();}}function mostrarSlider(){if(!monedasSlider.length)return;let m=monedasSlider[idxSlider%monedasSlider.length];let el=document.getElementById('textoSliderMonedas');if(el)el.innerText='💵 1 '+m.moneda+' = '+m.cambio+' CUP  •  Toque actualizado';idxSlider++}
+setInterval(mostrarSlider,4000);
+async function cargarProductos(){let box=document.getElementById('listaProductos');if(!box)return;box.innerHTML='<p style="text-align:center">Cargando...</p>';try{let j=await api({accion:'listar_productos'});if(!j.ok)throw new Error(j.msg);productos=j.productos||[];try{let jc=await api({accion:'listar_comisiones_prod'});if(jc.ok){comisionesProd={};(jc.comisiones||[]).forEach(c=>comisionesProd[c.producto]=parseFloat(c.comision)||0)}}catch(e){}mostrarProductos()}catch(e){box.innerHTML='<p class="err">'+e.message+'</p>'}}
+function filtrarAlm(a){filtroAlmActual=a;mostrarProductos()}
+function mostrarProductos(){let box=document.getElementById('listaProductos');if(!box)return;let lista=productos.filter(p=>filtroAlmActual==='todos'||p.almacen===filtroAlmActual);if(!lista.length){box.innerHTML='<p style="text-align:center">No hay productos en '+filtroAlmActual+'</p>';return}box.innerHTML=lista.map(p=>{let foto='';if(p.foto){if(String(p.foto).startsWith('http'))foto=`<img class="prod-img" src="${esc(p.foto)}" onerror="this.style.display='none'">`;else if(String(p.foto).startsWith('data:image'))foto=`<img class="prod-img" src="${p.foto}">`}let num=String(p.almacen||'Almacén 1').replace('Almacén ','').trim();let cl=num==='2'?'etiqueta-2':num==='3'?'etiqueta-3':'';let com=comisionesProd[p.nombre]||0;return `<div class="prod">${foto}<b>${esc(p.nombre||'')}</b>Precio: <b>${p.precio||0} USD</b> • Comisión: <b>${com} CUP</b><br><span class="etiqueta ${cl}">${esc(p.almacen||'Almacén 1')}</span>${p.caracteristicas?`<p>${esc(p.caracteristicas)}</p>`:''}<div class="cant"><button onclick="agregarCarrito(${p.fila},-1)">-</button><span id="cant-${p.fila}">1</span><button onclick="agregarCarrito(${p.fila},1)">+</button><button class="btn-verde" onclick="agregarCarrito(${p.fila},0)">🛒 AÑADIR AL CARRITO</button></div></div>`}).join('')}
+function agregarCarrito(fila,delta){if(delta!==0){cantTemp[fila]=Math.max(1,(cantTemp[fila]||1)+delta);let el=document.getElementById('cant-'+fila);if(el)el.innerText=cantTemp[fila];return}let p=productos.find(x=>x.fila===fila);if(!p)return;let cant=cantTemp[fila]||1;let ex=carrito.find(x=>x.fila===fila);if(ex)ex.cant+=cant;else carrito.push({fila:p.fila,nombre:p.nombre,precio:parseFloat(p.precio)||0,almacen:p.almacen||'Almacén 1',cant:cant,comision:comisionesProd[p.nombre]||0});document.getElementById('numCarrito').innerText=carrito.reduce((a,b)=>a+b.cant,0);mostrarCarrito();verTabTienda('carrito')}
+function quitarCarrito(fila){carrito=carrito.filter(x=>x.fila!==fila);document.getElementById('numCarrito').innerText=carrito.reduce((a,b)=>a+b.cant,0);mostrarCarrito()}
+function mostrarCarrito(){let box=document.getElementById('listaCarrito');if(!box)return;if(!carrito.length){box.innerHTML='<p style="text-align:center">Carrito vacío. Toca un producto y dale a Añadir al Carrito.</p>';recalcular();return}box.innerHTML=carrito.map(i=>`<div class="vale"><b>${esc(i.nombre)}</b> - ${esc(i.almacen)}<br>Precio: ${i.precio} USD x ${i.cant} = <b>${i.precio*i.cant} USD</b><br>Comisión: ${i.comision} x ${i.cant} = <b>${i.comision*i.cant} CUP</b><br><button class="btn-rojo" onclick="quitarCarrito(${i.fila})">❌ Quitar</button></div>`).join('');recalcular()}
+function iniciarMunicipios(){let sel=document.getElementById('selMunicipio');if(!sel)return;let mun=[...new Set(MENSAJERIA.map(x=>x.m))];sel.innerHTML=mun.map(m=>`<option value="${esc(m)}">${esc(m)}</option>`).join('');cargarZonas()}
+function cargarZonas(){let selM=document.getElementById('selMunicipio');let selZ=document.getElementById('selZona');if(!selM||!selZ)return;let m=selM.value;let zonas=MENSAJERIA.filter(x=>x.m===m);selZ.innerHTML=zonas.map(z=>`<option value="${esc(z.z)}" data-precio="${z.p}">${esc(z.z)} - ${z.p} CUP</option>`).join('');actualizarPrecioMensajeria();recalcular()}
+function cambiarEntrega(){let sel=document.getElementById('tipoEntrega');if(!sel)return;let v=sel.value;let cajaM=document.getElementById('cajaMensajeria');let cajaR=document.getElementById('cajaRecogida');if(cajaM)cajaM.style.display=v==='mensajeria'?'block':'none';if(cajaR)cajaR.style.display=v==='recogida'?'block':'none';if(v==='recogida'){let info=document.getElementById('infoRecogida');if(info){let alms=[...new Set(carrito.map(c=>c.almacen))];let txt=alms.map(a=>a+': '+(DIRECCION_RECOGIDA[a]||'Preguntar')).join('<br>');info.innerHTML='📍 Recoger en:<br>'+txt}}actualizarPrecioMensajeria();}
 
-async function api(obj){
-  let r=await fetch(URL_SHEET,{method:'POST',body:JSON.stringify(obj)});
-  return await r.json();
+  let toqueManual=null;
+function guardarToqueManual(){
+  let v=document.getElementById('toqueManual').value;
+  let num=parseFloat(v);
+  if(!num||num<=0){alert('Pon un número válido, ej: 500');return;}
+  toqueManual=num;
+  monedas.USD=num;
+  toqueUSD=num;
+  actualizarInfoToque();
+  recalcular();
+  alert('✅ Toque manual guardado: 1 USD = '+num+' CUP\nAlmacén 1 usará '+(num+5)+' | Almacén 2 usará '+(num+10));
 }
-function esc(t){ return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
-
-function irSeccion(id){
-  document.querySelectorAll('div[id^="sec"]').forEach(d=>d.style.display='none');
-  let s=document.getElementById(id);
-  if(s) s.style.display='block';
-  window.scrollTo(0,0);
+function quitarToqueManual(){
+  toqueManual=null;
+  document.getElementById('toqueManual').value='';
+  cargarMonedas();
+  alert('🔄 Vuelto a Toque automático');
 }
-function irMisVales(){
-  document.querySelectorAll('div[id^="sec"]').forEach(d=>d.style.display='none');
-  let s=document.getElementById('secMisvales');
-  if(s) s.style.display='block';
-  window.scrollTo(0,0);
-  cargarMisVales();
+function actualizarInfoToque(){
+  let el=document.getElementById('infoToque');
+  if(!el) return;
+  let t=monedas.USD||toqueUSD||500;
+  el.innerHTML='Toque actual: <b>'+t+' CUP</b> '+(toqueManual?' (MANUAL)':' (AUTO)')+' | Alm 1: '+(t+5)+' | Alm 2: '+(t+10);
 }
-
-// SLIDER MONEDAS - YA LEE "Cambio" DE TU HOJA
-async function cargarSliderMonedas(){
+  
+  
+  
+  function extraPorAlmacen(almacen){
+  let a=String(almacen||'').toLowerCase();
+  if(a.includes('1')) return 5;
+  if(a.includes('2')) return 10;
+  return 0;
+}
+function precioProductoCUP(producto){
+  let toque=monedas.USD||toqueUSD||500;
+  let extra=extraPorAlmacen(producto.almacen);
+  return (parseFloat(producto.precio)||0)*(toque+extra);
+}
+  
+  function precioMensajeriaBase(){let sel=document.getElementById('selZona');if(!sel||!sel.options.length)return 0;return parseFloat(sel.options[sel.selectedIndex].dataset.precio)||0}
+function calcularMensajeriaFinal(){
+  let base=precioMensajeriaBase();
+  if(!base) return {total:0,base:0,extra:0,motivo:''};
+  let zonaTxt=(document.getElementById('selZona')?document.getElementById('selZona').value:'').toLowerCase();
+  if(zonaTxt.includes('fuera de la habana')) return {total:0,base:0,extra:0,motivo:'FUERA'};
+  let totalCant=carrito.reduce((a,b)=>a+b.cant,0);
+  let nombres=carrito.map(c=>c.nombre.toLowerCase()).join(' ');
+  let esNevera=nombres.includes('nevera')||nombres.includes('refriger');
+  let esExhibidora=nombres.includes('exhibidora')||nombres.includes('vitrina');
+  let esFrio=nombres.includes('frio')||nombres.includes('frío')||nombres.includes('freezer')||nombres.includes('congel');
+  let esEquipoGrande=nombres.includes('grande')||nombres.includes('split')||nombres.includes('lavadora')||nombres.includes('cocina');
+  let final=base, extra=0, motivo='';
+  if(totalCant>=3||esEquipoGrande){final=base*2;motivo=' (DOBLE: 3 o más equipos / equipo grande)';}
+  if(esNevera){final=base*2;extra=500;motivo=' (DOBLE + 500: Nevera 11/16 pies)';}
+  if(esExhibidora){final=base*2;extra=1000;motivo=' (DOBLE + 1000: Exhibidora - mucho cristal)';}
+  if(esFrio){extra=extra+800;motivo+=' (+800: Frío 15 pies+)';}
+  return {total:final+extra,base:base,extra:extra,motivo:motivo};
+}
+function actualizarPrecioMensajeria(){let info=document.getElementById('infoMensajeria');if(!info)return;let entrega=document.getElementById('tipoEntrega')?document.getElementById('tipoEntrega').value:'mensajeria';if(entrega!=='mensajeria'){info.innerHTML='';return;}let muni=document.getElementById('selMunicipio')?document.getElementById('selMunicipio').value:'';let zona=document.getElementById('selZona')?document.getElementById('selZona').value:'';let calc=calcularMensajeriaFinal();if(!calc.total){if(zona.toLowerCase().includes('fuera')){info.innerHTML='📍 Fuera de La Habana - <b>Siempre preguntar</b> (Güira, San Antonio, etc.)';return;}info.innerHTML='⚠️ Esta zona no tiene precio. Elige otra zona.';return;}info.innerHTML='🛵 Mensajería '+muni+' - '+zona+': <b>'+calc.total.toLocaleString()+' CUP</b><br><small>Base: '+calc.base.toLocaleString()+' CUP'+calc.motivo+'</small>';}
+function extraPorAlmacen(almacen){
+  let a=String(almacen||'').toLowerCase();
+  if(a.includes('1')) return 5;
+  if(a.includes('2')) return 10;
+  return 0;
+}
+function precioProductoCUP(producto){
+  let toque=monedas.USD||toqueUSD||500;
+  let extra=extraPorAlmacen(producto.almacen);
+  return (parseFloat(producto.precio)||0)*(toque+extra);
+}
+function recalcular(){actualizarPrecioMensajeria();let res=document.getElementById('resumenPedido');if(!res)return;if(!carrito.length){res.innerHTML='<p>Carrito vacío</p>';return}let totalUSD=carrito.reduce((a,b)=>a+b.precio*b.cant,0);let moneda=document.getElementById('pagoMoneda').value;let entrega=document.getElementById('tipoEntrega').value;let mensBase=entrega==='mensajeria'?calcularMensajeriaFinal().total:0;let totalCUPProductos=carrito.reduce((a,b)=>a+(b.precio*((monedas.USD||toqueUSD||500)+extraPorAlmacen(b.almacen)))*b.cant,0);let totalMostrar=totalUSD+' USD';if(moneda==='CUP')totalMostrar=(totalCUPProductos+mensBase).toLocaleString()+' CUP';if(moneda==='MLC')totalMostrar=totalUSD+' MLC';if(moneda==='EUR')totalMostrar=(totalCUPProductos/(monedas.EUR||550)).toFixed(2)+' EUR (aprox)';let detalleProd=carrito.map(c=>{let toque=(monedas.USD||toqueUSD||500);let extra=extraPorAlmacen(c.almacen);let cupUnit=c.precio*(toque+extra);return c.cant+' x '+c.nombre+' ('+c.almacen+') = <b>'+(c.precio*c.cant)+' USD</b> / <b>'+(cupUnit*c.cant).toLocaleString()+' CUP</b> <small>(Toque '+toque+' + '+extra+' = '+(toque+extra)+')</small><br>'}).join('');let detalleCom=carrito.map(c=>`${c.cant} x ${c.nombre} x ${c.comision} = <b>${c.cant*c.comision} CUP</b>`).join('<br>');let totalCom=carrito.reduce((a,b)=>a+b.cant*b.comision,0);res.innerHTML=`<b>RESUMEN:</b><br>${detalleProd}Productos en CUP: <b>${totalCUPProductos.toLocaleString()} CUP</b><br>Mensajería: <b>${mensBase.toLocaleString()} CUP</b><br>Total a pagar en ${moneda}: <b>${totalMostrar}</b><br><hr>Comisiones:<br>${detalleCom}<br>Total comisión: <b>${totalCom} CUP</b><br><small>Almacén 1: Toque +5 | Almacén 2: Toque +10</small>`;}
+async function finalizarPedido(){
+  let msg=document.getElementById('msgVale');
+  if(!usuarioActual){alert('Entra primero');return}
+  if(!carrito.length){alert('Carrito vacío');return}
+  let cliente=document.getElementById('cliNombre').value.trim();
+  if(!cliente){alert('Pon nombre del cliente');return}
+  let moneda=document.getElementById('pagoMoneda').value;
+  let entrega=document.getElementById('tipoEntrega').value;
+  let municipio=document.getElementById('selMunicipio').value;
+  let zona=document.getElementById('selZona').value;
+  let direccion=document.getElementById('dirCompleta').value.trim();
+  let nota=document.getElementById('notaPedido').value.trim();
+  let telCliente=document.getElementById('cliTel').value.trim();
+  if(entrega==='mensajeria'&&!direccion){if(!confirm('¿Seguro sin dirección?'))return}
+  let totalUSD=carrito.reduce((a,b)=>a+b.precio*b.cant,0);
+  let mensBase=entrega==='mensajeria'?calcularMensajeriaFinal().total:0;
+  let totalCom=carrito.reduce((a,b)=>a+b.cant*b.comision,0);
+  let codigo='K'+(1000+Math.floor(Math.random()*9000));
+  let toque=(monedas.USD||toqueUSD||500);
+  let totalCUPProductos=carrito.reduce((a,b)=>a+(b.precio*(toque+extraPorAlmacen(b.almacen)))*b.cant,0);
+  let totalConMensajeria=totalCUPProductos+mensBase;
+  let productosTxt=carrito.map(c=>c.cant+' x '+c.nombre+' ('+c.almacen+')').join(' | ');
+  let detalleWP=carrito.map(c=>{let extra=extraPorAlmacen(c.almacen);let cup=(c.precio*(toque+extra))*c.cant;return c.cant+'x '+c.nombre+' ('+c.almacen+') - $'+(c.precio*c.cant)+' USD / '+cup.toLocaleString()+' CUP (Toque '+(toque+extra)+')';}).join('\n');
+  msg.innerText='Guardando vale...';
   try{
-    let j=await api({accion:'listar_monedas'});
-    if(j.ok){
-      monedasSlider=j.monedas.filter(m=>m.activa);
-      // Actualizar monedas globales con el valor del Sheet (970)
-      monedasSlider.forEach(m=>{
-        if(m.moneda) monedas[m.moneda]=Number(m.valor||m.cambio||500);
-      });
-      if(monedas.USD) toqueUSD=monedas.USD;
-      mostrarSlider();
-    }
-  }catch(e){
-    let el=document.getElementById('textoSliderMonedas');
-    if(el) el.innerText='💵 1 USD = '+toqueUSD+' CUP • Toque';
-  }
+    let j=await api({accion:'guardar_venta',vendedor:usuarioActual.nombre||usuarioActual.telefono,telefono:usuarioActual.telefono,cliente:cliente,telefono_cliente:telCliente,producto:productosTxt,total:totalUSD,comision:totalCom,estado:'pendiente',multipago:moneda,tipo_entrega:entrega,direccion:direccion,municipio:municipio,zona:zona,mensajeria:mensBase,nota:nota,almacen:carrito[0].almacen,codigo:codigo});
+    if(!j.ok) throw new Error(j.msg);
+    msg.innerHTML='<span class="ok">✅ Vale '+codigo+' creado y enviado a WhatsApp + Admin.</span>';
+    // 1. ENVIAR A WHATSAPP AUTOMÁTICO
+    let mensajeWP='🧾 VALE KAIROS SHOP - '+codigo+'\n\nGestor: '+(usuarioActual.nombre||'')+' ('+usuarioActual.telefono+')\nCliente: '+cliente+'\nTel Cliente: '+telCliente+'\nMunicipio: '+municipio+'\nZona: '+zona+'\nDirección: '+direccion+'\nPago: '+moneda+'\nEntrega: '+entrega+'\n\n'+detalleWP+'\n\nTotal productos: $'+totalUSD+' USD / '+totalCUPProductos.toLocaleString()+' CUP\nMensajería: '+mensBase.toLocaleString()+' CUP\nTotal a pagar en CUP con mensajería: '+totalConMensajeria.toLocaleString()+' CUP\nComisión: '+totalCom+' CUP\nNota: '+nota;
+    window.open('https://wa.me/15702171840?text='+encodeURIComponent(mensajeWP),'_blank');
+    carrito=[];document.getElementById('numCarrito').innerText='0';mostrarCarrito();cargarMisVales();
+  }catch(e){msg.innerHTML='<span class="err">'+e.message+'</span>'}
 }
-function mostrarSlider(){
-  if(!monedasSlider.length) return;
-  let m=monedasSlider[idxSlider % monedasSlider.length];
-  let el=document.getElementById('textoSliderMonedas');
-  if(el) el.innerText='💵 1 '+m.moneda+' = '+(m.valor||m.cambio)+' CUP • Toque';
-  idxSlider++;
-}
-setInterval(mostrarSlider,3000);
-
-function precioMensajeriaBase(){ return 500; }
-function actualizarCarrito(){
-  document.getElementById('numCarrito').innerText=carrito.reduce((a,b)=>a+b.cant,0);
-  let box=document.getElementById('listaCarrito');
-  if(!box) return;
-  if(!carrito.length){ box.innerHTML='<p>Carrito vacío</p>'; return; }
-  box.innerHTML=carrito.map((c,i)=>'<div class="card">'+c.cant+'x '+esc(c.nombre)+' - $'+(c.precio*c.cant)+' USD <button onclick="carrito.splice('+i+',1);actualizarCarrito()">❌</button></div>').join('');
-}
-function agregarAlCarrito(nombre,precio,comision){
-  let ex=carrito.find(c=>c.nombre===nombre);
-  if(ex) ex.cant++;
-  else carrito.push({nombre,precio,comision:comision||0,cant:1});
-  actualizarCarrito();
-  alert('Agregado: '+nombre);
-}
-
-// ENVIAR VALE POR WHATSAPP
+async function cargarSliderMonedas(){try{let j=await api({accion:'listar_monedas'});if(j.ok){monedasSlider=j.monedas.filter(m=>m.activa);mostrarSlider()}}catch(e){let el=document.getElementById('textoSliderMonedas');if(el)el.innerText='💵 1 USD = 500 CUP • Toque'}}
 document.getElementById('btnWP').addEventListener('click', function(e){
   e.preventDefault();
   let nombre=document.getElementById('cliNombre')?document.getElementById('cliNombre').value.trim():'';
@@ -192,12 +319,15 @@ document.getElementById('btnWP').addEventListener('click', function(e){
   let total=carrito.reduce((a,b)=>a+b.precio*b.cant,0);
   let totalCom=carrito.reduce((a,b)=>a+b.cant*(b.comision||0),0);
   let mens=entrega==='mensajeria'?precioMensajeriaBase():0;
-  let totalConMensajeriaCUP = (total*(monedas.USD||970)) + mens;
+  let totalConMensajeriaCUP = (total*(monedas.USD||500)) + mens;
   let mensaje='🧾 VALE KAIROS SHOP - '+codigo+'\n\nCliente: '+nombre+'\nTel: '+tel+'\nMunicipio: '+muni+'\nZona: '+zona+'\nDirección: '+dir+'\nPago: '+pago+'\nEntrega: '+entrega+'\n\n'+detalle+'\n\nTotal productos: $'+total+' USD\nMensajería: '+mens+' CUP\nTotal a pagar en CUP con mensajería: '+totalConMensajeriaCUP.toLocaleString()+' CUP\nComisión: '+totalCom+' CUP\nNota: '+nota;
   window.open('https://wa.me/15702171840?text='+encodeURIComponent(mensaje),'_blank');
 });
 
-// ============ MIS VALES - CON CONFIRMAR, FILTROS, COMISIONES ============
+  
+
+function esc(t){ return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
 async function cargarMisVales(){
   let box=document.getElementById('listaMisVales');
   if(!box) return;
@@ -206,10 +336,10 @@ async function cargarMisVales(){
     let r=await fetch(URL_SHEET,{method:'POST',body:JSON.stringify({accion:'listar_ventas'})});
     let j=await r.json();
     if(!j.ok) throw new Error(j.msg||'Error');
-    let miTel=String(usuarioActual?.telefono||'').trim();
-    let miNombre=String(usuarioActual?.nombre||'').trim().toLowerCase();
-    let miRol=String(usuarioActual?.rol||'').trim().toUpperCase();
-    let esAdmin=(miRol==='ADMIN' || miRol==='ADMINISTRADOR' || !usuarioActual);
+    let miTel=String(usuarioActual.telefono||'').trim();
+    let miNombre=String(usuarioActual.nombre||'').trim().toLowerCase();
+    let miRol=String(usuarioActual.rol||'').trim().toUpperCase();
+    let esAdmin=(miRol==='ADMIN' || miRol==='ADMINISTRADOR');
     let mis;
     if(esAdmin){
       mis=j.ventas||[];
@@ -221,86 +351,24 @@ async function cargarMisVales(){
         return telV===miTel || telC===miTel || vend===miNombre || vend===miTel;
       });
     }
-    mis=mis.filter(v=>!valesBorradosLocal.includes(String(v.codigo)));
-    todosLosVales=mis;
-    todosLosVales.esAdmin=esAdmin;
-    let sel=document.getElementById('filtroGestor');
-    if(sel){
-      let gestores=[...new Set(mis.map(v=>v.vendedor||'Sin nombre'))];
-      sel.innerHTML='<option value="">Todos los gestores</option>'+gestores.map(g=>'<option value="'+esc(g)+'">'+esc(g)+'</option>').join('');
-    }
-    mostrarValesFiltrados();
+    if(!mis.length){ box.innerHTML='<p style="text-align:center">Todavía no tienes vales - Total en Google: '+(j.ventas||[]).length+'</p>'; return; }
+    box.innerHTML=(esAdmin?'<p style="text-align:center;font-weight:bold">👑 VISTA ADMIN - Todos los vales ('+mis.length+')</p>':'')+[...mis].reverse().map(v=>{
+      let conf=String(v.estado||'').toLowerCase().trim()==='confirmado';
+      let mens=String(v.tipo_entrega||'').toLowerCase().includes('mensaj');
+      return '<div class="vale" style="border:1px solid #ddd;border-radius:10px;padding:10px;margin:8px 0;background:white"><b>🧾 '+esc(v.codigo||'')+'</b> - <b>'+esc(v.cliente||'')+'</b><br>Gestor: '+esc(v.vendedor||'')+' ('+esc(v.telefono||'')+')<br>'+esc(v.producto||'')+'<br>'+(mens?'🛵 Mensajería - '+esc(v.municipio||'')+' '+esc(v.zona||'')+' - '+esc(v.direccion||''):'🏠 Recogida')+'<br>Total: <b>'+(v.total||0)+'</b> | Mensajería: '+(v.mensajeria||0)+' | Comisión: '+(v.comision||0)+'<br>Nota: '+esc(v.nota||'')+'<br>Estado: <b>'+(conf?'✅ CONFIRMADO':'⏳ PENDIENTE')+'</b></div>';
+    }).join('');
   }catch(e){ box.innerHTML='<p style="color:red;text-align:center">'+e.message+'</p>'; }
 }
 
-function mostrarValesFiltrados(){
-  let box=document.getElementById('listaMisVales');
-  if(!box) return;
-  let fecha=document.getElementById('filtroFecha')?document.getElementById('filtroFecha').value:'';
-  let gestor=document.getElementById('filtroGestor')?document.getElementById('filtroGestor').value:'';
-  let filtrados=todosLosVales.filter(v=>{
-    let okFecha=true, okGestor=true;
-    if(fecha){
-      let fV=String(v.fecha||'').substring(0,10);
-      okFecha=(fV===fecha);
-    }
-    if(gestor){ okGestor=(String(v.vendedor||'')===gestor); }
-    return okFecha && okGestor;
-  });
-  let totalCom=filtrados.reduce((a,b)=>a+(parseFloat(b.comision||0)||0),0);
-  let elCom=document.getElementById('totalComisionesVales');
-  if(elCom) elCom.innerText=totalCom.toLocaleString();
-  let elVen=document.getElementById('totalVentasVales');
-  if(elVen) elVen.innerText=filtrados.length;
-  if(!filtrados.length){ box.innerHTML='<p style="text-align:center">No hay vales con ese filtro - Total en Google: '+(todosLosVales.length)+'</p>'; return; }
-  let esAdmin=todosLosVales.esAdmin;
-  box.innerHTML=(esAdmin?'<p style="text-align:center;font-weight:bold">👑 VISTA ADMIN - Todos los vales ('+filtrados.length+')</p>':'')+[...filtrados].reverse().map(v=>{
-    let conf=String(v.estado||'').toLowerCase().trim()==='confirmado';
-    let mens=String(v.tipo_entrega||'').toLowerCase().includes('mensaj');
-    return '<div class="vale"><b>🧾 '+esc(v.codigo||'')+'</b> - <b>'+esc(v.cliente||'')+'</b><br>Gestor: '+esc(v.vendedor||'')+' ('+esc(v.telefono||'')+')<br>Fecha: '+esc(v.fecha||'')+'<br>'+esc(v.producto||'')+'<br>'+(mens?'🛵 Mensajería - '+esc(v.municipio||'')+' '+esc(v.zona||'')+' - '+esc(v.direccion||''):'🏠 Recogida')+'<br>Total: <b>'+(v.total||0)+'</b> | Mensajería: '+(v.mensajeria||0)+' | Comisión: <b>'+(v.comision||0)+' CUP</b><br>Nota: '+esc(v.nota||'')+'<br>Estado: <b>'+(conf?'✅ CONFIRMADO':'⏳ PENDIENTE')+'</b><br><br>'
-    +(!conf?'<button onclick="confirmarVale(\''+esc(v.codigo)+'\',\''+esc(v.telefono)+'\',\''+esc(v.cliente)+'\',\''+esc(v.comision)+'\')" style="background:#25D366;color:white;border:none;padding:8px 12px;border-radius:8px;font-weight:bold">✅ Confirmar y avisar al gestor</button> ':'')
-    +'<button onclick="borrarValeLocal(\''+esc(v.codigo)+'\')" style="background:#ff4444;color:white;border:none;padding:8px 12px;border-radius:8px;margin-left:5px">🗑️ Borrar vista</button></div>';
-  }).join('');
-}
-
-function aplicarFiltrosVales(){ mostrarValesFiltrados(); }
-function limpiarFiltrosVales(){
-  if(document.getElementById('filtroFecha')) document.getElementById('filtroFecha').value='';
-  if(document.getElementById('filtroGestor')) document.getElementById('filtroGestor').value='';
-  mostrarValesFiltrados();
-}
-function borrarValeLocal(codigo){
-  if(!confirm('¿Borrar este vale solo de tu vista? En el Sheet seguirá guardado.')) return;
-  valesBorradosLocal.push(String(codigo));
-  localStorage.setItem('valesBorradosLocal', JSON.stringify(valesBorradosLocal));
-  mostrarValesFiltrados();
-}
-function restaurarValesBorrados(){
-  if(!confirm('¿Restaurar todos los vales que borraste de la vista?')) return;
-  valesBorradosLocal=[];
-  localStorage.removeItem('valesBorradosLocal');
+function irMisVales(){
+  document.querySelectorAll('div[id^="sec"]').forEach(d=>d.style.display='none');
+  let s=document.getElementById('secMisvales');
+  if(s) s.style.display='block';
+  window.scrollTo(0,0);
   cargarMisVales();
 }
 
-// ✅ CONFIRMAR VALE - CAMBIA A CONFIRMADO EN SHEET Y AVISA AL GESTOR
-async function confirmarVale(codigo, telefonoGestor, cliente, comision){
-  if(!confirm('¿Confirmar el vale '+codigo+' y avisar al gestor?')) return;
-  try{
-    let r=await fetch(URL_SHEET,{method:'POST',body:JSON.stringify({accion:'confirmar_venta', codigo:codigo})});
-    let j=await r.json();
-    if(!j.ok) console.log('No se pudo confirmar en Sheet:', j.msg);
-  }catch(e){ console.log('Aviso confirmar_venta:', e.message); }
-  let tel=String(telefonoGestor||'').replace(/\D/g,'');
-  if(tel.length===8) tel='53'+tel;
-  if(tel.length===10 && tel.startsWith('0')) tel='53'+tel.substring(1);
-  let msg='✅ VENTA CONFIRMADA - KAIROS SHOP\n\nVale: '+codigo+'\nCliente: '+cliente+'\nTu comisión: '+comision+' CUP\n\nYa puedes cobrar tu comisión. ¡Gracias por tu venta! 🙏';
-  window.open('https://wa.me/'+tel+'?text='+encodeURIComponent(msg),'_blank');
-  alert('Vale confirmado. Se abrió WhatsApp para avisar al gestor.');
-  setTimeout(cargarMisVales, 1500);
-}
-
-cargarSliderMonedas();
-actualizarCarrito();
+  
 </script>
 </body>
 </html>
