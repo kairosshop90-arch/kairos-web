@@ -175,7 +175,7 @@ function verVale(codigo){ let v=valesCache.find(x=>String(x.codigo)===String(cod
 function filtrarVale(t){ filtroVale=t; cargarVales(); }
 async function aprobarVale(c){ await post({accion:'aprobar_vale',codigo:c}); alert('Vale aprobado, pasó a Pago'); cargarVales(); cargarPagos(); }
 async function cargarPagos(){ let d=await post({accion:'listar_pagos'}); let fG=document.getElementById('f-gestor').value.toLowerCase(), fF=document.getElementById('f-fecha').value; let lista=(d.pagos||[]).filter(p=>{ if(fG&&!p.gestor.toLowerCase().includes(fG)) return false; if(fF&&String(p.fecha).substring(0,10)!==fF) return false; return true; }); document.getElementById('lista-pago').innerHTML=lista.map(p=>'<div class="item"><b>'+p.gestor+'</b> - '+p.producto+'<br>Fecha: '+new Date(p.fecha).toLocaleDateString()+' | Comisión: '+p.comision+' CUP | Vale: '+p.vale+'</div>').join('')||'<p style="text-align:center;color:#888">Sin pagos todavía</p>'; }
-document.addEventListener('change',function(e){ if(e.target.id==='v-mensajeria'||e.target.id==='v-tipo') calcularTotal(); });
+document.addEventListener('change',function(e){ if(e.target.id==='v-mensajeria'||e.target.id==='v-tipo') { calcularTotal(); actualizarDireccionRecogida(); } });
 </script>
 </body>
 </html>
