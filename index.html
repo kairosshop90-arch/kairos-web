@@ -103,7 +103,18 @@ button{width:100%;padding:12px;border:0;border-radius:10px;font-size:16px;font-w
 
 <div id="secMensajeria" style="display:none"><h3>🛵 Mensajería</h3><div id="listaMensajeria"></div></div>
 <div id="secRecogida" style="display:none"><h3>🏠 Recogida</h3><div id="listaRecogida"></div></div>
-<div id="secMisvales" style="display:none"><h3>🧾 Mis Vales</h3><div id="listaMisVales"></div></div>
+<div id="secMisvales" style="display:none">
+  <h3>🧾 Mis Vales</h3>
+  <div style="background:#f8f8f8;padding:10px;border-radius:10px;margin-bottom:10px">
+    <label>Fecha: <input type="date" id="filtroFecha"></label>
+    <label>Gestor: <select id="filtroGestor"><option value="">Todos los gestores</option></select></label>
+    <button onclick="aplicarFiltrosVales()">🔍 Filtrar</button>
+    <button onclick="limpiarFiltrosVales()">♻️ Ver todos</button>
+    <br><br>
+    <b>Total Comisiones filtradas: <span id="totalComisionesVales">0</span> CUP</b><br>
+    <b>Total Ventas filtradas: <span id="totalVentasVales">0</span></b>
+  </div>
+  <div id="listaMisVales"></div>
 </div>
 //
 <script>
