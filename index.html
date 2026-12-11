@@ -355,7 +355,9 @@ async function cargarMisVales(){
     box.innerHTML=(esAdmin?'<p style="text-align:center;font-weight:bold">👑 VISTA ADMIN - Todos los vales ('+mis.length+')</p>':'')+[...mis].reverse().map(v=>{
       let conf=String(v.estado||'').toLowerCase().trim()==='confirmado';
       let mens=String(v.tipo_entrega||'').toLowerCase().includes('mensaj');
-      return '<div class="vale" style="border:1px solid #ddd;border-radius:10px;padding:10px;margin:8px 0;background:white"><b>🧾 '+esc(v.codigo||'')+'</b> - <b>'+esc(v.cliente||'')+'</b><br>Gestor: '+esc(v.vendedor||'')+' ('+esc(v.telefono||'')+')<br>'+esc(v.producto||'')+'<br>'+(mens?'🛵 Mensajería - '+esc(v.municipio||'')+' '+esc(v.zona||'')+' - '+esc(v.direccion||''):'🏠 Recogida')+'<br>Total: <b>'+(v.total||0)+'</b> | Mensajería: '+(v.mensajeria||0)+' | Comisión: '+(v.comision||0)+'<br>Nota: '+esc(v.nota||'')+'<br>Estado: <b>'+(conf?'✅ CONFIRMADO':'⏳ PENDIENTE')+'</b></div>';
+      return '<div class="vale" style="border:1px solid #ddd;border-radius:10px;padding:10px;margin:8px 0;background:white"><b>🧾 '+esc(v.codigo||'')+'</b> - <b>'+esc(v.cliente||'')+'</b><br>Gestor: '+esc(v.vendedor||'')+' ('+esc(v.telefono||'')+')<br>'+esc(v.producto||'')+'<br>'+(mens?'🛵 Mensajería - '+esc(v.municipio||'')+' '+esc(v.zona||'')+' - '+esc(v.direccion||''):'🏠 Recogida')+'<br>Total: <b>'+(v.total||0)+'</b> | Mensajería: '+(v.mensajeria||0)+' | Comisión: '+(v.comision||0)+'<br>Nota: '+esc(v.nota||'')+'<br>Estado: <b>'+(conf?'✅ CONFIRMADO':'⏳ PENDIENTE')+'</b><br><br>'
++ (!conf ? '<button onclick="confirmarVale(\''+esc(v.codigo)+'\',\''+esc(v.telefono)+'\',\''+esc(v.cliente)+'\',\''+esc(v.comision)+'\')" style="background:#25D366;color:white;border:none;padding:8px 12px;border-radius:8px;font-weight:bold">✅ Confirmar y avisar al gestor</button> ' : '')
++ '</div>';
     }).join('');
   }catch(e){ box.innerHTML='<p style="color:red;text-align:center">'+e.message+'</p>'; }
 }
