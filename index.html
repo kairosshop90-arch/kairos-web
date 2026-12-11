@@ -22,13 +22,14 @@ body{background:#f2f2f2;display:flex;justify-content:center}
 .flex{display:flex;gap:8px;margin:10px 20px}.flex button{flex:1}.flex input{flex:1;padding:10px;border:1px solid #ddd;border-radius:8px}
 .reglas{background:#fff8e1;padding:12px;border-radius:12px;margin:10px 20px;font-size:12px;line-height:1.6}
 .noti{background:#fff3cd;padding:12px;border-radius:12px;margin:8px 20px;font-size:13px;line-height:1.5;border:1px solid #ffe69c}
-/* AÑADIR DEBAJO DE LA FOTO EN OTRO COLOR */
 .add-bar{background:#FF9500;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .cant{display:flex;align-items:center;gap:8px}.cant button{width:34px;height:34px;border-radius:50%;border:none;background:white;color:#FF9500;font-weight:bold;font-size:20px;cursor:pointer}.cant span{background:white;color:black;padding:6px 14px;border-radius:8px;font-weight:bold;font-size:16px}
 .btn-anadir{background:#1a1a5e;color:white;border:none;padding:11px 16px;border-radius:10px;font-weight:bold;cursor:pointer;font-size:13px}
 .modal{position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;height:100vh;background:white;z-index:99;overflow-y:auto;padding:20px;padding-bottom:100px}
 .nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;background:white;display:flex;justify-content:space-around;padding:13px 0;border-top:1px solid #eee;font-size:20px}.nav span{cursor:pointer}
 .desglose{background:#f0f8ff;padding:12px;border-radius:12px;font-size:13px;line-height:1.7;margin:10px 0}
+.vale-grande{background:#fff;padding:15px;border-radius:12px;border:2px dashed #5b5bff;line-height:1.8;font-size:14px}
+.vale-grande b{color:#1a1a5e}
 </style>
 </head>
 <body>
@@ -76,12 +77,17 @@ body{background:#f2f2f2;display:flex;justify-content:center}
 <button class="btn" style="background:#888;margin-top:8px" onclick="document.getElementById('modal-carrito').classList.add('hidden')">Cerrar</button>
 </div>
 </div>
+<div id="modal-vale" class="modal hidden">
+<h2>🧾 Vale Completo</h2>
+<div id="vale-detalle"></div>
+<button class="btn" style="background:#888;margin-top:12px" onclick="document.getElementById('modal-vale').classList.add('hidden')">Cerrar</button>
+</div>
 <div class="nav"><span onclick="salir()" title="Desconectarse">🏠</span><span onclick="verNotificaciones()">🔔</span><span onclick="abrirCarrito()">🛒</span><span onclick="showCat('catalogo')">📦</span></div>
 </div>
 <script>
-const URL_SHEET="https://script.google.com/macros/s/AKfycbybNBvDqgEMDRbwr8g8rdn98gJS6hL_yVxH3ONGts4sMAdD4N9xBNSyiN90W7-FBcRs_A/exec";
-const NUM_SOPORTE="+1 (570) 217-1840";
-let rolElegido='GESTOR', miUsuario=null, filtroVale='TODOS', productosCache=[], fotoBase64='', carrito=[], valorDolar=970, mensajeriaCache=[], comisionesCache=[];
+const URL_SHEET="https://script.google.com/macros/s/AKfycbyM0-1LQTiw-kNh8YgXa7Gu_nLPbyd8d0amZXCqV5UJEz3jiLFcpZJDNQ_7v79k78QG1g/exec";
+const NUM_SOPORTE="5356989562";
+let rolElegido='GESTOR', miUsuario=null, filtroVale='TODOS', productosCache=[], fotoBase64='', carrito=[], valorDolar=970, mensajeriaCache=[], comisionesCache=[], valesCache=[];
 let notificaciones=[], ultimoProductosJSON="";
 function show(id){ ['p-login','p-reg','p-panel'].forEach(x=>document.getElementById(x).classList.add('hidden')); document.getElementById(id).classList.remove('hidden'); }
 function setRol(r){ rolElegido=r; document.getElementById('b-g').classList.toggle('activo',r==='GESTOR'); document.getElementById('b-a').classList.toggle('activo',r==='ADMINISTRADOR'); }
@@ -114,7 +120,8 @@ async function guardarCom(){ let p=document.getElementById('co-prod').value,v=do
 async function delCom(f){ await post({accion:'eliminar_comision',fila:f}); cargarComisiones(); }
 async function cargarMonedas(){ let d=await post({accion:'listar_monedas'}); let lista=d.monedas||[]; if(lista.length>0){ let ultimo=lista[lista.length-1]; valorDolar=parseFloat(ultimo.valor)||970; document.getElementById('mon-val').value=valorDolar; } document.getElementById('lista-mon').innerHTML=lista.map(m=>'<div class="item"><b>'+m.moneda+'</b> - '+m.valor+' CUP</div>').join(''); }
 async function guardarMoneda(){ let v=document.getElementById('mon-val').value; valorDolar=parseFloat(v); await post({accion:'guardar_moneda',moneda:'USD',valor:v,pred:'PREDETERMINADA'}); alert('Valor guardado: 1 USD = '+v+' CUP'); cargarMonedas(); }
-async function cargarVales(){ let d=await post({accion:'listar_vales'}); let esAdmin=miUsuario&&miUsuario.rol==='ADMINISTRADOR'; let lista=(d.vales||[]).filter(v=>filtroVale==='TODOS'||v.tipo===filtroVale); document.getElementById('lista-vale').innerHTML=lista.map(v=>'<div class="item"><b>'+v.codigo+' - '+v.producto+'</b><br>Gestor: '+v.gestor+' | Tipo: '+v.tipo+' | Total: '+v.precio+'<br>Mensajería: '+v.mensajeria+' | Comisión: '+v.comision+' | Estado: '+v.estado+' '+(esAdmin&&v.estado==='PENDIENTE'?'<button class="btn-small" style="background:#25D366" onclick="aprobarVale(\''+v.codigo+'\')">✅ Aprobar</button>':'')+'</div>').join('')||'<p style="text-align:center;color:#888">Sin vales</p>'; }
+async function cargarVales(){ let d=await post({accion:'listar_vales'}); valesCache=d.vales||[]; let esAdmin=miUsuario&&miUsuario.rol==='ADMINISTRADOR'; let lista=valesCache.filter(v=>filtroVale==='TODOS'||v.tipo===filtroVale); document.getElementById('lista-vale').innerHTML=lista.map(v=>'<div class="item" onclick="verVale(\''+v.codigo+'\')" style="cursor:pointer"><b>'+v.codigo+' - '+v.producto+'</b><br>Gestor: '+v.gestor+' | Tipo: '+v.tipo+' | Total: '+v.precio+'<br>Mensajería: '+v.mensajeria+' | Comisión: '+v.comision+' | Estado: '+v.estado+'<br><button class="btn-small" style="background:#5b5bff" onclick="event.stopPropagation();verVale(\''+v.codigo+'\')">👁️ VER COMPLETO</button> '+(esAdmin&&v.estado==='PENDIENTE'?'<button class="btn-small" style="background:#25D366" onclick="event.stopPropagation();aprobarVale(\''+v.codigo+'\')">✅ Aprobar</button>':'')+'</div>').join('')||'<p style="text-align:center;color:#888">Sin vales</p>'; }
+function verVale(codigo){ let v=valesCache.find(x=>String(x.codigo)===String(codigo)); if(!v) return; let fecha=''; try{ fecha=new Date(v.fecha).toLocaleString(); }catch(e){ fecha=v.fecha; } document.getElementById('vale-detalle').innerHTML='<div class="vale-grande"><center><b style="font-size:20px">🧾 KAIROS - VALE '+v.codigo+'</b><br>'+v.estado+'</center><hr><b>Gestor:</b> '+v.gestor+'<br><b>Cliente:</b> '+(v.cliente||'Sin nombre')+'<br><b>Carné:</b> '+(v.carnet||'-')+'<br><b>📞 Número del cliente:</b> '+(v.numero||v.municipio||'No guardado')+'<br><b>Dirección:</b> '+(v.direccion||'-')+'<br><hr><b>Productos:</b> '+v.producto+'<br><b>Tipo:</b> '+v.tipo+'<br><b>Total:</b> '+v.precio+'<br><b>Mensajería:</b> '+v.mensajeria+' CUP<br><b>Comisión:</b> '+v.comision+' CUP<br><b>Nota:</b> '+(v.nota||'Sin nota')+'<br><b>Fecha:</b> '+fecha+'</div>'; document.getElementById('modal-vale').classList.remove('hidden'); }
 function filtrarVale(t){ filtroVale=t; cargarVales(); }
 async function aprobarVale(c){ await post({accion:'aprobar_vale',codigo:c}); alert('Vale aprobado, pasó a Pago'); cargarVales(); cargarPagos(); }
 async function cargarPagos(){ let d=await post({accion:'listar_pagos'}); let fG=document.getElementById('f-gestor').value.toLowerCase(), fF=document.getElementById('f-fecha').value; let lista=(d.pagos||[]).filter(p=>{ if(fG&&!p.gestor.toLowerCase().includes(fG)) return false; if(fF&&String(p.fecha).substring(0,10)!==fF) return false; return true; }); document.getElementById('lista-pago').innerHTML=lista.map(p=>'<div class="item"><b>'+p.gestor+'</b> - '+p.producto+'<br>Fecha: '+new Date(p.fecha).toLocaleDateString()+' | Comisión: '+p.comision+' CUP | Vale: '+p.vale+'</div>').join('')||'<p style="text-align:center;color:#888">Sin pagos todavía</p>'; }
