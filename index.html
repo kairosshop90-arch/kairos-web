@@ -3,6 +3,100 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Food App</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#f2f2f2;display:flex;justify-content:center}
+.app{width:100%;max-width:420px;background:white;min-height:100vh;padding-bottom:80px}
+.hidden{display:none}
+/* LOGIN */
+.login-top{height:340px;background:url('https://images.unsplash.com/photo-1484723091739-30a097e8f929?w=800') center/cover;border-radius:0 0 30px 30px}
+.login-box{padding:25px}
+.login-box h1{font-size:28px;color:#1a1a5e;margin-bottom:15px}
+.login-box label{font-size:12px;color:#1a1a5e;font-weight:bold}
+.login-box input{width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;margin:6px 0 14px;outline:none}
+.btn-login{width:100%;background:#5b5bff;color:white;border:none;padding:13px;border-radius:8px;font-weight:bold;font-size:16px;cursor:pointer}
+.link{font-size:12px;color:#888;margin-top:8px}
+.link b{color:#5b5bff}
+/* HOME */
+.top{padding:20px 20px 0;display:flex;justify-content:space-between;align-items:center}
+.top h2{color:#1a1a5e;font-size:22px}
+.search{margin:15px 20px;display:flex;gap:10px}
+.search input{flex:1;padding:10px;border:1px solid #eee;border-radius:10px;background:#f8f8f8}
+.cat-head{display:flex;justify-content:space-between;padding:0 20px}
+.cat-head b{color:#1a1a5e}
+.cat-head span{color:#5b5bff;font-size:13px}
+.cats{display:flex;gap:10px;overflow-x:auto;padding:12px 20px}
+.cat{min-width:75px;text-align:center;background:#f8f8ff;padding:12px 5px;border-radius:12px;font-size:12px}
+.cat span{font-size:22px;display:block}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 20px}
+.card{border-radius:15px;overflow:hidden;position:relative;height:170px;color:white}
+.card img{width:100%;height:100%;object-fit:cover}
+.card-info{position:absolute;bottom:0;left:0;right:0;padding:10px;background:linear-gradient(transparent,rgba(0,0,0,.7))}
+.card-info b{font-size:14px}
+.card-info small{font-size:11px}
+.badge{position:absolute;top:8px;right:8px;background:#5b5bff;font-size:10px;padding:4px 8px;border-radius:20px}
+.badge2{position:absolute;bottom:50px;left:8px;background:#ffcc00;color:#333;font-size:10px;padding:3px 8px;border-radius:20px;font-weight:bold}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:420px;background:white;display:flex;justify-content:space-around;padding:14px 0;border-top:1px solid #eee;font-size:20px}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- PANTALLA 1: LOGIN -->
+<div id="pantalla-login">
+  <div class="login-top"></div>
+  <div class="login-box">
+    <h1>Hello again!</h1>
+    <label>Email</label>
+    <input id="email" placeholder="Enter your email">
+    <label>Password</label>
+    <input id="pass" type="password" placeholder="Enter your password">
+    <button class="btn-login" onclick="entrar()">Login</button>
+    <p class="link">Forgot your password?</p>
+    <p class="link" style="margin-top:20px">Don't have an account? <b>Sign up</b></p>
+  </div>
+</div>
+
+<!-- PANTALLA 2: RESTAURANTES -->
+<div id="pantalla-home" class="hidden">
+  <div class="top"><span style="font-size:22px">☰</span><h2 style="flex:1;text-align:center">The best restaurants</h2><span>🔔</span></div>
+  <div class="search"><input placeholder="🔍 Search"><span style="font-size:20px">⚙️</span></div>
+  <div class="cat-head"><b>Categories</b><span>Show all ></span></div>
+  <div class="cats">
+    <div class="cat"><span>🍝</span>Pasta</div>
+    <div class="cat"><span>🥬</span>Vegan</div>
+    <div class="cat"><span>🍜</span>Asian</div>
+    <div class="cat"><span>🍔</span>Burger</div>
+    <div class="cat"><span>🍕</span>Pizza</div>
+  </div>
+  <div class="grid">
+    <div class="card"><img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=500"><div class="card-info"><b>Ronald Club</b><br><small>⭐ 4.5</small></div></div>
+    <div class="card"><img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=500"><span class="badge">Free delivery</span><div class="card-info"><b>Garage Bar</b><br><small>⭐ 4.5</small></div></div>
+    <div class="card"><img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=500"><span class="badge2">Free delivery</span><div class="card-info"><b>Pizza House</b><br><small>⭐ 4.8</small></div></div>
+    <div class="card"><img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=500"><div class="card-info"><b>Burger King</b><br><small>⭐ 4.2</small></div></div>
+  </div>
+</div>
+
+<div class="nav"><span onclick="mostrarHome()">🏠</span><span>📋</span><span>❤️</span><span>🔔</span></div>
+</div>
+
+<script>
+function entrar(){
+  document.getElementById('pantalla-login').classList.add('hidden');
+  document.getElementById('pantalla-home').classList.remove('hidden');
+}
+function mostrarHome(){
+  document.getElementById('pantalla-login').classList.add('hidden');
+  document.getElementById('pantalla-home').classList.remove('hidden');
+}
+</script>
+</body>
+</html><!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>KAIROS - Tienda</title>
 <style>
 *{box-sizing:border-box}body{font-family:Arial,sans-serif;background:#fff7ed;margin:0;padding:0}
