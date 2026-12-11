@@ -63,7 +63,10 @@ body{background:#f2f2f2;display:flex;justify-content:center}
 <!-- CATALOGO -->
 <div id="c-catalogo">
 <div class="flex" id="btns-admin" style="display:none"><button class="btn btn-green btn-small" onclick="document.getElementById('form-prod').classList.toggle('hidden')">+ Agregar Producto</button><button class="btn btn-orange btn-small" onclick="alert('Toca un producto AGOTADO para agotarlo')">Agotar</button></div>
-<div id="form-prod" class="hidden item"><label>Nombre (ej: Arrocera Rudenco)</label><input id="p-nom"><label>Característica</label><input id="p-car"><label>Precio USD</label><input id="p-pre" type="number"><label>Almacén</label><select id="p-alm"><option>Almacén 1</option><option>Almacén 2</option><option>Almacén 3</option></select><label>Foto (link)</label><input id="p-foto" placeholder="Pega link de foto o deja vacío"><button class="btn btn-green" onclick="agregarProd()">Guardar Producto</button></div>
+<div id="form-prod" class="hidden item"><label>Nombre (ej: Arrocera Rudenco)</label><input id="p-nom"><label>Característica</label><input id="p-car"><label>Precio USD</label><input id="p-pre" type="number"><label>Almacén</label><select id="p-alm"><option>Almacén 1</option><option>Almacén 2</option><option>Almacén 3</option></select><label>Foto del producto</label>
+<input type="file" id="p-foto-file" accept="image/*" onchange="previsualizarFoto(event)">
+<img id="preview-foto" style="width:100%;border-radius:10px;margin:8px 0;display:none">
+<input type="hidden" id="p-foto">
 <div id="lista-prod"></div>
 </div>
 
