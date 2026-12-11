@@ -320,6 +320,50 @@ document.getElementById('btnWP').addEventListener('click', function(e){
   window.scrollTo(0,0);
   cargarMisVales();
 }
+
+function esc(t){ return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+async function cargarMisVales(){
+  let box=document.getElementById('listaMisVales');
+  if(!box) return;
+  box.innerHTML='<p style="text-align:center">Cargando vales...</p>';
+  try{
+    let r=await fetch(URL_SHEET,{method:'POST',body:JSON.stringify({accion:'listar_ventas'})});
+    let j=await r.json();
+    if(!j.ok) throw new Error(j.msg||'Error');
+    let miTel=String(usuarioActual.telefono||'').trim();
+    let miNombre=String(usuarioActual.nombre||'').trim().toLowerCase();
+    let miRol=String(usuarioActual.rol||'').trim().toUpperCase();
+    let esAdmin=(miRol==='ADMIN' || miRol==='ADMINISTRADOR');
+    let mis;
+    if(esAdmin){
+      mis=j.ventas||[];
+    }else{
+      mis=(j.ventas||[]).filter(v=>{
+        let telV=String(v.telefono||'').trim();
+        let telC=String(v.telefono_cliente||'').trim();
+        let vend=String(v.vendedor||'').trim().toLowerCase();
+        return telV===miTel || telC===miTel || vend===miNombre || vend===miTel;
+      });
+    }
+    if(!mis.length){ box.innerHTML='<p style="text-align:center">Todavía no tienes vales - Total en Google: '+(j.ventas||[]).length+'</p>'; return; }
+    box.innerHTML=(esAdmin?'<p style="text-align:center;font-weight:bold">👑 VISTA ADMIN - Todos los vales ('+mis.length+')</p>':'')+[...mis].reverse().map(v=>{
+      let conf=String(v.estado||'').toLowerCase().trim()==='confirmado';
+      let mens=String(v.tipo_entrega||'').toLowerCase().includes('mensaj');
+      return '<div class="vale" style="border:1px solid #ddd;border-radius:10px;padding:10px;margin:8px 0;background:white"><b>🧾 '+esc(v.codigo||'')+'</b> - <b>'+esc(v.cliente||'')+'</b><br>Gestor: '+esc(v.vendedor||'')+' ('+esc(v.telefono||'')+')<br>'+esc(v.producto||'')+'<br>'+(mens?'🛵 Mensajería - '+esc(v.municipio||'')+' '+esc(v.zona||'')+' - '+esc(v.direccion||''):'🏠 Recogida')+'<br>Total: <b>'+(v.total||0)+'</b> | Mensajería: '+(v.mensajeria||0)+' | Comisión: '+(v.comision||0)+'<br>Nota: '+esc(v.nota||'')+'<br>Estado: <b>'+(conf?'✅ CONFIRMADO':'⏳ PENDIENTE')+'</b></div>';
+    }).join('');
+  }catch(e){ box.innerHTML='<p style="color:red;text-align:center">'+e.message+'</p>'; }
+}
+
+function irMisVales(){
+  document.querySelectorAll('div[id^="sec"]').forEach(d=>d.style.display='none');
+  let s=document.getElementById('secMisvales');
+  if(s) s.style.display='block';
+  window.scrollTo(0,0);
+  cargarMisVales();
+}
+
+  
 </script>
 </body>
 </html>
