@@ -370,6 +370,20 @@ function irMisVales(){
   cargarMisVales();
 }
 
+async function confirmarVale(codigo, telefonoGestor, cliente, comision){
+  if(!confirm('¿Confirmar el vale '+codigo+' y avisar al gestor?')) return;
+  await fetch(URL_SHEET,{method:'POST',body:JSON.stringify({accion:'confirmar_venta', codigo:codigo})});
+  let tel=String(telefonoGestor||'').replace(/\D/g,'');
+  if(tel.length===8) tel='53'+tel;
+  let msg='✅ VENTA CONFIRMADA - KAIROS SHOP\n\nVale: '+codigo+'\nCliente: '+cliente+'\nTu comisión: '+comision+' CUP\n\nYa puedes cobrar tu comisión. ¡Gracias por tu venta! 🙏';
+  window.open('https://wa.me/'+tel+'?text='+encodeURIComponent(msg),'_blank');
+  setTimeout(cargarMisVales, 1500);
+}
+
+
+
+
+  
   
 </script>
 </body>
