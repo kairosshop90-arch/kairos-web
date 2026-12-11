@@ -104,9 +104,33 @@ let notificaciones=[], ultimoProductosJSON="";
 function cambiarTema(){ let oscuro=document.body.classList.toggle('dark'); document.getElementById('btn-tema').innerText=oscuro?'☀️':'🌙'; localStorage.setItem('kairos_tema',oscuro?'dark':'light'); }
 if(localStorage.getItem('kairos_tema')==='dark'){ document.body.classList.add('dark'); document.getElementById('btn-tema').innerText='☀️'; }
 // HUELLA
-async function registrarHuella(){ let tel=document.getElementById('l-tel').value.trim(), pass=document.getElementById('l-pass').value.trim(); if(!tel||!pass) return alert('Primero pon tu teléfono y contraseña y dale Login 1 vez, luego registra la huella'); if(!window.PublicKeyCredential) return alert('Tu teléfono/navegador no soporta huella web'); try{ let desafio=new Uint8Array(32); window.crypto.getRandomValues(desafio); let cred=await navigator.credentials.create({publicKey:{challenge:desafio,rp:{name:'KAIROS'},user:{id:new TextEncoder().encode(tel),name:tel,displayName:tel},pubKeyCredParams:[{alg:-7,type:'public-key'}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'},timeout:60000}}); localStorage.setItem('kairos_huella_tel',tel); localStorage.setItem('kairos_huella_pass',pass); localStorage.setItem('kairos_huella_id',btoa(String.fromCharCode(...new Uint8Array(cred.rawId)))); alert('Huella registrada ✅ Ahora puedes entrar con el botón 👆 Entrar con Huella'); }catch(e){ alert('No se pudo registrar la huella: '+e.message); } }
-async function loginHuella(){ let tel=localStorage.getItem('kairos_huella_tel'), pass=localStorage.getItem('kairos_huella_pass'); if(!tel||!pass) return alert('Primero registra tu huella con el botón de abajo'); if(!window.PublicKeyCredential) return alert('Tu teléfono no soporta huella web'); try{ let desafio=new Uint8Array(32); window.crypto.getRandomValues(desafio); await navigator.credentials.get({publicKey:{challenge:desafio,allowCredentials:[],userVerification:'required',timeout:60000}}); document.getElementById('l-tel').value=tel; document.getElementById('l-pass').value=pass; alert('Huella correcta 👆 Entrando...'); login(); }catch(e){ alert('Huella no reconocida o cancelada'); } }
-function show(id){ ['p-login','p-reg','p-panel'].forEach(x=>document.getElementById(x).classList.add('hidden')); document.getElementById(id).classList.remove('hidden'); }
+function b64a(buf){ let s=''; let b=new Uint8Array(buf); for(let i=0;i<b.length;i++) s+=String.fromCharCode(b[i]); return btoa(s); }
+function aB64(s){ let bin=atob(s); let b=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) b[i]=bin.charCodeAt(i); return b.buffer; }
+
+async function registrarHuella(){
+  let tel=document.getElementById('l-tel').value.trim(), pass=document.getElementById('l-pass').value.trim();
+  if(!tel||!pass) return alert('Primero pon tu teléfono y contraseña');
+  try{
+    let desafio=new Uint8Array(32); window.crypto.getRandomValues(desafio);
+    let cred=await navigator.credentials.create({publicKey:{challenge:desafio,rp:{name:'KAIROS',id:location.hostname},user:{id:new TextEncoder().encode(tel),name:tel,displayName:tel},pubKeyCredParams:[{alg:-7,type:'public-key'},{alg:-257,type:'public-key'}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'},timeout:60000}});
+    localStorage.setItem('kairos_huella_tel',tel);
+    localStorage.setItem('kairos_huella_pass',pass);
+    localStorage.setItem('kairos_huella_id',b64a(cred.rawId));
+    alert('Huella registrada ✅ Ahora puedes entrar con 👆');
+  }catch(e){ alert('No se pudo registrar: '+e.message); }
+}
+
+async function loginHuella(){
+  let tel=localStorage.getItem('kairos_huella_tel'), pass=localStorage.getItem('kairos_huella_pass'), id=localStorage.getItem('kairos_huella_id');
+  if(!tel||!pass||!id) return alert('Primero registra tu huella');
+  try{
+    let desafio=new Uint8Array(32); window.crypto.getRandomValues(desafio);
+    await navigator.credentials.get({publicKey:{challenge:desafio,rpId:location.hostname,allowCredentials:[{id:aB64(id),type:'public-key',transports:['internal']}],userVerification:'required',timeout:60000}});
+    document.getElementById('l-tel').value=tel;
+    document.getElementById('l-pass').value=pass;
+    login();
+  }catch(e){ alert('Huella no reconocida. Vuelve a registrarla.'); }
+}
 function setRol(r){ rolElegido=r; document.getElementById('b-g').classList.toggle('activo',r==='GESTOR'); document.getElementById('b-a').classList.toggle('activo',r==='ADMINISTRADOR'); }
 async function post(d){ let r=await fetch(URL_SHEET,{method:'POST',body:JSON.stringify(d)}); return await r.json(); }
 function salir(){ if(!confirm('¿Quieres desconectarte?')) return; miUsuario=null; carrito=[]; actualizarCarrito(); show('p-login'); }
