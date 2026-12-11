@@ -131,14 +131,6 @@ function actualizarDireccionRecogida(){
     if(inputDir.value.startsWith('Recogida en')) inputDir.value='';
   }
 }
-let DIRECCIONES_ALMACEN={
-  let tipo=document.getElementById('v-tipo').value;
-let dir=document.getElementById('v-direccion').value.trim();
-if(tipo==='LOCAL' || tipo==='RECOGIDA'){
-  let almacenes=[...new Set(carrito.map(c=>c.almacen))];
-  dir=almacenes.map(a=> 'Recogida en '+a+': '+(DIRECCIONES_ALMACEN[a]||'')).join(' | ');
-}
-};
 
 function actualizarDireccionRecogida(){
   let tipo=document.getElementById('v-tipo').value;
