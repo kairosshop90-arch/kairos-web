@@ -53,8 +53,7 @@ body{background:#f2f2f2;display:flex;justify-content:center}
   </div>
 </div><div id="p-reg" class="hidden"><div class="login-top"></div><div class="box"><h1>Crear cuenta</h1><label>Nombre</label><input id="r-nom"><label>Teléfono</label><input id="r-tel"><label>Contraseña</label><input id="r-pass" type="password"><label>¿Qué eres?</label><div class="rol"><button id="b-g" class="activo" onclick="setRol('GESTOR')">👤 GESTOR</button><button id="b-a" onclick="setRol('ADMINISTRADOR')">👑 ADMIN</button></div><button class="btn btn-green" onclick="registro()">Registrarse</button><p class="link">¿Ya tienes cuenta? <b onclick="show('p-login')">Login</b></p></div></div>
 <div id="p-panel" class="hidden">
-<div class="top"><span>☰</span><h2 id="saludo">Panel</h2><div style="display:flex;gap:10px"><span class="cart" onclick="abrirCarrito()">🛒<b id="cart-count">0</b></span><span class="bell" onclick="verNotificaciones()">🔔<b id="badge-noti">0</b></span></div></div>
-<div id="panel-noti" class="hidden"></div>
+<div class="top"><span>☰</span><h2 id="saludo">Panel</h2><div style="display:flex;gap:10px;align-items:center"><button onclick="refrescar()" style="background:#25D366;color:#fff;border:none;padding:6px 10px;border-radius:20px;font-weight:bold;cursor:pointer">🔄 Refrescar</button><span class="cart" onclick="abrirCarrito()">🛒<b id="cart-count">0</b></span><span class="bell" onclick="verNotificaciones()">🔔<b id="badge-noti">0</b></span></div></div><div id="panel-noti" class="hidden"></div>
 <div class="cats">
 <div class="cat" onclick="showCat('catalogo')"><span>📦</span>Catálogo</div>
 <div class="cat" onclick="showCat('mensajeria')"><span>🛵</span>Mensajería</div>
