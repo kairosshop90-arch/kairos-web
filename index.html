@@ -100,23 +100,27 @@ async function aprobarUser(t){ await post({accion:'aprobar_usuario',telefono:t})
 function showCat(c){ ['catalogo','mensajeria','comision','moneda','vale','pago'].forEach(x=>document.getElementById('c-'+x).classList.add('hidden')); document.getElementById('c-'+c).classList.remove('hidden'); }
 async function cargarTodo(){ await cargarProductos(); cargarMensajeria(); cargarComisiones(); cargarMonedas(); cargarVales(); cargarPagos(); }
 function verNotificaciones(){ let div=document.getElementById('panel-noti'); div.classList.toggle('hidden'); if(notificaciones.length===0) div.innerHTML='<div class="noti">No hay notificaciones nuevas</div>'; else div.innerHTML=notificaciones.map(n=>'<div class="noti">🔔 '+n+'</div>').join(''); document.getElementById('badge-noti').style.display='none'; }
-async function cargarProductos(){
-  let d=await post({accion:'listar_productos'});
-  let nuevos=d.productos||[];
-  if(ultimoProductosJSON && miUsuario && miUsuario.rol==='GESTOR'){
-    let viejos=JSON.parse(ultimoProductosJSON);
-    let nombresViejos=viejos.map(v=>v.nombre);
-    nuevos.forEach(n=>{
-      if(!nombresViejos.includes(n.nombre)){
-        notificaciones.push('Se ha agregado un nuevo producto: '+n.nombre+' - $'+n.precio+' USD');
-      }
-    });
-    nuevos.forEach(n=>{
-      let v=viejos.find(x=>x.nombre===n.nombre);
-      if(v && v.estado!=='AGOTADO' && n.estado==='AGOTADO'){
-        notificaciones.push('Se ha agotado el producto: '+n.nombre);
-      }
-    });
+async function agotar(f){
+  if(!confirm('¿Marcar como AGOTADO?')) return;
+  let d = await post({accion:'agotar_producto', fila: f});
+  if(d.ok){
+    alert('Producto agotado ✅');
+    cargarProductos();
+  } else {
+    alert('No se pudo: ' + d.msg);
+  }
+}
+
+async function quitarAgotado(f){
+  if(!confirm('¿Poner DISPONIBLE otra vez?')) return;
+  let d = await post({accion:'quitar_agotado', fila: f});
+  if(d.ok){
+    alert('Producto DISPONIBLE otra vez ✅');
+    cargarProductos();
+  } else {
+    alert('No se pudo: ' + d.msg);
+  }
+
     if(notificaciones.length>0){
       document.getElementById('badge-noti').innerText=notificaciones.length;
       document.getElementById('badge-noti').style.display='block';
