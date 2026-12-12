@@ -111,7 +111,18 @@ async function finalizarVale(){ let nom=document.getElementById('v-nombre').valu
 function previsualizarFoto(event){ let file=event.target.files[0]; if(!file) return; let reader=new FileReader(); reader.onload=function(e){ let img=new Image(); img.onload=function(){ let canvas=document.createElement('canvas'); let max=800; let w=img.width,h=img.height; if(w>max){ h=h*max/w; w=max; } canvas.width=w; canvas.height=h; canvas.getContext('2d').drawImage(img,0,0,w,h); fotoBase64=canvas.toDataURL('image/jpeg',0.7); document.getElementById('preview-foto').src=fotoBase64; document.getElementById('preview-foto').style.display='block'; }; img.src=e.target.result; }; reader.readAsDataURL(file); }
 async function agregarProd(){ let n=document.getElementById('p-nom').value,t=document.getElementById('p-car').value,pr=document.getElementById('p-pre').value,al=document.getElementById('p-alm').value,f=fotoBase64; if(!n||!pr) return alert('Pon nombre y precio'); if(!f) return alert('Elige una foto'); await post({accion:'agregar_producto',nombre:n,caracteristica:t,precio:pr,almacen:al,foto:f}); alert('Producto agregado'); fotoBase64=''; document.getElementById('preview-foto').style.display='none'; document.getElementById('p-foto-file').value=''; document.getElementById('p-nom').value=''; document.getElementById('p-car').value=''; document.getElementById('p-pre').value=''; cargarProductos(); }
 async function agotar(f){ await post({accion:'agotar_producto',fila:f}); cargarProductos(); }
-async function eliminarProd(f){ if(!confirm('¿Eliminar?')) return; await post({accion:'eliminar_producto',fila:f}); cargarProductos(); }
+async function agotar(f){
+  if(!confirm('¿Marcar como AGOTADO?')) return;
+  let d = await post({accion:'agotar_producto', fila: f});
+  if(d.ok){
+    alert('Producto agotado ✅');
+    cargarProductos();
+  } else {
+    alert('No se pudo: ' + d.msg);
+  }
+}
+  
+  async function eliminarProd(f){ if(!confirm('¿Eliminar?')) return; await post({accion:'eliminar_producto',fila:f}); cargarProductos(); }
 async function cargarMensajeria(){ let d=await post({accion:'listar_mensajeria'}); mensajeriaCache=d.mensajeria||[]; let esAdmin=miUsuario&&miUsuario.rol==='ADMINISTRADOR'; document.getElementById('lista-men').innerHTML=mensajeriaCache.map(m=>'<div class="item"><b>'+m.lugar+'</b><span style="float:right;font-weight:bold">'+m.precio+' CUP</span>'+(esAdmin?'<br><button class="btn-small" style="background:#ff3b30" onclick="delMen('+m.fila+')">Eliminar</button>':'')+'</div>').join(''); }
 async function guardarMen(){ let l=document.getElementById('m-lugar').value,p=document.getElementById('m-precio').value; if(!l||!p) return alert('Llena todo'); await post({accion:'guardar_mensajeria',lugar:l,precio:p}); cargarMensajeria(); }
 async function delMen(f){ await post({accion:'eliminar_mensajeria',fila:f}); cargarMensajeria(); }
