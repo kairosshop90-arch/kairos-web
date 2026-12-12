@@ -111,6 +111,20 @@ async function finalizarVale(){ let nom=document.getElementById('v-nombre').valu
 function previsualizarFoto(event){ let file=event.target.files[0]; if(!file) return; let reader=new FileReader(); reader.onload=function(e){ let img=new Image(); img.onload=function(){ let canvas=document.createElement('canvas'); let max=800; let w=img.width,h=img.height; if(w>max){ h=h*max/w; w=max; } canvas.width=w; canvas.height=h; canvas.getContext('2d').drawImage(img,0,0,w,h); fotoBase64=canvas.toDataURL('image/jpeg',0.7); document.getElementById('preview-foto').src=fotoBase64; document.getElementById('preview-foto').style.display='block'; }; img.src=e.target.result; }; reader.readAsDataURL(file); }
 async function agregarProd(){ let n=document.getElementById('p-nom').value,t=document.getElementById('p-car').value,pr=document.getElementById('p-pre').value,al=document.getElementById('p-alm').value,f=fotoBase64; if(!n||!pr) return alert('Pon nombre y precio'); if(!f) return alert('Elige una foto'); await post({accion:'agregar_producto',nombre:n,caracteristica:t,precio:pr,almacen:al,foto:f}); alert('Producto agregado'); fotoBase64=''; document.getElementById('preview-foto').style.display='none'; document.getElementById('p-foto-file').value=''; document.getElementById('p-nom').value=''; document.getElementById('p-car').value=''; document.getElementById('p-pre').value=''; cargarProductos(); }
 async function agotar(f){
+async function quitarAgotado(f){
+  if(!confirm('¿Poner DISPONIBLE otra vez?')) return;
+  let d = await post({accion:'quitar_agotado', fila: f});
+  if(d.ok){
+    alert('Producto DISPONIBLE otra vez ✅');
+    cargarProductos();
+  } else {
+    alert('No se pudo: ' + d.msg);
+  }
+}
+
+
+
+  
   if(!confirm('¿Marcar como AGOTADO?')) return;
   let d = await post({accion:'agotar_producto', fila: f});
   if(d.ok){
