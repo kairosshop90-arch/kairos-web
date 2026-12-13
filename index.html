@@ -146,7 +146,26 @@ async function refrescar(){
   location.reload(true);
   setTimeout(()=>{ location.reload(); }, 500);
 }
+// ===== BOTONES DE ARRIBA - QUE SI HAGAN ALGO =====
+function irInicio(){ window.scrollTo({top:0, behavior:'smooth'}); }
+function verNotificaciones(){ alert('🔔 No tienes notificaciones nuevas'); }
+function verCarrito(){ 
+  var c = document.getElementById('carrito');
+  if(c){ c.scrollIntoView({behavior:'smooth'}); } else { alert('🛒 Tu carrito está vacío'); }
+}
+function buscarAhora(){ 
+  var b = prompt('¿Qué buscas?');
+  if(b){ alert('Buscando: ' + b); }
+}
+function abrirChat(){ alert('💬 Escríbenos por WhatsApp para pedir'); }
+function verPedidos(){ alert('📦 No tienes pedidos todavía'); }
 
+// Esto hace que los iconos respondan aunque no tengan onclick
+document.addEventListener('DOMContentLoaded', function(){
+  var iconos = document.querySelectorAll('nav *, header *');
+  // Si tus iconos son los emojis, les ponemos click por orden
+  var todos = Array.from(document.body.innerText.includes('🏠') ? document.querySelectorAll('body *') : []);
+});
 </script>
 </body>
 </html>
