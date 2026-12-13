@@ -166,6 +166,32 @@ document.addEventListener('DOMContentLoaded', function(){
   // Si tus iconos son los emojis, les ponemos click por orden
   var todos = Array.from(document.body.innerText.includes('🏠') ? document.querySelectorAll('body *') : []);
 });
+
+
+// ===== FUNCIONES QUE FALTABAN =====
+async function refrescar(){
+  try{ localStorage.removeItem('kairos_productos'); }catch(e){}
+  location.reload(true);
+  setTimeout(()=>{ location.reload(); }, 500);
+}
+function toggleBuscar(){
+  var b = prompt('¿Qué buscas?');
+  if(!b) return;
+  var lista = document.getElementById('lista-prod');
+  var tarjetas = lista.querySelectorAll('.card');
+  var encontrados = 0;
+  tarjetas.forEach(function(card){
+    var texto = card.innerText.toLowerCase();
+    if(texto.includes(b.toLowerCase())){ card.style.display='block'; encontrados++; }
+    else { card.style.display='none'; }
+  });
+  if(encontrados===0) alert('No encontré: ' + b);
+  else alert('Encontré ' + encontrados + ' productos');
+}
+function abrirChat(){
+  window.open('https://wa.me/15702171840?text=Hola KAIROS, quiero hacer un pedido', '_blank');
+}
+  
 </script>
 </body>
 </html>
