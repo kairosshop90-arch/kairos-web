@@ -212,8 +212,8 @@ function toggleBuscar(){
 }
 
   // AQUI ESTA LA PARTE DEL CHAT
-function abrirChat(){ document.getElementById('modal-chat').classList.remove('hidden'); cargarChat(); }
-function cerrarChat(){ document.getElementById('modal-chat').classList.add('hidden'); }
+function abrirChat(){ let m=document.getElementById('modal-chat'); if(!m){ alert('No se encontró el chat, recarga la página'); return; } m.classList.remove('hidden'); m.style.display='block'; m.style.zIndex='9999'; cargarChat(); }
+function cerrarChat(){ let m=document.getElementById('modal-chat'); m.classList.add('hidden'); m.style.display='none'; }
 async function cargarChat(){ let d=await post({accion:'listar_chat'}); let lista=d.chat||[]; let div=document.getElementById('chat-lista'); if(!lista.length){ div.innerHTML='<p style="text-align:center;color:#888">Sin mensajes todavía. Sé el primero.</p>'; return; } div.innerHTML=lista.map(m=>'<div class="item" style="text-align:left"><b>'+m.nombre+' - '+m.rol+'</b><br>'+m.mensaje+'<br><small style="color:#888">'+(m.fecha?new Date(m.fecha).toLocaleString():'')+'</small></div>').join(''); div.scrollTop=div.scrollHeight; }
 async function enviarChat(){ let msg=document.getElementById('chat-msg').value.trim(); if(!msg) return; if(!miUsuario) return alert('Entra primero'); await post({accion:'enviar_chat', nombre:miUsuario.nombre, rol:miUsuario.rol, mensaje:msg}); document.getElementById('chat-msg').value=''; cargarChat(); }  
 
