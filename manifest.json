@@ -1,17 +1,15 @@
 {
   "name": "KAIROS",
   "short_name": "KAIROS",
-  "description": "Tienda KAIROS - Catálogo y pedidos",
+  "description": "KAIROS - Tienda de gestores y administradores",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#0a7a42",
-  "theme_color": "#0a7a42",
-  "orientation": "portrait",
-  "id": "./index.html",
+  "background_color": "#ffffff",
+  "theme_color": "#1a1a5e",
   "icons": [
     {
-      "src": "icon-192.png",
-      "sizes": "192x192",
+      "src": "icon-512.png",
+      "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
@@ -19,7 +17,7 @@
       "src": "icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "maskable"
     }
   ]
 }
