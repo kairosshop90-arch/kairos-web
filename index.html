@@ -96,6 +96,14 @@ body{background:#f2f2f2;display:flex;justify-content:center}
 <button class="btn" style="background:#888;margin-top:8px" onclick="document.getElementById('modal-carrito').classList.add('hidden')">Cerrar</button>
 </div>
 </div>
+  <div id="modal-chat" class="modal hidden">
+<h2>💬 Chat KAIROS - Todos los gestores</h2>
+<div id="chat-lista" style="max-height:300px;overflow-y:auto;margin-bottom:10px"></div>
+<input id="chat-msg" placeholder="Escribe un mensaje..." style="width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;margin-bottom:8px">
+<button class="btn btn-green" onclick="enviarChat()">📩 ENVIAR</button>
+<button class="btn" style="background:#888;margin-top:8px" onclick="cargarChat()">🔄 Refrescar</button>
+<button class="btn" style="background:#888;margin-top:8px" onclick="cerrarChat()">Cerrar</button>
+</div>
 <div id="modal-vale" class="modal hidden">
 <h2>🧾 Vale Completo</h2>
 <div id="vale-detalle"></div>
