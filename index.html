@@ -216,6 +216,10 @@ function abrirChat(){ document.getElementById('modal-chat').classList.remove('hi
 function cerrarChat(){ document.getElementById('modal-chat').classList.add('hidden'); }
 async function cargarChat(){ let d=await post({accion:'listar_chat'}); let lista=d.chat||[]; let div=document.getElementById('chat-lista'); if(!lista.length){ div.innerHTML='<p style="text-align:center;color:#888">Sin mensajes todavía. Sé el primero.</p>'; return; } div.innerHTML=lista.map(m=>'<div class="item" style="text-align:left"><b>'+m.nombre+' - '+m.rol+'</b><br>'+m.mensaje+'<br><small style="color:#888">'+(m.fecha?new Date(m.fecha).toLocaleString():'')+'</small></div>').join(''); div.scrollTop=div.scrollHeight; }
 async function enviarChat(){ let msg=document.getElementById('chat-msg').value.trim(); if(!msg) return; if(!miUsuario) return alert('Entra primero'); await post({accion:'enviar_chat', nombre:miUsuario.nombre, rol:miUsuario.rol, mensaje:msg}); document.getElementById('chat-msg').value=''; cargarChat(); }  
+
+if ('serviceWorker' in navigator) { navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())); }
+if ('caches' in window) { caches.keys().then(ks=>ks.forEach(k=>caches.delete(k))); }
+
 </script>
 </body>
 </html>
