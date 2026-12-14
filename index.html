@@ -68,6 +68,7 @@ body{background:#f2f2f2;display:flex;justify-content:center}
 </div>
 <div id="cat-pendientes"></div>
 <div id="c-catalogo">
+  <button class="btn btn-green" style="margin:10px" onclick="alert('TOQUE FUNCIONA'); abrirChat()">💬 ABRIR CHAT GESTORES</button>
 <div class="flex" id="btns-admin" style="display:none"><button class="btn btn-green btn-small" onclick="document.getElementById('form-prod').classList.toggle('hidden')">+ Agregar Producto</button></div>
 <div id="form-prod" class="hidden item"><label>Nombre</label><input id="p-nom"><label>Característica</label><input id="p-car"><label>Precio USD</label><input id="p-pre" type="number"><label>Almacén</label><select id="p-alm"><option>Almacén 1</option><option>Almacén 2</option><option>Almacén 3</option></select><label>Foto</label><input type="file" id="p-foto-file" accept="image/*" onchange="previsualizarFoto(event)"><img id="preview-foto" style="width:100%;border-radius:10px;margin:8px 0;display:none"><input type="hidden" id="p-foto"><button class="btn btn-green" onclick="agregarProd()" style="margin-top:10px">✅ GUARDAR PRODUCTO</button></div>
 <div id="lista-prod"></div>
