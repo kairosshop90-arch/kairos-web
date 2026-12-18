@@ -216,8 +216,8 @@ async function guardarMensajeria(){let lugar=document.getElementById('cfg-lugar'
 async function cargarChat(){let res=await post({accion:"listar_chat"});let lista=res.chat||[];document.getElementById('lista-chat').innerHTML=lista.map(c=>`<div class="card"><b>${c.nombre}</b> <span class="small">${c.rol||''}</span><br>${c.mensaje}</div>`).join('')||"<div class='card center'>No hay mensajes</div>";}
 async function enviarChat(){let mensaje=document.getElementById('chat-msg').value.trim();if(!mensaje)return;await post({accion:"enviar_chat",nombre:usuario.nombre,rol:usuario.rol,mensaje});document.getElementById('chat-msg').value="";cargarChat();}
 // AUTO REFRESCO TOQUE CADA 5 MIN - CONECTADO A TELEGRAM
-setInterval(()=>{cargarMoneda();},5*60*1000);
-let guardado=localStorage.getItem('kairos_user');if(guardado){try{usuario=JSON.parse(guardado);entrarPanel();}catch(e){}}
+// Revisa el Toque cada 2 minutos, todo el tiempo, sin desconectarse
+setInterval(()=>{cargarMoneda();},2*60*1000);let guardado=localStorage.getItem('kairos_user');if(guardado){try{usuario=JSON.parse(guardado);entrarPanel();}catch(e){}}
 </script>
 </body>
 </html>
