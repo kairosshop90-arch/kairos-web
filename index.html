@@ -201,7 +201,7 @@ function entrarPanel(){
   document.getElementById('tile-usuarios').classList.toggle('hidden', !esAdmin);
   document.getElementById('tile-config').classList.toggle('hidden', !esAdmin);
   document.getElementById('tile-dinero').classList.toggle('hidden', !esAdmin);
-  document.getElementById('btn-agregar-prod').classList.toggle('hidden', esCliente);
+  document.getElementById('btn-agregar-prod').classList.toggle('hidden', !esAdmin);
   ir('catalogo');
   cargarProductos();
   if(esAdmin) cargarUsuarios();
