@@ -225,8 +225,7 @@ async function cargarProductos(){
     html += `<div class="prod">
       ${p.foto ? `<img src="${p.foto}">` : `<div style="width:70px;height:70px;background:#eee;border-radius:10px;display:flex;align-items:center;justify-content:center">📦</div>`}
       <div style="flex:1"><b>${p.nombre}</b><br><span class="small">${p.caracteristica||''} • ${p.almacen||''}</span><br><b>$${p.precio}</b> <span class="badge ${p.estado==='AGOTADO'?'badge-off':''}">${p.estado||'DISPONIBLE'}</span></div>
-      ${usuario.rol!=='CLIENTE' ? `<button class="btn-red" style="width:auto;padding:8px 10px" onclick="eliminarProducto('${p.fila}')">🗑️</button>` : ``}
-    </div>`;
+${esAdmin ? `<button class="btn-red" style="width:auto;padding:8px 10px" onclick="eliminarProducto('${p.fila}')">🗑️</button>` : ``}    </div>`;
   });
   document.getElementById('lista-productos').innerHTML = html;
 }
