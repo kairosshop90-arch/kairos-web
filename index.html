@@ -167,8 +167,48 @@ function guardarEstadoVale(idx,nuevoEstado){let v=valesCache[idx];let locales=ge
 function aprobarVale(idx){let v=valesCache[idx];guardarEstadoVale(idx,'APROBADO');alert("✅ VALE "+v.codigo+" APROBADO\nLe saldrá al gestor: 'Su pedido ha sido aprobado'\n⚠️ Todavía NO se le suma comisión. Solo cuando le des ENTREGADO.");}
 function entregarVale(idx){let v=valesCache[idx];guardarEstadoVale(idx,'ENTREGADO');let com={gestor:v.gestor,gestorTel:v.gestorTel||'',producto:v.producto,cliente:v.cliente,codigo:v.codigo,monto:v.comision,fecha:v.fecha,estado:'PENDIENTE'};comisiones.push(com);localStorage.setItem('kairos_comisiones',JSON.stringify(comisiones));alert("📦 VALE "+v.codigo+" ENTREGADO\nAhora sí se le sumó a "+v.gestor+":\nVale "+v.codigo+" - Comisión Aprobada $"+v.comision+" CUP");cargarComisiones();actualizarBoxComisionGestor();}
 // COMISIONES - GESTOR SOLO VE LO SUYO
-function cargarComisiones(){let esAdmin=usuario.rol==="ADMINISTRADOR";let fechaF=document.getElementById('filtro-fecha-com')?.value||'';let nombreF=(document.getElementById('filtro-nombre-com')?.value||'').toLowerCase();let filtradas=comisiones.filter(c=>{if(!esAdmin&&c.gestor!==usuario.nombre)return false;if(esAdmin){if(fechaF&&c.fecha!==fechaF)return false;if(nombreF&&!c.gestor.toLowerCase().includes(nombreF)&&!c.cliente.toLowerCase().includes(nombreF))return false;}return true;});let total=filtradas.reduce((s,c)=>s+parseFloat(c.monto||0),0);document.getElementById('total-comisiones').innerText=esAdmin?("Total acumulado (solo ENTREGADOS): $"+total+" CUP ("+filtradas.length+" comisiones)"):("Tú has acumulado: $"+total+" CUP - Solo por vales ENTREGADOS");document.getElementById('lista-comisiones').innerHTML=filtradas.length?filtradas.slice().reverse().map(c=>`<div class="card"><b>Vale ${c.codigo}</b> - ${esAdmin?c.gestor+" • ":''}${c.producto}<br><span class="small">Cliente: ${c.cliente} • Fecha: ${c.fecha}</span><br><b>Comisión Aprobada: $${c.monto} CUP</b> • ${c.estado}</div>`).join(''):"<div class='card center'>Todavía no tienes comisiones.<br>Cuando un vale tuyo se marque como ENTREGADO, aquí te sale.<br>Ejemplo: Vale #5 - Arrocera - Comisión Aprobada $1,200</div>";document.getElementById('lista-comisiones-manuales').innerHTML=comisionesManuales.map(m=>`<div class="small">${m.nombre} - $${m.precio} CUP</div>`).join('');}
-function actualizarBoxComisionGestor(){if(!usuario)return;let mis=comisiones.filter(c=>c.gestor===usuario.nombre);let total=mis.reduce((s,c)=>s+parseFloat(c.monto||0),0);if(usuario.rol==="GESTOR"&&total>0){document.getElementById('box-comision-gestor').classList.remove('hidden');document.getElementById('texto-comision-gestor').innerText="¡"+usuario.nombre+", tienes una comisión pendiente de $"+total+" pesos a cobrar!";document.getElementById('detalle-comision-gestor').innerText=mis.map(m=>m.codigo+" - $"+m.monto).join(" | ");}}
+async function cargarComisiones(){
+  // ARREGLO: Si las comisiones están vacías, las reconstruimos desde los vales ENTREGADOS
+  // Así no importa en qué teléfono le diste ENTREGADO, a ella le sale.
+  let vales = getValesLocales();
+  // También intenta traer del servidor si ya hiciste el paso del Worker
+  try{
+    let resCom = await post({accion:"listar_comisiones"});
+    if(resCom.comisiones && resCom.comisiones.length) comisiones = resCom.comisiones;
+  }catch(e){}
+  
+  // Si no hay comisiones guardadas pero hay vales ENTREGADOS, crearlas desde ahí
+  vales.forEach(v=>{
+    if(v.estado==="ENTREGADO"){
+      let yaExiste = comisiones.some(c=>c.codigo===v.codigo);
+      if(!yaExiste){
+        comisiones.push({gestor:v.gestor, gestorTel:v.gestorTel||'', producto:v.producto, cliente:v.cliente, codigo:v.codigo, monto:v.comision, fecha:v.fecha, estado:'PENDIENTE'});
+      }
+    }
+  });
+  localStorage.setItem('kairos_comisiones', JSON.stringify(comisiones));
+
+  let esAdmin = usuario.rol==="ADMINISTRADOR";
+  let fechaF = document.getElementById('filtro-fecha-com')?.value||'';
+  let nombreF = (document.getElementById('filtro-nombre-com')?.value||'').toLowerCase().trim();
+  let filtradas = comisiones.filter(c=>{
+    // IMPORTANTE: compara sin importar mayúsculas ni espacios
+    let nombreGestor = (c.gestor||"").toLowerCase().trim();
+    let miNombre = (usuario.nombre||"").toLowerCase().trim();
+    if(!esAdmin && nombreGestor !== miNombre) return false;
+    if(esAdmin){
+      if(fechaF && c.fecha!==fechaF) return false;
+      if(nombreF && !nombreGestor.includes(nombreF)) return false;
+    }
+    return true;
+  });
+  let total = filtradas.reduce((s,c)=>s+parseFloat(c.monto||0),0);
+  document.getElementById('total-comisiones').innerText = esAdmin ? ("Total acumulado (solo ENTREGADOS): $"+total+" CUP ("+filtradas.length+" comisiones)") : ("Tú has acumulado: $"+total+" CUP - Solo por vales ENTREGADOS");
+  document.getElementById('lista-comisiones').innerHTML = filtradas.length ? filtradas.slice().reverse().map(c=>`<div class="card"><b>Vale ${c.codigo}</b> - ${esAdmin?c.gestor+" • ":''}${c.producto}<br><span class="small">Cliente: ${c.cliente} • Fecha: ${c.fecha}</span><br><b>Comisión Aprobada: $${c.monto} CUP</b> • ${c.estado}</div>`).join('') : "<div class='card center'>Todavía no tienes comisiones.</div>";
+  document.getElementById('lista-comisiones-manuales').innerHTML = comisionesManuales.map(m=>`<div class="small">${m.nombre} - $${m.precio} CUP</div>`).join('');
+  // Actualiza también la cajita amarilla de arriba
+  actualizarBoxComisionGestor();
+}function actualizarBoxComisionGestor(){if(!usuario)return;let mis=comisiones.filter(c=>c.gestor===usuario.nombre);let total=mis.reduce((s,c)=>s+parseFloat(c.monto||0),0);if(usuario.rol==="GESTOR"&&total>0){document.getElementById('box-comision-gestor').classList.remove('hidden');document.getElementById('texto-comision-gestor').innerText="¡"+usuario.nombre+", tienes una comisión pendiente de $"+total+" pesos a cobrar!";document.getElementById('detalle-comision-gestor').innerText=mis.map(m=>m.codigo+" - $"+m.monto).join(" | ");}}
 function guardarComisionManual(){let n=document.getElementById('com-nombre').value.trim(),p=document.getElementById('com-precio').value.trim();if(!n||!p)return alert("Pon nombre y comisión");comisionesManuales.push({nombre:n,precio:parseFloat(p)});localStorage.setItem('kairos_com_manuales',JSON.stringify(comisionesManuales));alert("Comisión manual guardada: "+n+" - $"+p);cargarComisiones();cargarProductos();}
 function generarFactura(idx){let v=valesCache[idx];let w=window.open('','_blank');w.document.write(`<html><head><title>Factura ${v.codigo}</title><style>body{font-family:Arial;padding:30px}h1{letter-spacing:4px}h1 span{color:#d4a400}.box{border:1px solid #ccc;padding:16px;border-radius:10px;margin:12px 0}</style></head><body><h1>KAI<span>ROS</span></h1><h2>FACTURA / GARANTÍA - ${v.codigo} - ${v.estado}</h2><p>Fecha: ${v.fecha} • Gestor: ${v.gestor}</p><div class="box"><b>DATOS DEL CLIENTE</b><br>Nombre: ${v.cliente}<br>Carné: ${v.carnet}<br>Teléfono: ${v.numero}<br>Dirección: ${v.direccion}</div><div class="box"><b>PRODUCTO</b><br>${v.producto}<br>Entrega: ${v.tipoEntrega}<br>Mensajería: ${v.mensajeria}<br>Nota: ${v.nota||''}</div><div class="box"><h3>TOTAL A PAGAR: ${v.precio} CUP (Moneda Nacional)</h3><p>Esta factura es su garantía. Guárdela. KAIROS garantiza su producto.</p></div><p style="text-align:center">Gracias por comprar en KAIROS</p><button onclick="window.print()">🖨️ Imprimir / Guardar como PDF</button></body></html>`);w.document.close();}
 function generarCatalogoPDF(){let disp=productosCache.filter(p=>p.estado!=='AGOTADO');let w=window.open('','_blank');let items=disp.map(p=>{let tasa=p.almacen==="Almacén 2"?toque+10:toque+5;let cup=Math.round(parseFloat(p.precio||0)*tasa);return `<div style="display:flex;gap:12px;border:1px solid #ddd;border-radius:10px;padding:10px;margin:8px 0"><img src="${p.foto||''}" style="width:80px;height:80px;object-fit:cover;border-radius:8px;background:#eee"><div><b>${p.nombre}</b><br><span>${p.caracteristica||''} • ${p.almacen||''}</span><br><b>$${p.precio} USD = ${cup} CUP</b> (Toque ${tasa})<br><span>✅ DISPONIBLE</span></div></div>`;}).join('');w.document.write(`<html><head><title>Catálogo KAIROS</title><style>body{font-family:Arial;padding:20px}</style></head><body><h1>KAIROS - CATÁLOGO</h1><p>Toque hoy: ${toque} CUP • Fecha: ${new Date().toLocaleDateString()} • Todo disponible • Precios en CUP</p>${items||'<p>No hay productos disponibles</p>'}<br><button onclick="window.print()">🖨️ Imprimir / Guardar como PDF</button></body></html>`);w.document.close();}
