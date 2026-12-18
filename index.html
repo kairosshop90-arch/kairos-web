@@ -218,6 +218,7 @@ function ir(s){
 function mostrarFormProducto(){ document.getElementById('form-producto').classList.toggle('hidden'); }
 async function cargarProductos(){
   let res = await post({accion:"listar_productos"});
+  let esAdmin = usuario.rol === "ADMINISTRADOR";
   let lista = res.productos || [];
   let html = "";
   if(!lista.length) html = "<div class='card center'>No hay productos todavía.<br><span class='small'>Agrega uno o mándalo al canal de Telegram</span></div>";
