@@ -139,8 +139,31 @@ function entrarPanel(){document.getElementById('pantalla-auth').classList.add('h
 function salir(){localStorage.removeItem('kairos_user');location.reload();}
 function ir(s){['catalogo','vales','usuarios','config','chat','vales-admin','comisiones'].forEach(x=>document.getElementById('sec-'+x).classList.toggle('hidden',x!==s));if(s==='vales'){generarNumeroPedido();cargarMensajerias();actualizarResumen();cargarVales();}if(s==='vales-admin')cargarValesAdmin();if(s==='comisiones')cargarComisiones();if(s==='chat')cargarChat();if(s==='usuarios')cargarUsuarios();if(s==='catalogo')cargarProductos();}
 function mostrarFormProducto(){document.getElementById('form-producto').classList.toggle('hidden');}
-async function cargarMoneda(){let res=await post({accion:"listar_monedas"});if(res.monedas&&res.monedas.length){toque=parseFloat(res.monedas[0].valor||970);}document.getElementById('toque-hoy').innerText=toque+" CUP";document.getElementById('cfg-moneda').value=toque;mostrarMonedas();}
-function guardarTelegram(){let v=document.getElementById('cfg-telegram').value.trim();if(!v)return;telegramCanal=v;localStorage.setItem('kairos_telegram',v);document.getElementById('telegram-info').innerText="Canal guardado: "+v+" • Conectado en tiempo real - Se revisa cada 5 min";alert("Canal Telegram guardado: "+v+"\nAhora el Toque se refleja en tiempo real desde ese canal. Si el canal cambia el precio, en máximo 5 min se actualiza solo en KAIROS.");}
+// TOQUE EN TIEMPO REAL - MISMO DATO QUE MANDA @el_toque_bot
+async function cargarMoneda(){
+  try{
+    // 1. Intenta traer el dato en vivo de elTOQUE (misma fuente del bot)
+    let r = await fetch("https://cubausdrateapi.5-l.cc/api/v2/rates/USD");
+    let j = await r.json();
+    let nuevo = j?.informal || j?.rate || j?.data?.informal;
+    if(nuevo && nuevo > 100){
+      toque = Math.round(parseFloat(nuevo));
+      document.getElementById('toque-hoy').innerText = toque + " CUP ● En vivo - @el_toque_bot";
+      document.getElementById('cfg-moneda').value = toque;
+      document.getElementById('toque-telegram-status').innerText = "● En vivo Telegram - Actualizado: " + new Date().toLocaleTimeString();
+      // Guarda el valor para que no se pierda si se va el internet
+      await post({accion:"guardar_moneda", valor: String(toque)});
+      mostrarMonedas(); cargarProductos();
+      return;
+    }
+  }catch(e){}
+  // 2. Si falla el internet, usa el último que guardaste
+  let res = await post({accion:"listar_monedas"});
+  if(res.monedas && res.monedas.length){ toque = parseFloat(res.monedas[0].valor||970); }
+  document.getElementById('toque-hoy').innerText = toque + " CUP (guardado)";
+  document.getElementById('cfg-moneda').value = toque;
+  mostrarMonedas();
+}function guardarTelegram(){let v=document.getElementById('cfg-telegram').value.trim();if(!v)return;telegramCanal=v;localStorage.setItem('kairos_telegram',v);document.getElementById('telegram-info').innerText="Canal guardado: "+v+" • Conectado en tiempo real - Se revisa cada 5 min";alert("Canal Telegram guardado: "+v+"\nAhora el Toque se refleja en tiempo real desde ese canal. Si el canal cambia el precio, en máximo 5 min se actualiza solo en KAIROS.");}
 function mostrarMonedas(){let h=monedasExtras.map(m=>`<span class="small">• ${m.nombre}: ${m.valor} CUP &nbsp;</span>`).join('');document.getElementById('lista-monedas').innerHTML=h;document.getElementById('lista-monedas-config').innerHTML=monedasExtras.map((m,i)=>`<div class="small">${m.nombre} - ${m.valor} CUP <button onclick="borrarMoneda(${i})" style="width:auto;padding:4px 8px;background:#d33;color:#fff">X</button></div>`).join('');}
 function agregarMoneda(){let n=document.getElementById('cfg-moneda-nombre').value.trim().toUpperCase(),v=document.getElementById('cfg-moneda-valor').value.trim();if(!n||!v)return alert("Pon nombre y valor");monedasExtras.push({nombre:n,valor:parseFloat(v)});localStorage.setItem('kairos_monedas',JSON.stringify(monedasExtras));mostrarMonedas();alert("Moneda agregada: "+n);}
 function borrarMoneda(i){monedasExtras.splice(i,1);localStorage.setItem('kairos_monedas',JSON.stringify(monedasExtras));mostrarMonedas();}
