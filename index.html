@@ -1,4 +1,304 @@
 <!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KAIROS</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#f2f2f2}
+header{background:#111;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
+header b{font-size:20px;letter-spacing:2px}
+header b span{color:#f5c518}
+button{border:0;border-radius:10px;padding:12px 14px;font-weight:700;cursor:pointer}
+.btn-yellow{background:#f5c518;color:#000;width:100%}
+.btn-dark{background:#111;color:#fff;width:100%}
+.btn-green{background:#1a9c4a;color:#fff}
+.btn-red{background:#d33;color:#fff}
+.btn-gray{background:#ddd;color:#333}
+input,select,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0;font-size:15px;background:#fff}
+.card{background:#fff;border-radius:14px;padding:14px;margin:12px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:#fff;border-radius:14px;padding:16px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.06);cursor:pointer}
+.tile b{display:block;font-size:15px;margin-top:6px}
+.hidden{display:none!important}
+.prod{display:flex;gap:10px;background:#fff;border-radius:12px;padding:10px;margin:10px 12px;align-items:center}
+.prod img{width:70px;height:70px;object-fit:cover;border-radius:10px;background:#eee}
+.badge{font-size:11px;padding:3px 8px;border-radius:20px;background:#e8ffe8;color:#0a7a30;font-weight:700}
+.badge-off{background:#ffe8e8;color:#b00}
+.user-row{display:flex;justify-content:space-between;align-items:center;background:#fff;border-radius:12px;padding:10px;margin:8px 12px;gap:8px}
+.small{font-size:12px;color:#666}
+.center{text-align:center}
+.logo{font-size:42px;font-weight:900;letter-spacing:4px}
+.logo span{color:#f5c518}
+.role-btn{border:2px solid #ddd;background:#fff;padding:14px;border-radius:12px}
+.role-btn.active{border-color:#111;background:#111;color:#fff}
+</style>
+</head>
+<body>
+
+<!-- ============ BIENVENIDO / LOGIN ============ -->
+<div id="pantalla-auth">
+  <div style="padding:28px 18px 10px;text-align:center">
+    <div class="logo">KAI<span>ROS</span></div>
+    <p class="small">Bienvenido a KAIROS<br>La tienda de todos</p>
+  </div>
+  <div class="card">
+    <div id="form-login">
+      <h3 style="margin:4px 0">Iniciar Sesión</h3>
+      <input id="login-tel" placeholder="Teléfono  Ej: 56947882" inputmode="numeric">
+      <input id="login-pass" type="password" placeholder="Contraseña">
+      <button class="btn-yellow" onclick="hacerLogin()">ENTRAR</button>
+      <p class="center small">¿No tienes cuenta? <a href="#" onclick="mostrarRegistro();return false"><b>Crear cuenta</b></a></p>
+    </div>
+    <div id="form-registro" class="hidden">
+      <h3 style="margin:4px 0">Crear Cuenta</h3>
+      <input id="reg-nombre" placeholder="Tu nombre  Ej: Thalia">
+      <input id="reg-tel" placeholder="Teléfono  Ej: 51126531" inputmode="numeric">
+      <input id="reg-pass" type="password" placeholder="Contraseña">
+      <p><b>¿Qué eres?</b></p>
+      <div class="grid">
+        <button class="role-btn" id="rol-gestor" onclick="selRol('GESTOR')">👔<br><b>GESTOR</b><br><span class="small">Quiero vender</span></button>
+        <button class="role-btn" id="rol-cliente" onclick="selRol('CLIENTE')">🛒<br><b>CLIENTE</b><br><span class="small">Quiero comprar</span></button>
+      </div>
+      <button class="btn-dark" onclick="hacerRegistro()">REGISTRARSE</button>
+      <p class="center small"><a href="#" onclick="mostrarLogin();return false">Ya tengo cuenta</a></p>
+    </div>
+    <p id="auth-msg" class="center small" style="color:#b00;font-weight:700"></p>
+  </div>
+</div>
+
+<!-- ============ PANEL ============ -->
+<div id="pantalla-panel" class="hidden">
+  <header><b>KAI<span>ROS</span></b><span id="header-user" style="font-size:12px"></span><button onclick="salir()" style="background:#f5c518;color:#000;padding:8px 12px;width:auto">Salir</button></header>
+  <div style="padding:14px 12px 0"><h2 id="saludo" style="margin:0">Hola</h2><p id="saludo-rol" class="small" style="margin:4px 0"></p></div>
+
+  <!-- MENU -->
+  <div class="grid" style="padding:12px">
+    <div class="tile" onclick="ir('catalogo')">📦<b>Catálogo</b><span class="small">Ver productos</span></div>
+    <div class="tile" id="tile-vales" onclick="ir('vales')">🧾<b>Vales</b><span class="small">Crear vale</span></div>
+    <div class="tile" id="tile-usuarios" onclick="ir('usuarios')">👥<b>Usuarios</b><span class="small">Aprobar gente</span></div>
+    <div class="tile" id="tile-config" onclick="ir('config')">⚙️<b>Configuración</b><span class="small">Moneda / Mensajería</span></div>
+    <div class="tile" id="tile-dinero" onclick="ir('dinero')">💰<b>Dinero</b><span class="small">Ventas totales</span></div>
+    <div class="tile" onclick="ir('chat')">💬<b>Chat</b><span class="small">Hablar con equipo</span></div>
+  </div>
+
+  <!-- CATALOGO -->
+  <div id="sec-catalogo">
+    <div style="display:flex;gap:8px;padding:0 12px">
+      <button id="btn-agregar-prod" class="btn-yellow" style="flex:1" onclick="mostrarFormProducto()">+ Agregar Producto</button>
+      <button class="btn-gray" style="width:auto" onclick="cargarProductos()">🔄</button>
+    </div>
+    <div id="form-producto" class="card hidden">
+      <h3>Agregar Producto</h3>
+      <input id="p-nombre" placeholder="Nombre Ej: Olla Blanca">
+      <input id="p-car" placeholder="Característica Ej: 24cm">
+      <input id="p-precio" placeholder="Precio USD Ej: 34" inputmode="numeric">
+      <input id="p-almacen" placeholder="Almacén Ej: Almacén 1" value="Almacén 1">
+      <input id="p-foto" placeholder="Link de foto (opcional)">
+      <button class="btn-yellow" onclick="guardarProducto()">GUARDAR PRODUCTO</button>
+    </div>
+    <div id="lista-productos"></div>
+  </div>
+
+  <!-- VALES -->
+  <div id="sec-vales" class="hidden">
+    <div class="card">
+      <h3>Crear Vale</h3>
+      <input id="v-cliente" placeholder="Nombre cliente">
+      <input id="v-producto" placeholder="Producto">
+      <input id="v-precio" placeholder="Precio USD" inputmode="numeric">
+      <input id="v-numero" placeholder="Número cliente">
+      <input id="v-direccion" placeholder="Dirección">
+      <button class="btn-yellow" onclick="crearVale()">CREAR VALE</button>
+    </div>
+    <div id="lista-vales"></div>
+  </div>
+
+  <!-- USUARIOS SOLO ADMIN -->
+  <div id="sec-usuarios" class="hidden">
+    <div class="card"><b>Usuarios Pendientes - Para Aprobar</b><p class="small">Aquí aparecen los que se registraron y esperan tu aprobación.</p><button class="btn-yellow" onclick="cargarUsuarios()">🔄 Actualizar</button></div>
+    <div id="lista-usuarios"></div>
+  </div>
+
+  <!-- CONFIG SOLO ADMIN -->
+  <div id="sec-config" class="hidden">
+    <div class="card">
+      <h3>Moneda USD en CUP</h3>
+      <input id="cfg-moneda" placeholder="Ej: 970" inputmode="numeric">
+      <button class="btn-yellow" onclick="guardarMoneda()">GUARDAR MONEDA</button>
+    </div>
+    <div class="card">
+      <h3>Mensajería</h3>
+      <input id="cfg-lugar" placeholder="Lugar Ej: Centro Habana">
+      <input id="cfg-precio-m" placeholder="Precio" inputmode="numeric">
+      <button class="btn-yellow" onclick="guardarMensajeria()">GUARDAR MENSAJERÍA</button>
+    </div>
+  </div>
+
+  <!-- DINERO SOLO ADMIN -->
+  <div id="sec-dinero" class="hidden"><div class="card"><h3>Dinero Total</h3><p id="dinero-total">Calculando...</p></div><div id="lista-pagos"></div></div>
+
+  <!-- CHAT -->
+  <div id="sec-chat" class="hidden">
+    <div class="card"><input id="chat-msg" placeholder="Escribe un mensaje..."><button class="btn-yellow" onclick="enviarChat()">ENVIAR</button></div>
+    <div id="lista-chat"></div>
+  </div>
+</div>
+
+<script>
+const API = "https://kairos.kairosshop90.workers.dev";
+const ADMIN_TEL = "56947882";
+let usuario = null;
+let rolSel = "GESTOR";
+let seccion = "catalogo";
+
+async function post(d){
+  let r = await fetch(API, {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(d)});
+  return await r.json();
+}
+function mostrarRegistro(){ document.getElementById('form-login').classList.add('hidden'); document.getElementById('form-registro').classList.remove('hidden'); selRol('GESTOR'); }
+function mostrarLogin(){ document.getElementById('form-registro').classList.add('hidden'); document.getElementById('form-login').classList.remove('hidden'); }
+function selRol(r){
+  rolSel = r;
+  document.getElementById('rol-gestor').classList.toggle('active', r==='GESTOR');
+  document.getElementById('rol-cliente').classList.toggle('active', r==='CLIENTE');
+}
+async function hacerRegistro(){
+  let nombre = document.getElementById('reg-nombre').value.trim();
+  let telefono = document.getElementById('reg-tel').value.trim();
+  let password = document.getElementById('reg-pass').value.trim();
+  if(!nombre || !telefono || !password){ document.getElementById('auth-msg').innerText = "Llena todos los campos"; return; }
+  document.getElementById('auth-msg').innerText = "Enviando...";
+  let res = await post({accion:"registro", nombre, telefono, password, rol: rolSel});
+  if(res.ok){ alert("Registro enviado. Espera que el Administrador te apruebe."); mostrarLogin(); document.getElementById('auth-msg').innerText=""; }
+  else { document.getElementById('auth-msg').innerText = res.error || "Error al registrar"; }
+}
+async function hacerLogin(){
+  let telefono = document.getElementById('login-tel').value.trim();
+  let password = document.getElementById('login-pass').value.trim();
+  if(!telefono || !password){ document.getElementById('auth-msg').innerText = "Pon teléfono y contraseña"; return; }
+  document.getElementById('auth-msg').innerText = "Entrando...";
+  let res = await post({accion:"login", telefono, password});
+  if(!res.ok){ document.getElementById('auth-msg').innerText = res.error || "No se pudo entrar"; return; }
+  usuario = res.usuario;
+  localStorage.setItem('kairos_user', JSON.stringify(usuario));
+  entrarPanel();
+}
+function entrarPanel(){
+  document.getElementById('pantalla-auth').classList.add('hidden');
+  document.getElementById('pantalla-panel').classList.remove('hidden');
+  document.getElementById('saludo').innerText = "Hola, " + usuario.nombre;
+  document.getElementById('saludo-rol').innerText = usuario.rol + " • " + usuario.telefono;
+  document.getElementById('header-user').innerText = usuario.rol;
+  // PERMISOS POR ROL
+  let esAdmin = usuario.rol === "ADMINISTRADOR";
+  let esGestor = usuario.rol === "GESTOR";
+  let esCliente = usuario.rol === "CLIENTE";
+  // Cliente solo ve catálogo
+  document.getElementById('tile-vales').classList.toggle('hidden', esCliente);
+  document.getElementById('tile-usuarios').classList.toggle('hidden', !esAdmin);
+  document.getElementById('tile-config').classList.toggle('hidden', !esAdmin);
+  document.getElementById('tile-dinero').classList.toggle('hidden', !esAdmin);
+  document.getElementById('btn-agregar-prod').classList.toggle('hidden', esCliente);
+  ir('catalogo');
+  cargarProductos();
+  if(esAdmin) cargarUsuarios();
+}
+function salir(){ localStorage.removeItem('kairos_user'); location.reload(); }
+function ir(s){
+  seccion = s;
+  ['catalogo','vales','usuarios','config','dinero','chat'].forEach(x=>document.getElementById('sec-'+x).classList.toggle('hidden', x!==s));
+  if(s==='vales') cargarVales();
+  if(s==='dinero') cargarDinero();
+  if(s==='chat') cargarChat();
+  if(s==='usuarios') cargarUsuarios();
+}
+function mostrarFormProducto(){ document.getElementById('form-producto').classList.toggle('hidden'); }
+async function cargarProductos(){
+  let res = await post({accion:"listar_productos"});
+  let lista = res.productos || [];
+  let html = "";
+  if(!lista.length) html = "<div class='card center'>No hay productos todavía.<br><span class='small'>Agrega uno o mándalo al canal de Telegram</span></div>";
+  lista.forEach(p=>{
+    html += `<div class="prod">
+      ${p.foto ? `<img src="${p.foto}">` : `<div style="width:70px;height:70px;background:#eee;border-radius:10px;display:flex;align-items:center;justify-content:center">📦</div>`}
+      <div style="flex:1"><b>${p.nombre}</b><br><span class="small">${p.caracteristica||''} • ${p.almacen||''}</span><br><b>$${p.precio}</b> <span class="badge ${p.estado==='AGOTADO'?'badge-off':''}">${p.estado||'DISPONIBLE'}</span></div>
+      ${usuario.rol!=='CLIENTE' ? `<button class="btn-red" style="width:auto;padding:8px 10px" onclick="eliminarProducto('${p.fila}')">🗑️</button>` : ``}
+    </div>`;
+  });
+  document.getElementById('lista-productos').innerHTML = html;
+}
+async function guardarProducto(){
+  let nombre = document.getElementById('p-nombre').value.trim();
+  let caracteristica = document.getElementById('p-car').value.trim();
+  let precio = document.getElementById('p-precio').value.trim();
+  let almacen = document.getElementById('p-almacen').value.trim();
+  let foto = document.getElementById('p-foto').value.trim();
+  if(!nombre || !precio){ alert("Pon nombre y precio"); return; }
+  let res = await post({accion:"agregar_producto", nombre, caracteristica, precio, almacen, foto});
+  if(res.ok){ alert("Producto guardado y publicado en Telegram"); document.getElementById('form-producto').classList.add('hidden'); cargarProductos(); }
+  else alert("Error al guardar");
+}
+async function eliminarProducto(fila){ if(!confirm("¿Borrar este producto?")) return; await post({accion:"eliminar_producto", fila}); cargarProductos(); }
+async function cargarUsuarios(){
+  let res = await post({accion:"listar_usuarios"});
+  let lista = res.usuarios || [];
+  let html = "";
+  if(!lista.length) html = "<div class='card center'>Nadie registrado todavía.</div>";
+  lista.forEach(u=>{
+    html += `<div class="user-row"><div><b>${u.nombre}</b><br><span class="small">${u.telefono} • ${u.rol} • ${u.estado}</span></div><div style="display:flex;gap:6px">`;
+    if(u.estado==='PENDIENTE') html += `<button class="btn-green" style="width:auto" onclick="aprobar('${u.telefono}')">✅ Aprobar</button><button class="btn-red" style="width:auto" onclick="rechazar('${u.telefono}')">❌</button>`;
+    else html += `<select onchange="cambiarRol('${u.telefono}', this.value)" style="width:auto;margin:0"><option value="GESTOR" ${u.rol==='GESTOR'?'selected':''}>GESTOR</option><option value="CLIENTE" ${u.rol==='CLIENTE'?'selected':''}>CLIENTE</option></select>`;
+    html += `</div></div>`;
+  });
+  document.getElementById('lista-usuarios').innerHTML = html;
+}
+async function aprobar(tel){ await post({accion:"aprobar_usuario", telefono: tel}); alert("Aprobado"); cargarUsuarios(); }
+async function rechazar(tel){ if(!confirm("¿Rechazar?")) return; await post({accion:"rechazar_usuario", telefono: tel}); cargarUsuarios(); }
+async function cambiarRol(tel, rol){ await post({accion:"cambiar_rol", telefono: tel, rol}); alert("Rol cambiado a "+rol); }
+async function crearVale(){
+  let cliente = document.getElementById('v-cliente').value.trim();
+  let producto = document.getElementById('v-producto').value.trim();
+  let precio = document.getElementById('v-precio').value.trim();
+  let numero = document.getElementById('v-numero').value.trim();
+  let direccion = document.getElementById('v-direccion').value.trim();
+  if(!cliente || !producto){ alert("Pon cliente y producto"); return; }
+  let res = await post({accion:"crear_vale", gestor: usuario.nombre, producto, tipo:"VENTA", precio, mensajeria:"0", comision:"0", cliente, carnet:"", numero, direccion, nota:""});
+  if(res.ok){ alert("Vale creado: "+res.codigo); cargarVales(); }
+}
+async function cargarVales(){
+  let res = await post({accion:"listar_vales"});
+  let lista = res.vales || [];
+  let html = lista.map(v=>`<div class="card"><b>${v.codigo}</b> • ${v.producto} • $${v.precio}<br><span class="small">Cliente: ${v.cliente} • Gestor: ${v.gestor} • ${v.estado}</span></div>`).join('');
+  document.getElementById('lista-vales').innerHTML = html || "<div class='card center'>No hay vales</div>";
+}
+async function guardarMoneda(){ let valor = document.getElementById('cfg-moneda').value.trim(); await post({accion:"guardar_moneda", valor}); alert("Moneda guardada"); }
+async function guardarMensajeria(){ let lugar = document.getElementById('cfg-lugar').value.trim(); let precio = document.getElementById('cfg-precio-m').value.trim(); await post({accion:"guardar_mensajeria", lugar, precio}); alert("Mensajería guardada"); }
+async function cargarDinero(){
+  let res = await post({accion:"listar_pagos"});
+  let lista = res.pagos || [];
+  let total = lista.reduce((s,v)=>s+parseFloat(v.precio||0),0);
+  document.getElementById('dinero-total').innerText = "Total en vales: $"+total;
+  document.getElementById('lista-pagos').innerHTML = lista.map(v=>`<div class="card"><b>${v.codigo}</b> - ${v.producto} - $${v.precio}<br><span class="small">${v.cliente} • ${v.fecha||''}</span></div>`).join('');
+}
+async function cargarChat(){
+  let res = await post({accion:"listar_chat"});
+  let lista = res.chat || [];
+  document.getElementById('lista-chat').innerHTML = lista.map(c=>`<div class="card"><b>${c.nombre}</b> <span class="small">${c.rol||''}</span><br>${c.mensaje}</div>`).join('') || "<div class='card center'>No hay mensajes</div>";
+}
+async function enviarChat(){
+  let mensaje = document.getElementById('chat-msg').value.trim();
+  if(!mensaje) return;
+  await post({accion:"enviar_chat", nombre: usuario.nombre, rol: usuario.rol, mensaje});
+  document.getElementById('chat-msg').value=""; cargarChat();
+}
+// Si ya entró antes, entrar directo
+let guardado = localStorage.getItem('kairos_user');
+if(guardado){ try{ usuario = JSON.parse(guardado); entrarPanel(); }catch(e){} }
+</script>
+</body>
+</html><!DOCTYPE html>
 <html lang="es">//
 <head>
   <link rel="manifest" href="manifest.json">
