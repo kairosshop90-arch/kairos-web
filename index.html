@@ -8,14 +8,10 @@
 *{box-sizing:border-box;font-family:Arial,sans-serif}
 body{margin:0;background:#f2f2f2;padding-bottom:80px}
 header{background:#111;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
-header b{font-size:20px;letter-spacing:2px}
-header b span{color:#f5c518}
+header b{font-size:20px;letter-spacing:2px} header b span{color:#f5c518}
 button{border:0;border-radius:10px;padding:12px 14px;font-weight:700;cursor:pointer}
-.btn-yellow{background:#f5c518;color:#000;width:100%}
-.btn-dark{background:#111;color:#fff;width:100%}
-.btn-green{background:#1a9c4a;color:#fff}
-.btn-red{background:#d33;color:#fff}
-.btn-gray{background:#ddd;color:#333}
+.btn-yellow{background:#f5c518;color:#000;width:100%} .btn-dark{background:#111;color:#fff;width:100%}
+.btn-green{background:#1a9c4a;color:#fff} .btn-red{background:#d33;color:#fff} .btn-gray{background:#ddd;color:#333}
 input,select,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0;font-size:15px;background:#fff}
 .card{background:#fff;border-radius:14px;padding:14px;margin:12px;box-shadow:0 2px 8px rgba(0,0,0,.06)}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -27,32 +23,30 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radiu
 .badge{font-size:11px;padding:3px 8px;border-radius:20px;background:#e8ffe8;color:#0a7a30;font-weight:700}
 .badge-off{background:#ffe8e8;color:#b00}
 .user-row{display:flex;justify-content:space-between;align-items:center;background:#fff;border-radius:12px;padding:10px;margin:8px 12px;gap:8px}
-.small{font-size:12px;color:#666}
-.center{text-align:center}
-.logo{font-size:42px;font-weight:900;letter-spacing:4px}
-.logo span{color:#f5c518}
+.small{font-size:12px;color:#666} .center{text-align:center}
+.logo{font-size:42px;font-weight:900;letter-spacing:4px} .logo span{color:#f5c518}
 .role-btn{border:2px solid #ddd;background:#fff;padding:14px;border-radius:12px}
 .role-btn.active{border-color:#111;background:#111;color:#fff}
 .cant-btn{width:34px!important;padding:8px!important;font-size:18px}
+.tipo-btn{border:2px solid #ddd;background:#fff;padding:12px;border-radius:12px}
+.tipo-btn.active{border-color:#111;background:#111;color:#fff}
+.resumen{background:#f9f9f9;border:1px dashed #ccc;border-radius:12px;padding:12px;margin:10px 0;font-size:14px;line-height:1.6}
 </style>
 </head>
 <body>
 
 <div id="pantalla-auth">
-  <div style="padding:28px 18px 10px;text-align:center">
-    <div class="logo">KAI<span>ROS</span></div>
-    <p class="small">Bienvenido a KAIROS<br>La tienda de todos</p>
-  </div>
+  <div style="padding:28px 18px 10px;text-align:center"><div class="logo">KAI<span>ROS</span></div><p class="small">Bienvenido a KAIROS<br>La tienda de todos</p></div>
   <div class="card">
     <div id="form-login">
-      <h3 style="margin:4px 0">Iniciar Sesión</h3>
+      <h3>Iniciar Sesión</h3>
       <input id="login-tel" placeholder="Teléfono Ej: 56947882" inputmode="numeric">
       <input id="login-pass" type="password" placeholder="Contraseña">
       <button class="btn-yellow" onclick="hacerLogin()">ENTRAR</button>
       <p class="center small">¿No tienes cuenta? <a href="#" onclick="mostrarRegistro();return false"><b>Crear cuenta</b></a></p>
     </div>
     <div id="form-registro" class="hidden">
-      <h3 style="margin:4px 0">Crear Cuenta</h3>
+      <h3>Crear Cuenta</h3>
       <input id="reg-nombre" placeholder="Tu nombre Ej: Thalia">
       <input id="reg-tel" placeholder="Teléfono Ej: 52401089" inputmode="numeric">
       <input id="reg-pass" type="password" placeholder="Contraseña">
@@ -89,24 +83,44 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radiu
       <h3>Agregar Producto - Solo Admin</h3>
       <input id="p-nombre" placeholder="Nombre Ej: Olla Blanca">
       <input id="p-car" placeholder="Característica Ej: 24cm">
-      <input id="p-precio" placeholder="Precio USD Ej: 34" inputmode="numeric">
-      <input id="p-almacen" placeholder="Almacén" value="Almacén 1">
+      <input id="p-precio" placeholder="Precio USD Ej: 20" inputmode="numeric">
+      <select id="p-almacen"><option value="Almacén 1">Almacén 1 - Toque + 5</option><option value="Almacén 2">Almacén 2 - Toque + 10</option></select>
       <input id="p-foto" placeholder="Link de foto (opcional)">
       <button class="btn-yellow" onclick="guardarProducto()">GUARDAR PRODUCTO</button>
     </div>
+    <div class="card"><span class="small">💱 Dólar Toque hoy: <b id="toque-hoy">...</b> • Almacén 1 = Toque + 5 • Almacén 2 = Toque + 10</span></div>
     <div id="lista-productos"></div>
   </div>
 
+  <!-- VALE COMPLETO -->
   <div id="sec-vales" class="hidden">
     <div class="card">
-      <h3>Vale / Pedido</h3>
-      <p class="small">Si vienes del carrito, aquí ya están tus productos. Solo pon los datos del cliente.</p>
-      <input id="v-cliente" placeholder="Nombre del cliente">
-      <input id="v-producto" placeholder="Productos - se llenan solos desde el carrito">
-      <input id="v-precio" placeholder="Precio total USD" inputmode="numeric">
-      <input id="v-numero" placeholder="Número del cliente">
+      <h3 style="margin:0">🧾 Vale de Pedido</h3>
+      <p><b>Número de Pedido: <span id="num-pedido" style="color:#d33;font-size:18px">K-...</span></b> <span class="small">- Secuencia automática</span></p>
+      <hr>
+      <h4 style="margin:8px 0">1. Datos del Cliente</h4>
+      <input id="v-cliente" placeholder="Nombre y Apellido del cliente Ej: María Pérez">
+      <input id="v-carnet" placeholder="Carné de Identidad Ej: 99010112345" inputmode="numeric">
+      <input id="v-numero" placeholder="Número 1 - Móvil Ej: 52401089" inputmode="numeric">
+      <input id="v-numero2" placeholder="Número 2 - Otro / Fijo (opcional)" inputmode="numeric">
       <input id="v-direccion" placeholder="Dirección de entrega">
-      <button class="btn-yellow" onclick="crearVale()">CREAR VALE</button>
+      <h4 style="margin:8px 0">2. ¿Mensajería o Local?</h4>
+      <div class="grid">
+        <button class="tipo-btn" id="tipo-mensajeria" onclick="selTipo('MENSAJERIA')">🛵<br><b>MENSAJERÍA</b></button>
+        <button class="tipo-btn" id="tipo-local" onclick="selTipo('LOCAL')">🏪<br><b>LOCAL</b><br><span class="small">Recoge en tienda</span></button>
+      </div>
+      <div id="box-mensajeria" class="hidden">
+        <p class="small">Selecciona la mensajería (ya guardada en la base de datos):</p>
+        <select id="v-mensajeria" onchange="actualizarResumen()"><option value="">Cargando mensajerías...</option></select>
+        <p class="small" id="precio-mensajeria-info"></p>
+      </div>
+      <h4 style="margin:8px 0">3. Productos escogidos</h4>
+      <textarea id="v-producto" rows="3" placeholder="Productos - se llenan solos desde el carrito Ej: Olla x2 - $20 c/u"></textarea>
+      <div id="resumen-vale" class="resumen">Aún no hay productos. Ve al catálogo, marca con + y dale a FINALIZAR.</div>
+      <h4 style="margin:8px 0">4. Nota</h4>
+      <textarea id="v-nota" rows="2" placeholder="Nota - Ej: Llamar antes de llegar, entregar en la tarde..."></textarea>
+      <input id="v-precio" type="hidden">
+      <button class="btn-yellow" onclick="crearVale()">✅ CREAR PEDIDO / VALE</button>
       <button class="btn-gray" onclick="vaciarCarrito()">Vaciar carrito</button>
     </div>
     <div id="lista-vales"></div>
@@ -118,16 +132,12 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radiu
   </div>
 
   <div id="sec-config" class="hidden">
-    <div class="card"><h3>Moneda USD en CUP</h3><input id="cfg-moneda" placeholder="Ej: 970" inputmode="numeric"><button class="btn-yellow" onclick="guardarMoneda()">GUARDAR MONEDA</button></div>
-    <div class="card"><h3>Mensajería</h3><input id="cfg-lugar" placeholder="Lugar Ej: Centro Habana"><input id="cfg-precio-m" placeholder="Precio" inputmode="numeric"><button class="btn-yellow" onclick="guardarMensajeria()">GUARDAR MENSAJERÍA</button></div>
+    <div class="card"><h3>💱 Dólar Toque hoy (base)</h3><p class="small">Almacén 1 = Toque + 5 • Almacén 2 = Toque + 10. Ej: Si Toque = 970, Almacén 1 cobra a 975, Almacén 2 a 980.</p><input id="cfg-moneda" placeholder="Ej: 970" inputmode="numeric"><button class="btn-yellow" onclick="guardarMoneda()">GUARDAR TOQUE</button></div>
+    <div class="card"><h3>🛵 Mensajería - Lista guardada</h3><p class="small">Cada mensajería tiene su precio. Esto es lo que sale en el Vale.</p><input id="cfg-lugar" placeholder="Lugar Ej: Centro Habana"><input id="cfg-precio-m" placeholder="Precio Mensajería en CUP Ej: 200" inputmode="numeric"><button class="btn-yellow" onclick="guardarMensajeria()">GUARDAR MENSAJERÍA</button><div id="lista-mensajeria-config"></div></div>
   </div>
 
   <div id="sec-dinero" class="hidden"><div class="card"><h3>Dinero Total - Solo Admin</h3><p id="dinero-total">Calculando...</p></div><div id="lista-pagos"></div></div>
-
-  <div id="sec-chat" class="hidden">
-    <div class="card"><input id="chat-msg" placeholder="Escribe un mensaje..."><button class="btn-yellow" onclick="enviarChat()">ENVIAR</button></div>
-    <div id="lista-chat"></div>
-  </div>
+  <div id="sec-chat" class="hidden"><div class="card"><input id="chat-msg" placeholder="Escribe un mensaje..."><button class="btn-yellow" onclick="enviarChat()">ENVIAR</button></div><div id="lista-chat"></div></div>
 </div>
 
 <div id="barra-carrito" class="hidden" style="position:fixed;bottom:0;left:0;right:0;background:#111;color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;z-index:100">
@@ -137,184 +147,137 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radiu
 
 <script>
 const API = "https://kairos.kairosshop90.workers.dev";
-let usuario = null;
-let rolSel = "GESTOR";
-let carrito = {};
+let usuario = null; let rolSel = "GESTOR"; let tipoEntrega = "MENSAJERIA"; let carrito = {}; let toque = 970; let mensajerias = []; let productosCache = []; let siguientePedido = 259;
 async function post(d){ let r = await fetch(API, {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(d)}); return await r.json(); }
 function mostrarRegistro(){ document.getElementById('form-login').classList.add('hidden'); document.getElementById('form-registro').classList.remove('hidden'); selRol('GESTOR'); }
 function mostrarLogin(){ document.getElementById('form-registro').classList.add('hidden'); document.getElementById('form-login').classList.remove('hidden'); }
 function selRol(r){ rolSel = r; document.getElementById('rol-gestor').classList.toggle('active', r==='GESTOR'); document.getElementById('rol-cliente').classList.toggle('active', r==='CLIENTE'); }
+function selTipo(t){ tipoEntrega = t; document.getElementById('tipo-mensajeria').classList.toggle('active', t==='MENSAJERIA'); document.getElementById('tipo-local').classList.toggle('active', t==='LOCAL'); document.getElementById('box-mensajeria').classList.toggle('hidden', t!=='MENSAJERIA'); actualizarResumen(); }
 async function hacerRegistro(){
-  let nombre = document.getElementById('reg-nombre').value.trim();
-  let telefono = document.getElementById('reg-tel').value.trim();
-  let password = document.getElementById('reg-pass').value.trim();
+  let nombre = document.getElementById('reg-nombre').value.trim(); let telefono = document.getElementById('reg-tel').value.trim(); let password = document.getElementById('reg-pass').value.trim();
   if(!nombre || !telefono || !password){ document.getElementById('auth-msg').innerText = "Llena todos los campos"; return; }
-  document.getElementById('auth-msg').innerText = "Enviando...";
   let res = await post({accion:"registro", nombre, telefono, password, rol: rolSel});
-  if(res.ok){ alert("Registro enviado. Espera que el Administrador te apruebe."); mostrarLogin(); document.getElementById('auth-msg').innerText=""; }
-  else { document.getElementById('auth-msg').innerText = res.error || "Error al registrar"; }
+  if(res.ok){ alert("Registro enviado. Espera que el Administrador te apruebe."); mostrarLogin(); }
+  else document.getElementById('auth-msg').innerText = res.error || "Error";
 }
 async function hacerLogin(){
-  let telefono = document.getElementById('login-tel').value.trim();
-  let password = document.getElementById('login-pass').value.trim();
-  if(!telefono || !password){ document.getElementById('auth-msg').innerText = "Pon teléfono y contraseña"; return; }
-  document.getElementById('auth-msg').innerText = "Entrando...";
+  let telefono = document.getElementById('login-tel').value.trim(); let password = document.getElementById('login-pass').value.trim();
   let res = await post({accion:"login", telefono, password});
   if(!res.ok){ document.getElementById('auth-msg').innerText = res.error || "No se pudo entrar"; return; }
-  usuario = res.usuario;
-  localStorage.setItem('kairos_user', JSON.stringify(usuario));
-  entrarPanel();
+  usuario = res.usuario; localStorage.setItem('kairos_user', JSON.stringify(usuario)); entrarPanel();
 }
 function entrarPanel(){
-  document.getElementById('pantalla-auth').classList.add('hidden');
-  document.getElementById('pantalla-panel').classList.remove('hidden');
-  document.getElementById('saludo').innerText = "Hola, " + usuario.nombre;
-  document.getElementById('saludo-rol').innerText = usuario.rol + " • " + usuario.telefono;
-  document.getElementById('header-user').innerText = usuario.rol;
+  document.getElementById('pantalla-auth').classList.add('hidden'); document.getElementById('pantalla-panel').classList.remove('hidden');
+  document.getElementById('saludo').innerText = "Hola, " + usuario.nombre; document.getElementById('saludo-rol').innerText = usuario.rol + " • " + usuario.telefono; document.getElementById('header-user').innerText = usuario.rol;
   let esAdmin = usuario.rol === "ADMINISTRADOR";
-  let esCliente = usuario.rol === "CLIENTE";
-  document.getElementById('tile-vales').classList.toggle('hidden', false);
-  document.getElementById('tile-usuarios').classList.toggle('hidden', !esAdmin);
-  document.getElementById('tile-config').classList.toggle('hidden', !esAdmin);
-  document.getElementById('tile-dinero').classList.toggle('hidden', !esAdmin);
-  document.getElementById('btn-agregar-prod').classList.toggle('hidden', !esAdmin);
-  ir('catalogo');
-  cargarProductos();
-  if(esAdmin) cargarUsuarios();
+  document.getElementById('tile-usuarios').classList.toggle('hidden', !esAdmin); document.getElementById('tile-config').classList.toggle('hidden', !esAdmin); document.getElementById('tile-dinero').classList.toggle('hidden', !esAdmin); document.getElementById('btn-agregar-prod').classList.toggle('hidden', !esAdmin);
+  selTipo('MENSAJERIA'); ir('catalogo'); cargarMoneda(); cargarProductos(); cargarMensajerias(); if(esAdmin) cargarUsuarios();
 }
 function salir(){ localStorage.removeItem('kairos_user'); location.reload(); }
-function ir(s){
-  ['catalogo','vales','usuarios','config','dinero','chat'].forEach(x=>document.getElementById('sec-'+x).classList.toggle('hidden', x!==s));
-  if(s==='vales') cargarVales();
-  if(s==='dinero') cargarDinero();
-  if(s==='chat') cargarChat();
-  if(s==='usuarios') cargarUsuarios();
-}
+function ir(s){ ['catalogo','vales','usuarios','config','dinero','chat'].forEach(x=>document.getElementById('sec-'+x).classList.toggle('hidden', x!==s)); if(s==='vales'){ generarNumeroPedido(); cargarMensajerias(); actualizarResumen(); cargarVales(); } if(s==='dinero') cargarDinero(); if(s==='chat') cargarChat(); if(s==='usuarios') cargarUsuarios(); }
 function mostrarFormProducto(){ document.getElementById('form-producto').classList.toggle('hidden'); }
+async function cargarMoneda(){ let res = await post({accion:"listar_monedas"}); if(res.monedas && res.monedas.length){ toque = parseFloat(res.monedas[0].valor||970); document.getElementById('toque-hoy').innerText = toque + " CUP"; document.getElementById('cfg-moneda').value = toque; } }
+async function cargarMensajerias(){
+  let res = await post({accion:"listar_mensajeria"}); mensajerias = res.mensajeria || [];
+  let sel = document.getElementById('v-mensajeria');
+  if(mensajerias.length){ sel.innerHTML = mensajerias.map(m=>`<option value="${m.lugar}|${m.precio}">${m.lugar} - ${m.precio} CUP</option>`).join(''); }
+  else sel.innerHTML = `<option value="">No hay mensajerías guardadas - Ve a Configuración</option>`;
+  let conf = document.getElementById('lista-mensajeria-config'); if(conf) conf.innerHTML = mensajerias.map(m=>`<div class="small">🛵 ${m.lugar} - ${m.precio} CUP</div>`).join('') || "<p class='small'>No hay mensajerías</p>";
+  actualizarResumen();
+}
 async function cargarProductos(){
   let esAdmin = usuario.rol === "ADMINISTRADOR";
-  let res = await post({accion:"listar_productos"});
-  let lista = res.productos || [];
-  let html = "";
-  if(!lista.length) html = "<div class='card center'>No hay productos todavía.<br><span class='small'>El Admin tiene que agregar productos</span></div>";
+  let res = await post({accion:"listar_productos"}); let lista = res.productos || []; productosCache = lista;
+  let html = ""; if(!lista.length) html = "<div class='card center'>No hay productos todavía.</div>";
   lista.forEach(p=>{
     let cant = carrito[p.fila] || 0;
+    let tasa = p.almacen === "Almacén 2" ? toque + 10 : toque + 5;
+    let precioCUP = Math.round(parseFloat(p.precio||0) * tasa);
     html += `<div class="prod">
       ${p.foto ? `<img src="${p.foto}">` : `<div style="width:70px;height:70px;background:#eee;border-radius:10px;display:flex;align-items:center;justify-content:center">📦</div>`}
-      <div style="flex:1"><b>${p.nombre}</b><br><span class="small">${p.caracteristica||''} • ${p.almacen||''}</span><br><b>$${p.precio}</b> <span class="badge ${p.estado==='AGOTADO'?'badge-off':''}">${p.estado||'DISPONIBLE'}</span></div>
+      <div style="flex:1"><b>${p.nombre}</b><br><span class="small">${p.caracteristica||''} • ${p.almacen||''}</span><br><b>$${p.precio} USD</b> • <b>${precioCUP} CUP</b> <span class="small">(${p.almacen} a ${tasa})</span><br><span class="badge ${p.estado==='AGOTADO'?'badge-off':''}">${p.estado||'DISPONIBLE'}</span></div>
       <div style="display:flex;flex-direction:column;gap:4px;align-items:center">
-        ${p.estado!=='AGOTADO' && !esAdmin ? `
-        <div style="display:flex;gap:6px;align-items:center">
-          <button class="cant-btn" style="background:#ddd" onclick="cambiarCant('${p.fila}', -1)">-</button>
-          <b>${cant}</b>
-          <button class="cant-btn" style="background:#f5c518" onclick="cambiarCant('${p.fila}', 1)">+</button>
-        </div>
-        <button onclick="agregarAlCarrito('${p.fila}')" style="width:auto;padding:6px 10px;background:#111;color:#fff;font-size:12px">AÑADIR</button>
-        ` : ``}
+        ${p.estado!=='AGOTADO' && !esAdmin ? `<div style="display:flex;gap:6px;align-items:center"><button class="cant-btn" style="background:#ddd" onclick="cambiarCant('${p.fila}', -1)">-</button><b>${cant}</b><button class="cant-btn" style="background:#f5c518" onclick="cambiarCant('${p.fila}', 1)">+</button></div><button onclick="agregarAlCarrito('${p.fila}')" style="width:auto;padding:6px 10px;background:#111;color:#fff;font-size:12px">AÑADIR</button>` : ``}
         ${esAdmin ? `<button class="btn-red" style="width:auto;padding:8px 10px" onclick="eliminarProducto('${p.fila}')">🗑️</button>` : ``}
-      </div>
-    </div>`;
+      </div></div>`;
   });
-  document.getElementById('lista-productos').innerHTML = html;
-  actualizarCarrito();
+  document.getElementById('lista-productos').innerHTML = html; actualizarCarrito(); actualizarResumen();
 }
-function cambiarCant(fila, delta){
-  carrito[fila] = Math.max(0, (carrito[fila]||0) + delta);
-  if(carrito[fila]===0) delete carrito[fila];
-  cargarProductos();
+function cambiarCant(fila, delta){ carrito[fila] = Math.max(0, (carrito[fila]||0) + delta); if(carrito[fila]===0) delete carrito[fila]; cargarProductos(); }
+function agregarAlCarrito(fila){ if(!carrito[fila]) carrito[fila]=1; else carrito[fila]+=1; actualizarCarrito(); cargarProductos(); }
+function actualizarCarrito(){ let total = Object.values(carrito).reduce((a,b)=>a+b,0); document.getElementById('carrito-count').innerText = total; let barra = document.getElementById('barra-carrito'); if(total>0 && usuario && usuario.rol!=="ADMINISTRADOR") barra.classList.remove('hidden'); else barra.classList.add('hidden'); }
+function vaciarCarrito(){ carrito = {}; actualizarCarrito(); cargarProductos(); document.getElementById('v-producto').value=""; actualizarResumen(); }
+function actualizarResumen(){
+  let sel = productosCache.filter(p => carrito[p.fila]);
+  if(!sel.length){ document.getElementById('resumen-vale').innerHTML = "Aún no hay productos. Ve al catálogo, marca con + y dale a FINALIZAR."; return; }
+  let lineas = sel.map(p=>{
+    let cant = carrito[p.fila]; let precio = parseFloat(p.precio||0); let subUSD = precio * cant;
+    let tasa = p.almacen === "Almacén 2" ? toque + 10 : toque + 5;
+    let subCUP = Math.round(subUSD * tasa);
+    return `• ${p.nombre} (${p.almacen}) x${cant} - $${precio} c/u = <b>$${subUSD} USD</b> = <b>${subCUP} CUP</b> <span class="small">(a ${tasa})</span>`;
+  }).join('<br>');
+  let totalUSD = sel.reduce((s,p)=> s + parseFloat(p.precio||0)*carrito[p.fila], 0);
+  let totalCUPProd = sel.reduce((s,p)=>{ let tasa = p.almacen==="Almacén 2"? toque+10 : toque+5; return s + Math.round(parseFloat(p.precio||0)*carrito[p.fila]*tasa); }, 0);
+  let mensVal = 0; let mensTxt = "Local - Sin mensajería";
+  if(tipoEntrega === "MENSAJERIA"){
+    let v = document.getElementById('v-mensajeria').value || "";
+    if(v){ let partes = v.split("|"); mensTxt = partes[0]; mensVal = parseFloat(partes[1]||0); }
+    document.getElementById('precio-mensajeria-info').innerText = mensTxt + " - " + mensVal + " CUP";
+  }
+  let totalFinalCUP = totalCUPProd + mensVal;
+  document.getElementById('resumen-vale').innerHTML = lineas + `<hr><b>Total productos: $${totalUSD} USD = ${totalCUPProd} CUP</b><br>Entrega: ${mensTxt} = ${mensVal} CUP<br><b style="font-size:16px">TOTAL FINAL: ${totalFinalCUP} CUP</b><br><span class="small">Almacén 1 = Toque (${toque}) + 5 = ${toque+5} • Almacén 2 = Toque + 10 = ${toque+10}</span>`;
+  document.getElementById('v-precio').value = totalFinalCUP;
 }
-function agregarAlCarrito(fila){
-  if(!carrito[fila]) carrito[fila] = 1;
-  else carrito[fila] += 1;
-  actualizarCarrito();
-  cargarProductos();
+async function generarNumeroPedido(){
+  let res = await post({accion:"listar_vales"}); let lista = res.vales || [];
+  siguientePedido = 259 + lista.length;
+  document.getElementById('num-pedido').innerText = "K-" + siguientePedido;
 }
-function actualizarCarrito(){
-  let total = Object.values(carrito).reduce((a,b)=>a+b, 0);
-  document.getElementById('carrito-count').innerText = total;
-  let barra = document.getElementById('barra-carrito');
-  if(total>0 && usuario && usuario.rol !== "ADMINISTRADOR") barra.classList.remove('hidden');
-  else barra.classList.add('hidden');
-}
-function vaciarCarrito(){ carrito = {}; actualizarCarrito(); cargarProductos(); document.getElementById('v-producto').value=""; document.getElementById('v-precio').value=""; }
 async function irAlVale(){
-  let res = await post({accion:"listar_productos"});
-  let lista = res.productos || [];
-  let seleccionados = lista.filter(p => carrito[p.fila]);
-  if(!seleccionados.length){ alert("El carrito está vacío"); return; }
-  let texto = seleccionados.map(p => `${p.nombre} x${carrito[p.fila]} - $${p.precio} c/u`).join("\n");
-  let total = seleccionados.reduce((s,p)=> s + (parseFloat(p.precio||0) * carrito[p.fila]), 0);
+  let sel = productosCache.filter(p => carrito[p.fila]);
+  if(!sel.length){ alert("El carrito está vacío"); return; }
+  let texto = sel.map(p => `${p.nombre} (${p.almacen}) x${carrito[p.fila]} - $${p.precio} c/u`).join("\n");
   document.getElementById('v-producto').value = texto;
-  document.getElementById('v-precio').value = total;
-  ir('vales');
-  alert("Carrito listo:\n" + texto + "\n\nTotal: $" + total + "\n\nAhora pon el nombre del cliente y la dirección y dale a CREAR VALE");
+  actualizarResumen(); ir('vales');
+  alert("Carrito listo. Ahora completa el Vale:\n" + texto + "\n\nPon nombre, carné, números, mensajería y nota.");
 }
 async function guardarProducto(){
-  let nombre = document.getElementById('p-nombre').value.trim();
-  let caracteristica = document.getElementById('p-car').value.trim();
-  let precio = document.getElementById('p-precio').value.trim();
-  let almacen = document.getElementById('p-almacen').value.trim();
-  let foto = document.getElementById('p-foto').value.trim();
+  let nombre = document.getElementById('p-nombre').value.trim(); let caracteristica = document.getElementById('p-car').value.trim(); let precio = document.getElementById('p-precio').value.trim(); let almacen = document.getElementById('p-almacen').value; let foto = document.getElementById('p-foto').value.trim();
   if(!nombre || !precio){ alert("Pon nombre y precio"); return; }
   let res = await post({accion:"agregar_producto", nombre, caracteristica, precio, almacen, foto});
-  if(res.ok){ alert("Producto guardado y publicado en Telegram"); document.getElementById('form-producto').classList.add('hidden'); cargarProductos(); }
-  else alert("Error al guardar");
+  if(res.ok){ alert("Producto guardado"); document.getElementById('form-producto').classList.add('hidden'); cargarProductos(); }
 }
-async function eliminarProducto(fila){ if(!confirm("¿Borrar este producto?")) return; await post({accion:"eliminar_producto", fila}); cargarProductos(); }
+async function eliminarProducto(fila){ if(!confirm("¿Borrar?")) return; await post({accion:"eliminar_producto", fila}); cargarProductos(); }
 async function cargarUsuarios(){
-  let res = await post({accion:"listar_usuarios"});
-  let lista = res.usuarios || [];
-  let html = "";
-  if(!lista.length) html = "<div class='card center'>Nadie registrado todavía.</div>";
-  lista.forEach(u=>{
-    html += `<div class="user-row"><div><b>${u.nombre}</b><br><span class="small">${u.telefono} • ${u.rol} • ${u.estado}</span></div><div style="display:flex;gap:6px">`;
-    if(u.estado==='PENDIENTE') html += `<button class="btn-green" style="width:auto" onclick="aprobar('${u.telefono}')">✅ Aprobar</button><button class="btn-red" style="width:auto" onclick="rechazar('${u.telefono}')">❌</button>`;
-    else html += `<select onchange="cambiarRol('${u.telefono}', this.value)" style="width:auto;margin:0"><option value="GESTOR" ${u.rol==='GESTOR'?'selected':''}>GESTOR</option><option value="CLIENTE" ${u.rol==='CLIENTE'?'selected':''}>CLIENTE</option></select>`;
-    html += `</div></div>`;
-  });
+  let res = await post({accion:"listar_usuarios"}); let lista = res.usuarios || [];
+  let html = ""; if(!lista.length) html = "<div class='card center'>Nadie registrado.</div>";
+  lista.forEach(u=>{ html += `<div class="user-row"><div><b>${u.nombre}</b><br><span class="small">${u.telefono} • ${u.rol} • ${u.estado}</span></div><div style="display:flex;gap:6px">`; if(u.estado==='PENDIENTE') html += `<button class="btn-green" style="width:auto" onclick="aprobar('${u.telefono}')">✅ Aprobar</button><button class="btn-red" style="width:auto" onclick="rechazar('${u.telefono}')">❌</button>`; else html += `<select onchange="cambiarRol('${u.telefono}', this.value)" style="width:auto;margin:0"><option value="GESTOR" ${u.rol==='GESTOR'?'selected':''}>GESTOR</option><option value="CLIENTE" ${u.rol==='CLIENTE'?'selected':''}>CLIENTE</option></select>`; html += `</div></div>`; });
   document.getElementById('lista-usuarios').innerHTML = html;
 }
 async function aprobar(tel){ await post({accion:"aprobar_usuario", telefono: tel}); alert("Aprobado"); cargarUsuarios(); }
 async function rechazar(tel){ if(!confirm("¿Rechazar?")) return; await post({accion:"rechazar_usuario", telefono: tel}); cargarUsuarios(); }
 async function cambiarRol(tel, rol){ await post({accion:"cambiar_rol", telefono: tel, rol}); alert("Rol cambiado a "+rol); }
 async function crearVale(){
-  let cliente = document.getElementById('v-cliente').value.trim();
-  let producto = document.getElementById('v-producto').value.trim();
-  let precio = document.getElementById('v-precio').value.trim();
-  let numero = document.getElementById('v-numero').value.trim();
-  let direccion = document.getElementById('v-direccion').value.trim();
-  if(!cliente || !producto){ alert("Pon cliente y producto"); return; }
-  let res = await post({accion:"crear_vale", gestor: usuario.nombre, producto, tipo:"VENTA", precio, mensajeria:"0", comision:"0", cliente, carnet:"", numero, direccion, nota:""});
-  if(res.ok){ alert("Vale creado: "+res.codigo); vaciarCarrito(); cargarVales(); }
+  let cliente = document.getElementById('v-cliente').value.trim(); let carnet = document.getElementById('v-carnet').value.trim(); let numero = document.getElementById('v-numero').value.trim(); let numero2 = document.getElementById('v-numero2').value.trim(); let direccion = document.getElementById('v-direccion').value.trim(); let producto = document.getElementById('v-producto').value.trim(); let nota = document.getElementById('v-nota').value.trim(); let precio = document.getElementById('v-precio').value;
+  if(!cliente || !producto){ alert("Pon nombre del cliente y productos"); return; }
+  if(!carnet){ if(!confirm("¿Sin carné?")) return; }
+  let mensTxt = "LOCAL";
+  if(tipoEntrega === "MENSAJERIA"){ let v = document.getElementById('v-mensajeria').value || ""; mensTxt = v ? v.split("|")[0] + " - " + v.split("|")[1] + " CUP" : "MENSAJERIA"; }
+  let codigo = "K-" + siguientePedido;
+  let res = await post({accion:"crear_vale", gestor: usuario.nombre, producto: producto + " | Entrega: " + tipoEntrega + " " + mensTxt, tipo:"VENTA", precio, mensajeria: mensTxt, comision:"0", cliente, carnet, numero: numero + (numero2 ? " / " + numero2 : ""), direccion, nota: nota + " | Pedido: " + codigo + " | Cliente: " + cliente + " | Carné: " + carnet});
+  if(res.ok){ alert("✅ PEDIDO CREADO: " + codigo + "\nCliente: " + cliente + "\nTotal: " + precio + " CUP\nEntrega: " + tipoEntrega + " - " + mensTxt + "\n\nYa quedó guardado completo."); vaciarCarrito(); cargarVales(); generarNumeroPedido(); }
 }
 async function cargarVales(){
-  let res = await post({accion:"listar_vales"});
-  let lista = res.vales || [];
-  let html = lista.map(v=>`<div class="card"><b>${v.codigo}</b> • ${v.producto} • $${v.precio}<br><span class="small">Cliente: ${v.cliente} • Gestor: ${v.gestor} • ${v.estado}</span></div>`).join('');
+  let res = await post({accion:"listar_vales"}); let lista = res.vales || [];
+  let html = lista.map(v=>`<div class="card"><b>${v.codigo || 'K-?'}</b> • ${v.producto}<br><span class="small">Cliente: ${v.cliente} • Carné: ${v.carnet||''} • Tel: ${v.numero||''} • Dir: ${v.direccion||''} • ${v.nota||''}</span><br><b>Total: ${v.precio} CUP</b></div>`).join('');
   document.getElementById('lista-vales').innerHTML = html || "<div class='card center'>No hay vales</div>";
 }
-async function guardarMoneda(){ let valor = document.getElementById('cfg-moneda').value.trim(); await post({accion:"guardar_moneda", valor}); alert("Moneda guardada"); }
-async function guardarMensajeria(){ let lugar = document.getElementById('cfg-lugar').value.trim(); let precio = document.getElementById('cfg-precio-m').value.trim(); await post({accion:"guardar_mensajeria", lugar, precio}); alert("Mensajería guardada"); }
-async function cargarDinero(){
-  let res = await post({accion:"listar_pagos"});
-  let lista = res.pagos || [];
-  let total = lista.reduce((s,v)=>s+parseFloat(v.precio||0),0);
-  document.getElementById('dinero-total').innerText = "Total en vales: $"+total;
-  document.getElementById('lista-pagos').innerHTML = lista.map(v=>`<div class="card"><b>${v.codigo}</b> - ${v.producto} - $${v.precio}<br><span class="small">${v.cliente} • ${v.fecha||''}</span></div>`).join('');
-}
-async function cargarChat(){
-  let res = await post({accion:"listar_chat"});
-  let lista = res.chat || [];
-  document.getElementById('lista-chat').innerHTML = lista.map(c=>`<div class="card"><b>${c.nombre}</b> <span class="small">${c.rol||''}</span><br>${c.mensaje}</div>`).join('') || "<div class='card center'>No hay mensajes</div>";
-}
-async function enviarChat(){
-  let mensaje = document.getElementById('chat-msg').value.trim();
-  if(!mensaje) return;
-  await post({accion:"enviar_chat", nombre: usuario.nombre, rol: usuario.rol, mensaje});
-  document.getElementById('chat-msg').value=""; cargarChat();
-}
-let guardado = localStorage.getItem('kairos_user');
-if(guardado){ try{ usuario = JSON.parse(guardado); entrarPanel(); }catch(e){} }
+async function guardarMoneda(){ let valor = document.getElementById('cfg-moneda').value.trim(); await post({accion:"guardar_moneda", valor}); toque = parseFloat(valor); alert("Toque guardado: " + valor); cargarProductos(); }
+async function guardarMensajeria(){ let lugar = document.getElementById('cfg-lugar').value.trim(); let precio = document.getElementById('cfg-precio-m').value.trim(); if(!lugar) return; await post({accion:"guardar_mensajeria", lugar, precio}); alert("Mensajería guardada: " + lugar + " - " + precio); cargarMensajerias(); }
+async function cargarDinero(){ let res = await post({accion:"listar_pagos"}); let lista = res.pagos || []; let total = lista.reduce((s,v)=>s+parseFloat(v.precio||0),0); document.getElementById('dinero-total').innerText = "Total en vales: " + total + " CUP"; document.getElementById('lista-pagos').innerHTML = lista.map(v=>`<div class="card"><b>${v.codigo}</b> - ${v.producto} - ${v.precio} CUP<br><span class="small">${v.cliente} • ${v.fecha||''}</span></div>`).join(''); }
+async function cargarChat(){ let res = await post({accion:"listar_chat"}); let lista = res.chat || []; document.getElementById('lista-chat').innerHTML = lista.map(c=>`<div class="card"><b>${c.nombre}</b> <span class="small">${c.rol||''}</span><br>${c.mensaje}</div>`).join('') || "<div class='card center'>No hay mensajes</div>"; }
+async function enviarChat(){ let mensaje = document.getElementById('chat-msg').value.trim(); if(!mensaje) return; await post({accion:"enviar_chat", nombre: usuario.nombre, rol: usuario.rol, mensaje}); document.getElementById('chat-msg').value=""; cargarChat(); }
+let guardado = localStorage.getItem('kairos_user'); if(guardado){ try{ usuario = JSON.parse(guardado); entrarPanel(); }catch(e){} }
 </script>
 </body>
 </html>
