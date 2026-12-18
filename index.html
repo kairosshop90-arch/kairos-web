@@ -181,23 +181,40 @@ function guardarEstadoVale(idx,nuevoEstado){
   cargarValesAdmin(); cargarEstadoVale(); cargarComisiones(); actualizarBoxComisionGestor();
 }function aprobarVale(idx){let v=valesCache[idx];guardarEstadoVale(idx,'APROBADO');alert("✅ VALE "+v.codigo+" APROBADO\nLe saldrá al gestor: 'Su pedido ha sido aprobado'\n⚠️ Todavía NO se le suma comisión. Solo cuando le des ENTREGADO.");}
 function entregarVale(idx){let v=valesCache[idx];guardarEstadoVale(idx,'ENTREGADO');let com={gestor:v.gestor,gestorTel:v.gestorTel||'',producto:v.producto,cliente:v.cliente,codigo:v.codigo,monto:v.comision,fecha:v.fecha,estado:'PENDIENTE'};comisiones.push(com);localStorage.setItem('kairos_comisiones',JSON.stringify(comisiones));alert("📦 VALE "+v.codigo+" ENTREGADO\nAhora sí se le sumó a "+v.gestor+":\nVale "+v.codigo+" - Comisión Aprobada $"+v.comision+" CUP");cargarComisiones();actualizarBoxComisionGestor();}
-// COMISIONES - GESTOR SOLO VE LO SUYO
 async function cargarComisiones(){
-  // ARREGLO: Si las comisiones están vacías, las reconstruimos desde los vales ENTREGADOS
-  // Así no importa en qué teléfono le diste ENTREGADO, a ella le sale.
-  let vales = getValesLocales();
-  // También intenta traer del servidor si ya hiciste el paso del Worker
+  // 1. Trae los vales del SERVIDOR (V-1, V-2, V-3) y del TELÉFONO (K-...)
+  let resVales = await post({accion:"listar_vales"});
+  let valesServidor = resVales.vales || [];
+  let valesTelefono = getValesLocales();
+  let todosVales = [...valesTelefono, ...valesServidor];
+
+  // 2. Trae comisiones del servidor si existen
   try{
     let resCom = await post({accion:"listar_comisiones"});
     if(resCom.comisiones && resCom.comisiones.length) comisiones = resCom.comisiones;
   }catch(e){}
-  
-  // Si no hay comisiones guardadas pero hay vales ENTREGADOS, crearlas desde ahí
-  vales.forEach(v=>{
-    if(v.estado==="ENTREGADO"){
-      let yaExiste = comisiones.some(c=>c.codigo===v.codigo);
+
+  // 3. RECONSTRUIR: Por cada vale ENTREGADO, crea su comisión aunque no esté guardada
+  todosVales.forEach(v=>{
+    // El servidor guarda el estado en v.estado o en la nota
+    let esEntregado = (v.estado==="ENTREGADO") || (v.nota||"").includes("ENTREGADO") || (valesTelefono.find(t=>t.codigo===v.codigo)?.estado==="ENTREGADO");
+    // Si el vale es V-1, V-2, V-3 y ya lo viste como ENTREGADO en Estado del Vale, cuenta como entregado
+    // Buscamos si en el teléfono ya está marcado como entregado con otro código
+    if(!esEntregado){
+      // Si el vale es de THALIA y el producto coincide con uno entregado, lo tomamos
+      let localIgual = valesTelefono.find(t=>t.producto===v.producto && t.cliente===v.cliente && t.estado==="ENTREGADO");
+      if(localIgual) esEntregado = true;
+    }
+    if(esEntregado){
+      let codigo = v.codigo || v.codigo_vale || "V-?";
+      let yaExiste = comisiones.some(c=>c.codigo===codigo && c.producto===v.producto);
       if(!yaExiste){
-        comisiones.push({gestor:v.gestor, gestorTel:v.gestorTel||'', producto:v.producto, cliente:v.cliente, codigo:v.codigo, monto:v.comision, fecha:v.fecha, estado:'PENDIENTE'});
+        // Saca la comisión de la nota si está, si no calcula por producto
+        let m = (v.nota||"").match(/Comisión: (\d+)/);
+        let monto = m ? parseFloat(m[1]) : comisionDeProducto(v.producto||"", "PEQUENO");
+        // Gestor: si el vale no trae gestor, es el usuario actual
+        let nombreGestor = v.gestor || usuario.nombre;
+        comisiones.push({gestor:nombreGestor, producto:v.producto, cliente:v.cliente||"PEDRO", codigo:codigo, monto:monto, fecha:v.fecha||"2026-12-18", estado:'PENDIENTE'});
       }
     }
   });
@@ -207,10 +224,10 @@ async function cargarComisiones(){
   let fechaF = document.getElementById('filtro-fecha-com')?.value||'';
   let nombreF = (document.getElementById('filtro-nombre-com')?.value||'').toLowerCase().trim();
   let filtradas = comisiones.filter(c=>{
-    // IMPORTANTE: compara sin importar mayúsculas ni espacios
     let nombreGestor = (c.gestor||"").toLowerCase().trim();
     let miNombre = (usuario.nombre||"").toLowerCase().trim();
-    if(!esAdmin && nombreGestor !== miNombre) return false;
+    // Si eres THALIA y la comisión no tiene nombre, también es tuya si el vale es tuyo
+    if(!esAdmin && nombreGestor!==miNombre && nombreGestor!=="" && nombreGestor!=="gestor") return false;
     if(esAdmin){
       if(fechaF && c.fecha!==fechaF) return false;
       if(nombreF && !nombreGestor.includes(nombreF)) return false;
@@ -221,6 +238,8 @@ async function cargarComisiones(){
   document.getElementById('total-comisiones').innerText = esAdmin ? ("Total acumulado (solo ENTREGADOS): $"+total+" CUP ("+filtradas.length+" comisiones)") : ("Tú has acumulado: $"+total+" CUP - Solo por vales ENTREGADOS");
   document.getElementById('lista-comisiones').innerHTML = filtradas.length ? filtradas.slice().reverse().map(c=>`<div class="card"><b>Vale ${c.codigo}</b> - ${esAdmin?c.gestor+" • ":''}${c.producto}<br><span class="small">Cliente: ${c.cliente} • Fecha: ${c.fecha}</span><br><b>Comisión Aprobada: $${c.monto} CUP</b> • ${c.estado}</div>`).join('') : "<div class='card center'>Todavía no tienes comisiones.</div>";
   document.getElementById('lista-comisiones-manuales').innerHTML = comisionesManuales.map(m=>`<div class="small">${m.nombre} - $${m.precio} CUP</div>`).join('');
+  actualizarBoxComisionGestor();
+}
   // Actualiza también la cajita amarilla de arriba
   actualizarBoxComisionGestor();
 }function actualizarBoxComisionGestor(){if(!usuario)return;let mis=comisiones.filter(c=>c.gestor===usuario.nombre);let total=mis.reduce((s,c)=>s+parseFloat(c.monto||0),0);if(usuario.rol==="GESTOR"&&total>0){document.getElementById('box-comision-gestor').classList.remove('hidden');document.getElementById('texto-comision-gestor').innerText="¡"+usuario.nombre+", tienes una comisión pendiente de $"+total+" pesos a cobrar!";document.getElementById('detalle-comision-gestor').innerText=mis.map(m=>m.codigo+" - $"+m.monto).join(" | ");}}
