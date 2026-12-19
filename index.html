@@ -20,6 +20,7 @@ input[type="checkbox"]{width:20px;height:20px;margin:0;accent-color:#f5c518}
 .tile b{display:block;font-size:15px;margin-top:6px} .hidden{display:none!important}
 .prod{display:flex;gap:10px;background:#fff;color:#000;border-radius:12px;padding:10px;margin:10px 12px;align-items:center}
 .prod img{width:70px;height:70px;object-fit:cover;border-radius:10px;background:#eee}
+.prod-agotado{opacity:0.55;background:#eee}
 .small{font-size:12px;color:#666} .center{text-align:center}
 .logo{font-size:42px;font-weight:900;letter-spacing:4px} .logo span{color:#f5c518}
 .modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.85);z-index:200;display:flex;align-items:center;justify-content:center;padding:16px}
@@ -27,6 +28,7 @@ input[type="checkbox"]{width:20px;height:20px;margin:0;accent-color:#f5c518}
 .codigo-box{background:#111;color:#0f0;padding:12px;border-radius:10px;word-break:break-all;font-family:monospace;font-size:13px;line-height:1.5}
 .zona-item{padding:10px;border:1px solid #ddd;border-radius:10px;margin:4px 0;cursor:pointer;background:#fff}
 .estado-btn{padding:8px 10px;width:auto;font-size:12px}
+.mini-btn{padding:6px 8px;width:auto;font-size:11px;margin-top:4px}
 </style>
 </head>
 <body>
@@ -189,13 +191,57 @@ async function descargarSalvaAutomatica(){ if(bloquearSiNoAdmin()) return; docum
 function verSalva(){ leerSalvaIndexedDB((salva)=>{ if(!salva) return alert("No tienes salva todavía. Conéctate y toca DESCARGAR SALVA AHORA."); toque=salva.toque; productosCache=salva.productos; document.getElementById('toque-hoy').innerText=toque+" CUP (SALVA "+salva.fecha+")"; document.getElementById('estado-salva').innerText="📂 Mostrando SALVA del "+salva.fecha; mostrarProductosDesdeCache(); alert("📂 Salva cargada: "+salva.productos.length+" productos del "+salva.fecha); }); }
 function verSalvaSinAlerta(){ leerSalvaIndexedDB((salva)=>{ if(!salva) return; toque=salva.toque; productosCache=salva.productos; document.getElementById('toque-hoy').innerText=toque+" CUP (SALVA "+salva.fecha+")"; mostrarProductosDesdeCache(); }); }
 function verPesoSalva(){ if(bloquearSiNoAdmin()) return; document.getElementById('peso-salva').innerText="⏳ Calculando..."; leerSalvaIndexedDB((salva)=>{ if(!salva){ document.getElementById('peso-salva').innerText="❌ No tienes salva guardada todavía"; return; } let texto=JSON.stringify(salva); let bytes=new Blob([texto]).size; let kb=(bytes/1024).toFixed(1); let mb=(bytes/1024/1024).toFixed(2); let cant=salva.productos.length; let promedio=cant?(bytes/cant/1024).toFixed(1):0; document.getElementById('peso-salva').innerText="📦 "+cant+" productos • Peso total: "+mb+" MB ("+kb+" KB) • Promedio por foto: "+promedio+" KB • Fecha: "+salva.fecha; alert("⚖️ TU SALVA PESA:\n\n"+cant+" productos\n"+mb+" MB total\n"+promedio+" KB por foto\nFecha: "+salva.fecha); }); }
-function mostrarProductosDesdeCache(){ let html=""; if(!productosCache.length) html="<div class='card center'>No hay productos guardados.</div>"; productosCache.forEach(p=>{ let tasa=p.almacen==="Almacén 2"?toque+10:toque+5; let cup=Math.round(parseFloat(p.precio||0)*tasa); let img=p.foto||''; html+=`<div class="prod">${img?`<img src="${img}" loading="lazy">`:`<div style="width:70px;height:70px;background:#eee;border-radius:10px;display:flex;align-items:center;justify-content:center">📦</div>`}<div style="flex:1"><b>${p.nombre}</b><br><span class="small">${p.caracteristica||''}</span><br><b>$${p.precio} USD</b> • <b>${cup} CUP</b></div><div><button style="background:#f5c518;padding:8px;width:auto" onclick="agregarAlCarrito('${p.fila}')">+</button></div></div>`; }); document.getElementById('lista-productos').innerHTML=html; actualizarCarrito(); }
+// === PRODUCTOS: BORRAR Y AGOTAR - SOLO ADMIN ===
+function mostrarProductosDesdeCache(){
+  let html="";
+  if(!productosCache.length) html="<div class='card center'>No hay productos guardados.</div>";
+  productosCache.forEach(p=>{
+    let tasa=p.almacen==="Almacén 2"?toque+10:toque+5;
+    let cup=Math.round(parseFloat(p.precio||0)*tasa);
+    let img=p.foto||'';
+    let agotado=p.agotado?true:false;
+    let btnMas="";
+    if(agotado){
+      btnMas=`<button style="background:#999;padding:8px;width:auto" disabled>AGOTADO</button>`;
+    } else {
+      btnMas=`<button style="background:#f5c518;padding:8px;width:auto" onclick="agregarAlCarrito('${p.fila}')">+</button>`;
+    }
+    let btnAdmin="";
+    if(esAdmin()){
+      btnAdmin=`<br><button class="mini-btn" style="background:${agotado?'#0a7a30;color:#fff':'#ff9800;color:#000'}" onclick="toggleAgotado('${p.fila}')">${agotado?'✅ Activar':'🚫 Agotar'}</button><br><button class="mini-btn" style="background:#ff3b30;color:#fff" onclick="borrarProducto('${p.fila}')">🗑️ Borrar</button>`;
+    }
+    html+=`<div class="prod ${agotado?'prod-agotado':''}">${img?`<img src="${img}" loading="lazy">`:`<div style="width:70px;height:70px;background:#eee;border-radius:10px;display:flex;align-items:center;justify-content:center">📦</div>`}<div style="flex:1"><b>${p.nombre}</b>${agotado?' <b style="color:#ff3b30">🚫 AGOTADO</b>':''}<br><span class="small">${p.caracteristica||''}</span><br><b>$${p.precio} USD</b> • <b>${cup} CUP</b>${btnAdmin}</div><div>${btnMas}</div></div>`;
+  });
+  document.getElementById('lista-productos').innerHTML=html; actualizarCarrito();
+}
+function borrarProducto(fila){
+  if(bloquearSiNoAdmin()) return;
+  let p=productosCache.find(x=>x.fila===fila);
+  if(!confirm("¿Borrar el producto "+(p?p.nombre:fila)+"? Ya no va a salir en el catálogo.")) return;
+  productosCache=productosCache.filter(x=>x.fila!==fila);
+  delete carrito[fila];
+  mostrarProductosDesdeCache(); actualizarResumen();
+  if(navigator.onLine){ post({accion:"borrar_producto", fila}); }
+  // Actualiza la salva para que no vuelva
+  leerSalvaIndexedDB((salva)=>{ if(salva){ salva.productos=salva.productos.filter(x=>x.fila!==fila); guardarSalvaIndexedDB(salva); } });
+  alert("✅ Producto borrado");
+}
+function toggleAgotado(fila){
+  if(bloquearSiNoAdmin()) return;
+  let p=productosCache.find(x=>x.fila===fila); if(!p) return;
+  p.agotado=!p.agotado;
+  if(p.agotado) delete carrito[fila];
+  mostrarProductosDesdeCache(); actualizarResumen();
+  if(navigator.onLine){ post({accion:"cambiar_agotado", fila, agotado:p.agotado}); }
+  leerSalvaIndexedDB((salva)=>{ if(salva){ let s=salva.productos.find(x=>x.fila===fila); if(s) s.agotado=p.agotado; guardarSalvaIndexedDB(salva); } });
+  alert(p.agotado?"🚫 "+p.nombre+" ahora está AGOTADO, el gestor no lo puede pedir":"✅ "+p.nombre+" activado de nuevo");
+}
 function chequearOffline(){ let offline=!navigator.onLine; document.getElementById('barra-offline').classList.toggle('hidden',!offline); if(offline) verSalvaSinAlerta(); }
 window.addEventListener('online',()=>{document.getElementById('barra-offline').classList.add('hidden');cargarProductos();if(esAdmin()) descargarSalvaAutomatica();cargarEstadoVale();});
 window.addEventListener('offline',chequearOffline);
 async function cargarMoneda(){ if(!navigator.onLine) return; let res=await post({accion:"listar_monedas"}); if(res.monedas&&res.monedas.length){toque=parseFloat(res.monedas[0].valor||970);} document.getElementById('toque-hoy').innerText=toque+" CUP"; document.getElementById('cfg-moneda').value=toque; }
 async function cargarProductos(){ if(!navigator.onLine){verSalvaSinAlerta();return;} let res=await post({accion:"listar_productos"}); if(!res.productos){verSalvaSinAlerta();return;} productosCache=res.productos; mostrarProductosDesdeCache(); actualizarResumen(); }
-function agregarAlCarrito(fila){carrito[fila]=(carrito[fila]||0)+1;actualizarCarrito();actualizarResumen();}
+function agregarAlCarrito(fila){let p=productosCache.find(x=>x.fila===fila); if(p && p.agotado){ alert("🚫 Este producto está AGOTADO"); return; }carrito[fila]=(carrito[fila]||0)+1;actualizarCarrito();actualizarResumen();}
 function actualizarCarrito(){let total=Object.values(carrito).reduce((a,b)=>a+b,0);document.getElementById('carrito-count').innerText=total;document.getElementById('barra-carrito').classList.toggle('hidden',!(total>0&&usuario&&usuario.rol!=="ADMINISTRADOR"));}
 function vaciarCarrito(){carrito={};zonaSeleccionada=null;precioMensajeriaFinal=0;document.getElementById('zona-seleccionada').innerText="No has marcado zona todavía";document.getElementById('v-buscar-zona').value="";actualizarCarrito();document.getElementById('v-producto').value="";actualizarResumen();}
 function actualizarResumen(){ let sel=productosCache.filter(p=>carrito[p.fila]); if(!sel.length){document.getElementById('resumen-vale').innerHTML="Aún no hay productos.";document.getElementById('resumen-mensajeria').innerText="Mensajería: $0";return;} let lineas=sel.map(p=>`• ${p.nombre} x${carrito[p.fila]} - $${p.precio}`).join('<br>'); let totalUSD=sel.reduce((s,p)=>s+parseFloat(p.precio||0)*carrito[p.fila],0); document.getElementById('resumen-vale').innerHTML=lineas+`<hr><b>Total producto: $${totalUSD} USD</b>`; document.getElementById('v-precio').value=totalUSD; let men=calcularMensajeria(); precioMensajeriaFinal=men.final; document.getElementById('v-precio-mensajeria').value=men.final; document.getElementById('resumen-mensajeria').innerHTML="🛵 Mensajería: <b>$"+men.final+" CUP</b><br><span class='small'>"+men.detalle+"</span><br><b>Total a cobrar: $"+totalUSD+" USD + $"+men.final+" CUP mensajería</b>"; }
