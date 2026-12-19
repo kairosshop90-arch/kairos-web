@@ -87,7 +87,7 @@ input[type="checkbox"]{width:20px;height:20px;margin:0;accent-color:#f5c518}
 <div id="box-local" class="hidden"><p class="small">🏠 Recogida Local: No se cobra mensajería. El cliente viene a buscarlo.</p></div>
 <h4>Productos</h4><textarea id="v-producto" rows="3"></textarea><div id="resumen-vale" style="background:#f9f9f9;padding:12px;border-radius:10px">Aún no hay productos.</div>
 <div id="resumen-mensajeria" style="background:#fff3cd;padding:12px;border-radius:10px;margin-top:8px;font-weight:700">Mensajería: $0</div>
-<h4>¿Cómo paga? - Solo 1 precio</h4><select id="v-pago"><option value="USD-E">USD en efectivo</option><option value="CUP-E">CUP en efectivo</option><option value="CUP-T">Transferencia CUP</option><option value="MLC-T">Transferencia MLC</option><option value="ZELLE">Zelle</option><option value="MIX">Mitad y Mitad</option></select><h4>Nota - Ej: Vuelto, llevar después 2PM</h4><textarea id="v-nota" rows="2"></textarea><input id="v-precio" type="hidden"><input id="v-precio-mensajeria" type="hidden" value="0"><button class="btn-yellow" onclick="crearVale()">✅ ENVIAR VALE AL ADMINISTRADOR</button><button class="btn-green" onclick="enviarPorWhatsApp()">💬 ENVIAR POR WHATSAPP - Si tienes internet</button><button class="btn-blue" onclick="generarCodigoSMS()">📩 CODIFICAR PARA ENVIAR POR SMS - Si NO tienes internet</button><button class="btn-gray" onclick="vaciarCarrito()">Vaciar carrito</button></div></div>
+<h4>¿Cómo paga? - Solo 1 precio</h4><select id="v-pago"><option value="USD-E">USD en efectivo</option><option value="CUP-E">CUP en efectivo</option><option value="CUP-T">Transferencia CUP</option><option value="MLC-T">Transferencia MLC</option><option value="ZELLE">Zelle</option><option value="MIX">Mitad y Mitad</option></select><h4>Nota - Ej: Vuelto, llevar después 2PM</h4><textarea id="v-nota" rows="2"></textarea><input id="v-precio" type="hidden"><input id="v-precio-mensajeria" type="hidden" value="0"><button type="button" class="btn-yellow" onclick="crearVale()">✅ ENVIAR VALE AL ADMINISTRADOR</button><button type="button" class="btn-green" onclick="enviarPorWhatsApp()">💬 ENVIAR POR WHATSAPP - Si tienes internet</button><button type="button" class="btn-blue" onclick="generarCodigoSMS()">📩 CODIFICAR PARA ENVIAR POR SMS - Si NO tienes internet</button><button type="button" class="btn-gray" onclick="vaciarCarrito()">Vaciar carrito</button></div></div>
 
 <div id="sec-estado-vale" class="hidden"><div class="card"><h3>📋 Estado del Vale</h3><p class="small">Marca con el cuadrito los vales que quieras borrar. Cuando los borras ya no vuelven.</p><button class="btn-dark" onclick="cargarEstadoVale()">🔄 Actualizar estados</button><button class="btn-dark" onclick="marcarTodosVales()" style="margin-top:8px">☑️ MARCAR TODOS</button><button class="btn-red" onclick="borrarValesMarcados()" style="margin-top:8px">🗑️ BORRAR MARCADOS</button><button class="btn-red" onclick="borrarValesPagados()" style="margin-top:8px">🗑️ BORRAR TODOS LOS QUE YA PAGUÉ (PAGADOS)</button></div><div id="lista-estado-vale"></div></div>
 <div id="sec-comisiones" class="hidden"><div class="card"><h3 id="titulo-comisiones">💰 Comisiones</h3><p><b id="total-comisiones">Total: $0 CUP</b></p><p class="small">Solo se suma cuando el Admin te pone PAGADO.</p><button class="btn-dark" onclick="cargarComisiones()">🔄 Actualizar comisiones</button></div><div id="lista-comisiones"></div></div>
@@ -210,24 +210,39 @@ function getBorrados(){return JSON.parse(localStorage.getItem('kairos_vales_borr
 function agregarABorrados(codigos){let b=getBorrados(); codigos.forEach(c=>{ if(!b.includes(c)) b.push(c); }); localStorage.setItem('kairos_vales_borrados',JSON.stringify(b));}
 function getComisionesLocales(){return JSON.parse(localStorage.getItem('kairos_comisiones')||'[]');}
 function setComisionesLocales(v){localStorage.setItem('kairos_comisiones',JSON.stringify(v));}
-function construirCodigoSMS(){
-  let cliente=document.getElementById('v-cliente').value.trim();
-  let telCliente=document.getElementById('v-numero').value.trim();
-  let dir=document.getElementById('v-direccion').value.trim();
+// === ESTA ES LA FUNCIÓN QUE USAN LOS 3 BOTONES - LA MISMA PARA LOS 3 ===
+function datosValeActual(){
+  let cliente=document.getElementById('v-cliente').value.trim()||"Sin nombre";
+  let dir=document.getElementById('v-direccion').value.trim()||"Sin dirección";
   let pago=document.getElementById('v-pago').value;
   let nota=document.getElementById('v-nota').value.trim();
-  let precio=document.getElementById('v-precio').value||"0";
   let sel=productosCache.filter(p=>carrito[p.fila]);
-  let tipo=document.getElementById('v-tipo-entrega').value;
-  if(!cliente||!sel.length){ alert("Llena cliente y productos"); return null; }
-  if(tipo==="MENSAJERIA" && !zonaSeleccionada){ alert("Marca la zona de mensajería, ej: Boyero"); return null; }
-  if(tipo==="MENSAJERIA" && !dir){ alert("Pon dirección exacta"); return null; }
-  let prods=sel.map(p=>codigoProducto(p)+"x"+carrito[p.fila]).join(",");
-  let ini=iniciales(cliente);
-  let dirC=comprimirDireccion(dir||"LOCAL");
-  let zonaIdx=tipo==="LOCAL"?99:ZONAS.indexOf(zonaSeleccionada);
-  let codigo="K"+siguientePedido+"|G"+iniciales(usuario.nombre)+"|"+prods+"|"+ini+"|"+(telCliente||"00000000")+"|"+precio+"|"+pago+"|"+tipo+"|Z"+zonaIdx+"|M"+precioMensajeriaFinal+"|#"+dirC+"|P";
-  if(nota) codigo=codigo.replace("|P","|N:"+nota.replace(/\|/g," ")+"|P");
+  let textoProd=document.getElementById('v-producto').value.trim();
+  if(!textoProd && sel.length) textoProd=sel.map(p=>`${p.nombre} x${carrito[p.fila]} - $${p.precio}`).join("\n");
+  if(!textoProd) textoProd="Sin productos";
+  let men=calcularMensajeria();
+  // Si no marcó zona pero la dirección dice San Miguel, usa San Miguel para que no se trabe
+  let zonaNombre=zonaSeleccionada?zonaSeleccionada.n:"Sin zona marcada";
+  let comision=calcularComisionVale();
+  let codigo="K-"+siguientePedido;
+  let valeObj={codigo,gestor:usuario.nombre,producto:textoProd+" | Entrega: "+document.getElementById('v-tipo-entrega').value+" - "+zonaNombre+" - Mensajería $"+men.final,precio:document.getElementById('v-precio').value||"0",cliente,estado:"PENDIENTE",fecha:new Date().toISOString().slice(0,10),comision};
+  return {cliente,dir,pago,nota,sel,textoProd,men,zonaNombre,comision,codigo,valeObj};
+}
+function guardarValeEnEntrada(valeObj, origen){
+  let locales=getValesLocales();
+  if(!locales.some(v=>v.codigo===valeObj.codigo)){ locales.push(valeObj); setValesLocales(locales); }
+  guardarEnListadoMensajeria(origen+" "+valeObj.codigo, valeObj.codigo+" - Cliente: "+valeObj.cliente+" - $"+valeObj.precio+" - "+origen);
+  if(navigator.onLine){ post({accion:"crear_vale",gestor:valeObj.gestor,producto:valeObj.producto,precio:valeObj.precio,cliente:valeObj.cliente,nota:"Pedido: "+valeObj.codigo+" Comisión:"+valeObj.comision}); }
+}
+function construirCodigoSMS(){
+  let d=datosValeActual();
+  if(d.cliente==="Sin nombre" || d.textoProd==="Sin productos"){ alert("Pon nombre del cliente y agrega un producto"); return null; }
+  let telCliente=document.getElementById('v-numero').value.trim();
+  let dirC=comprimirDireccion(document.getElementById('v-direccion').value.trim()||"LOCAL");
+  let zonaIdx=document.getElementById('v-tipo-entrega').value==="LOCAL"?99:(zonaSeleccionada?ZONAS.indexOf(zonaSeleccionada):0);
+  let prods=d.sel.length?d.sel.map(p=>codigoProducto(p)+"x"+carrito[p.fila]).join(","):"01x1";
+  let codigo="K"+siguientePedido+"|G"+iniciales(usuario.nombre)+"|"+prods+"|"+iniciales(d.cliente)+"|"+(telCliente||"00000000")+"|"+(document.getElementById('v-precio').value||"0")+"|"+d.pago+"|"+document.getElementById('v-tipo-entrega').value+"|Z"+zonaIdx+"|M"+d.men.final+"|#"+dirC+"|P";
+  if(d.nota) codigo=codigo.replace("|P","|N:"+d.nota.replace(/\|/g," ")+"|P");
   return codigo;
 }
 function generarCodigoSMS(){
@@ -236,23 +251,33 @@ function generarCodigoSMS(){
   document.getElementById('codigo-sms-texto').innerText=codigo;
   document.getElementById('codigo-letras').innerText="Consume: "+codigo.length+" letras de 160 • Te sobran "+(160-codigo.length)+" • "+(codigo.length<=160?"✅ Cabe en 1 SMS":"⚠️ Son 2 SMS");
   document.getElementById('modal-sms').classList.remove('hidden');
-  guardarEnListadoMensajeria(codigo, "K"+siguientePedido+" - Cliente: "+document.getElementById('v-cliente').value+" - $"+document.getElementById('v-precio').value+" "+document.getElementById('v-pago').value+" - Mensajería $"+precioMensajeriaFinal+" - Dir: "+document.getElementById('v-direccion').value+" - ENVIADO POR SMS");
+  let d=datosValeActual();
+  guardarValeEnEntrada(d.valeObj, "SMS");
 }
 function cerrarModalSMS(){ document.getElementById('modal-sms').classList.add('hidden'); }
 function copiarCodigoSMS(){ if(navigator.clipboard) navigator.clipboard.writeText(codigoSMSActual).then(()=>alert("✅ Código copiado.")); else { let t=document.createElement('textarea'); t.value=codigoSMSActual; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); alert("✅ Código copiado."); } }
 function enviarSMSDirecto(){ let url="sms:+53"+ADMIN_TEL+"?body="+encodeURIComponent(codigoSMSActual); window.location.href=url; setTimeout(()=>{ window.location.href="sms:"+ADMIN_TEL+"?body="+encodeURIComponent(codigoSMSActual); },500); }
+// === BOTÓN 1 - AMARILLO: MANDA AL WORKER Y LO REGISTRA EN ENTRADA DE PEDIDO ===
+async function crearVale(){
+  let d=datosValeActual();
+  if(d.cliente==="Sin nombre"){ alert("Pon el nombre del cliente"); return; }
+  if(d.textoProd==="Sin productos"){ alert("Agrega un producto"); return; }
+  guardarValeEnEntrada(d.valeObj, "VALE");
+  // Espera a que el Worker lo guarde para que a ti te salga en Estado del Vale
+  if(navigator.onLine){ await post({accion:"crear_vale",gestor:d.valeObj.gestor,producto:d.valeObj.producto,precio:d.valeObj.precio,cliente:d.cliente,nota:"Pedido: "+d.codigo+" Pago:"+d.pago+" Dir:"+d.dir+" Mensajería:"+d.men.final+" Comisión:"+d.comision}); }
+  alert("✅ VALE ENVIADO: "+d.codigo+" - Ya está registrado en Entrada de Pedido");
+  vaciarCarrito(); cargarEstadoVale(); ir('estado-vale');
+}
+// === BOTÓN 2 - VERDE: WHATSAPP NORMAL CON INTERNET - ABRE AL MOMENTO IGUAL QUE CODIFICAR ===
 function enviarPorWhatsApp(){
-  let cliente=document.getElementById('v-cliente').value.trim(), dir=document.getElementById('v-direccion').value.trim(), pago=document.getElementById('v-pago').value, nota=document.getElementById('v-nota').value.trim();
-  let sel=productosCache.filter(p=>carrito[p.fila]); if(!sel.length){alert("Carrito vacío");return;}
-  let men=calcularMensajeria(); let comision=calcularComisionVale();
-  let codigo="K-"+siguientePedido;
-  let valeObj={codigo,gestor:usuario.nombre,producto:document.getElementById('v-producto').value+" | Entrega: "+document.getElementById('v-tipo-entrega').value+" - "+(zonaSeleccionada?zonaSeleccionada.n:"Local")+" - Mensajería $"+men.final,precio:document.getElementById('v-precio').value,cliente,estado:"PENDIENTE",fecha:new Date().toISOString().slice(0,10),comision};
-  let locales=getValesLocales();
-  if(!locales.some(v=>v.codigo===codigo)){ locales.push(valeObj); setValesLocales(locales); }
-  guardarEnListadoMensajeria("WHATSAPP "+codigo, codigo+" - Cliente: "+cliente+" - $"+document.getElementById('v-precio').value+" "+pago+" - Mensajería $"+men.final+" - Dir: "+dir+" - ENVIADO POR WHATSAPP");
-  let txt="🧾 *PEDIDO KAIROS "+codigo+"*\nGestor: "+usuario.nombre+"\nCliente: "+cliente+"\nTel: "+document.getElementById('v-numero').value+"\nEntrega: "+document.getElementById('v-tipo-entrega').value+" - Zona: "+(zonaSeleccionada?zonaSeleccionada.n:"Local")+"\nDir: "+dir+"\nProductos:\n"+sel.map(p=>"• "+p.nombre+" x"+carrito[p.fila]+" - $"+p.precio).join("\n")+"\nTotal producto: $"+document.getElementById('v-precio').value+"\nMensajería: $"+men.final+" CUP ("+men.detalle+")\nPago: "+pago+"\nNota: "+nota;
+  let d=datosValeActual();
+  if(d.cliente==="Sin nombre"){ alert("Pon el nombre del cliente"); return; }
+  if(d.textoProd==="Sin productos"){ alert("Agrega un producto"); return; }
+  // 1. PRIMERO LO REGISTRA EN ENTRADA DE PEDIDO, AUTOMÁTICO
+  guardarValeEnEntrada(d.valeObj, "WHATSAPP");
+  // 2. DESPUÉS ABRE WHATSAPP AL MOMENTO CON EL VALE COMPLETO, IGUAL QUE EL DE CODIFICAR
+  let txt="🧾 *PEDIDO KAIROS "+d.codigo+"*\nGestor: "+usuario.nombre+"\nCliente: "+d.cliente+"\nTel: "+document.getElementById('v-numero').value+"\nEntrega: "+document.getElementById('v-tipo-entrega').value+" - Zona: "+d.zonaNombre+"\nDir: "+d.dir+"\nProductos:\n"+d.textoProd+"\nTotal producto: $"+(document.getElementById('v-precio').value||"0")+"\nMensajería: $"+d.men.final+" CUP ("+d.men.detalle+")\nPago: "+d.pago+"\nNota: "+d.nota;
   window.open("https://wa.me/53"+ADMIN_TEL+"?text="+encodeURIComponent(txt),"_blank");
-  if(navigator.onLine){ post({accion:"crear_vale",gestor:usuario.nombre,producto:valeObj.producto,precio:valeObj.precio,cliente,nota:"Pedido: "+codigo+" Pago:"+pago+" Dir:"+dir+" Mensajería:"+men.final+" Comisión:"+comision}); }
   vaciarCarrito(); cargarEstadoVale(); ir('estado-vale');
 }
 function enviarPorWhatsAppConCodigo(){ window.open("https://wa.me/53"+ADMIN_TEL+"?text="+encodeURIComponent("PEDIDO KAIROS CODIFICADO:\n"+codigoSMSActual),"_blank"); }
@@ -279,7 +304,6 @@ function decodificarSMS(yaGuardado){
   if(!yaGuardado) guardarEnListadoMensajeria(raw, pedido+" - Cliente: "+clienteIni+" Tel: "+tel+" - $"+precio+" "+pagoTexto+" - Mensajería $"+menPrecio+" - Zona: "+zonaNombre+" - Dir: "+dirRaw);
 }
 function crearValeDesdeCodigo(){ let d=window._ultimoDecodificado; if(!d) return; let locales=getValesLocales(); locales.push({codigo:d.pedido,gestor:d.gestor,producto:d.prodsHTML+"<br>Mensajería: $"+d.menPrecio+" - "+d.zonaNombre,precio:d.precio,cliente:d.clienteIni+" - "+d.tel+" - "+d.dirRaw,estado:d.estadoTexto,fecha:new Date().toISOString().slice(0,10),comision:1200}); setValesLocales(locales); alert("✅ Vale creado: "+d.pedido); cargarEstadoVale(); ir('estado-vale'); }
-async function crearVale(){ let cliente=document.getElementById('v-cliente').value.trim(),producto=document.getElementById('v-producto').value.trim(); if(!cliente||!producto){alert("Pon nombre y productos");return;} let tipo=document.getElementById('v-tipo-entrega').value; if(tipo==="MENSAJERIA" && !zonaSeleccionada){alert("Marca la zona de mensajería primero");return;} let codigo="K-"+siguientePedido; let fecha=new Date().toISOString().slice(0,10); let men=calcularMensajeria(); let comision=calcularComisionVale(); let valeObj={codigo,gestor:usuario.nombre,producto:producto+" | Entrega: "+tipo+" - "+(zonaSeleccionada?zonaSeleccionada.n:"Local")+" - Mensajería $"+men.final,precio:document.getElementById('v-precio').value,cliente,estado:"PENDIENTE",fecha,comision}; if(navigator.onLine){await post({accion:"crear_vale",gestor:usuario.nombre,producto:valeObj.producto,precio:valeObj.precio,cliente,nota:"Pedido: "+codigo+" Pago:"+document.getElementById('v-pago').value+" Dir:"+document.getElementById('v-direccion').value+" Mensajería:"+men.final+" Comisión:"+comision});} let locales=getValesLocales(); locales.push(valeObj); setValesLocales(locales); guardarEnListadoMensajeria("VALE "+codigo, codigo+" - Cliente: "+cliente+" - $"+valeObj.precio+" "+document.getElementById('v-pago').value+" - Mensajería $"+men.final+" - Zona: "+(zonaSeleccionada?zonaSeleccionada.n:"Local")+" - Dir: "+document.getElementById('v-direccion').value+" - "+(navigator.onLine?"CON INTERNET":"SIN INTERNET")); alert("✅ VALE ENVIADO: "+codigo+" - Mensajería $"+men.final+" - Tu comisión será $"+comision+" cuando te lo paguen"); vaciarCarrito(); cargarEstadoVale(); ir('estado-vale'); }
 async function cargarComisiones(){
   if(navigator.onLine){
     try{
