@@ -155,6 +155,25 @@ async function cargarChat(){let res=await post({accion:"listar_chat"});let lista
 async function enviarChat(){let mensaje=document.getElementById('chat-msg').value.trim();if(!mensaje)return;await post({accion:"enviar_chat",nombre:usuario.nombre,rol:usuario.rol,mensaje});document.getElementById('chat-msg').value="";cargarChat();}
 setInterval(()=>{cargarMoneda();},2*60*1000);
 let guardado=localStorage.getItem('kairos_user');if(guardado){try{usuario=JSON.parse(guardado);entrarPanel();}catch(e){}}
-</script>
+// PARA SUBIR EL CATALOGO COMO JSON
+  
+async function importarCatalogo(input){
+  let file = input.files[0];
+  if(!file) return;
+  let texto = await file.text();
+  try{
+    let lista = JSON.parse(texto);
+    for(let p of lista){
+      await post({accion:"agregar_producto", nombre:p.nombre, caracteristica:p.caracteristica||"", precio:String(p.precio), almacen:p.almacen||"Almacén 1", foto:p.foto||"", tamano:p.tamano||"PEQUENO"});
+    }
+    alert("✅ Catálogo importado: "+lista.length+" productos");
+    cargarProductos();
+  }catch(e){
+    alert("Error en el fichero");
+  }
+}
+  
+  
+  script>
 </body>
 </html>
