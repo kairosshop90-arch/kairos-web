@@ -87,7 +87,7 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radiu
 <div id="resumen-mensajeria" style="background:#fff3cd;padding:12px;border-radius:10px;margin-top:8px;font-weight:700">Mensajería: $0</div>
 <h4>¿Cómo paga? - Solo 1 precio</h4><select id="v-pago"><option value="USD-E">USD en efectivo</option><option value="CUP-E">CUP en efectivo</option><option value="CUP-T">Transferencia CUP</option><option value="MLC-T">Transferencia MLC</option><option value="ZELLE">Zelle</option><option value="MIX">Mitad y Mitad</option></select><h4>Nota - Ej: Vuelto, llevar después 2PM</h4><textarea id="v-nota" rows="2"></textarea><input id="v-precio" type="hidden"><input id="v-precio-mensajeria" type="hidden" value="0"><button class="btn-yellow" onclick="crearVale()">✅ ENVIAR VALE AL ADMINISTRADOR</button><button class="btn-green" onclick="enviarPorWhatsApp()">💬 ENVIAR POR WHATSAPP - Si tienes internet</button><button class="btn-blue" onclick="generarCodigoSMS()">📩 CODIFICAR PARA ENVIAR POR SMS - Si NO tienes internet</button><button class="btn-gray" onclick="vaciarCarrito()">Vaciar carrito</button></div></div>
 
-<div id="sec-estado-vale" class="hidden"><div class="card"><h3>📋 Estado del Vale</h3><p class="small">Tú como Admin le cambias el estado. Al gestor se le actualiza solo cuando se conecta.</p><button class="btn-dark" onclick="cargarEstadoVale()">🔄 Actualizar estados</button></div><div id="lista-estado-vale"></div></div>
+<div id="sec-estado-vale" class="hidden"><div class="card"><h3>📋 Estado del Vale</h3><p class="small">Tú como Admin le cambias el estado. Al gestor se le actualiza solo cuando se conecta. El estado que toques se queda pintado, los demás en gris.</p><button class="btn-dark" onclick="cargarEstadoVale()">🔄 Actualizar estados</button></div><div id="lista-estado-vale"></div></div>
 <div id="sec-comisiones" class="hidden"><div class="card"><h3 id="titulo-comisiones">💰 Comisiones</h3><p><b id="total-comisiones">Total: $0 CUP</b></p></div><div id="lista-comisiones"></div></div>
 <div id="sec-usuarios" class="hidden"><div class="card"><b>Usuarios - Solo Admin</b><button class="btn-yellow" onclick="cargarUsuarios()">🔄 Actualizar</button></div><div id="lista-usuarios"></div></div>
 <div id="sec-config" class="hidden"><div class="card"><h3>💱 Toque Hoy - Solo Admin</h3><input id="cfg-moneda" placeholder="Ej: 970" inputmode="numeric"><button class="btn-yellow" onclick="guardarMoneda()">GUARDAR TOQUE</button></div></div>
@@ -237,9 +237,15 @@ function enviarPorWhatsApp(){
   let cliente=document.getElementById('v-cliente').value.trim(), dir=document.getElementById('v-direccion').value.trim(), pago=document.getElementById('v-pago').value, nota=document.getElementById('v-nota').value.trim();
   let sel=productosCache.filter(p=>carrito[p.fila]); if(!sel.length){alert("Carrito vacío");return;}
   let men=calcularMensajeria();
-  let txt="🧾 *PEDIDO KAIROS K-"+siguientePedido+"*\nGestor: "+usuario.nombre+"\nCliente: "+cliente+"\nTel: "+document.getElementById('v-numero').value+"\nEntrega: "+document.getElementById('v-tipo-entrega').value+" - Zona: "+(zonaSeleccionada?zonaSeleccionada.n:"Local")+"\nDir: "+dir+"\nProductos:\n"+sel.map(p=>"• "+p.nombre+" x"+carrito[p.fila]+" - $"+p.precio).join("\n")+"\nTotal producto: $"+document.getElementById('v-precio').value+"\nMensajería: $"+men.final+" CUP ("+men.detalle+")\nPago: "+pago+"\nNota: "+nota;
-  guardarEnListadoMensajeria("WHATSAPP K"+siguientePedido, "K"+siguientePedido+" - Cliente: "+cliente+" - $"+document.getElementById('v-precio').value+" "+pago+" - Mensajería $"+men.final+" - Dir: "+dir+" - ENVIADO POR WHATSAPP");
-  window.open("https://wa.me/53"+ADMIN_TEL+"?text="+encodeURIComponent(txt),"_blank");
+  let codigo="K-"+siguientePedido;
+  let valeObj={codigo,gestor:usuario.nombre,producto:document.getElementById('v-producto').value+" | Entrega: "+document.getElementById('v-tipo-entrega').value+" - "+(zonaSeleccionada?zonaSeleccionada.n:"Local")+" - Mensajería $"+men.final,precio:document.getElementById('v-precio').value,cliente,estado:"PENDIENTE",fecha:new Date().toISOString().slice(0,10)};
+  let locales=getValesLocales();
+  if(!locales.some(v=>v.codigo===codigo)){ locales.push(valeObj); setValesLocales(locales); }
+  guardarEnListadoMensajeria("WHATSAPP "+codigo, codigo+" - Cliente: "+cliente+" - $"+document.getElementById('v-precio').value+" "+pago+" - Mensajería $"+men.final+" - Dir: "+dir+" - ENVIADO POR WHATSAPP");
+  if(navigator.onLine){ post({accion:"crear_vale",gestor:usuario.nombre,producto:valeObj.producto,precio:valeObj.precio,cliente,nota:"Pedido: "+codigo+" Pago:"+pago+" Dir:"+dir+" Mensajería:"+men.final}); }
+  let txt="🧾 *PEDIDO KAIROS "+codigo+"*\nGestor: "+usuario.nombre+"\nCliente: "+cliente+"\nTel: "+document.getElementById('v-numero').value+"\nEntrega: "+document.getElementById('v-tipo-entrega').value+" - Zona: "+(zonaSeleccionada?zonaSeleccionada.n:"Local")+"\nDir: "+dir+"\nProductos:\n"+sel.map(p=>"• "+p.nombre+" x"+carrito[p.fila]+" - $"+p.precio).join("\n")+"\nTotal producto: $"+document.getElementById('v-precio').value+"\nMensajería: $"+men.final+" CUP ("+men.detalle+")\nPago: "+pago+"\nNota: "+nota;
+  window.location.href="https://wa.me/53"+ADMIN_TEL+"?text="+encodeURIComponent(txt);
+  setTimeout(()=>{ vaciarCarrito(); cargarEstadoVale(); },1000);
 }
 function enviarPorWhatsAppConCodigo(){ window.open("https://wa.me/53"+ADMIN_TEL+"?text="+encodeURIComponent("PEDIDO KAIROS CODIFICADO:\n"+codigoSMSActual),"_blank"); }
 function guardarEnListadoMensajeria(codigo, resumen){ let lista = JSON.parse(localStorage.getItem('kairos_mensajeria')||'[]'); if(lista.length && lista[0].codigo===codigo && lista[0].resumen===resumen) return; lista.unshift({codigo, resumen, fecha: new Date().toLocaleString()}); localStorage.setItem('kairos_mensajeria', JSON.stringify(lista)); cargarListadoMensajeria(); }
@@ -266,7 +272,6 @@ function decodificarSMS(yaGuardado){
 }
 function crearValeDesdeCodigo(){ let d=window._ultimoDecodificado; if(!d) return; let locales=getValesLocales(); locales.push({codigo:d.pedido,gestor:d.gestor,producto:d.prodsHTML+"<br>Mensajería: $"+d.menPrecio+" - "+d.zonaNombre,precio:d.precio,cliente:d.clienteIni+" - "+d.tel+" - "+d.dirRaw,estado:d.estadoTexto,fecha:new Date().toISOString().slice(0,10)}); setValesLocales(locales); alert("✅ Vale creado: "+d.pedido); cargarEstadoVale(); ir('estado-vale'); }
 async function crearVale(){ let cliente=document.getElementById('v-cliente').value.trim(),producto=document.getElementById('v-producto').value.trim(); if(!cliente||!producto){alert("Pon nombre y productos");return;} let tipo=document.getElementById('v-tipo-entrega').value; if(tipo==="MENSAJERIA" && !zonaSeleccionada){alert("Marca la zona de mensajería primero");return;} let codigo="K-"+siguientePedido; let fecha=new Date().toISOString().slice(0,10); let men=calcularMensajeria(); let valeObj={codigo,gestor:usuario.nombre,producto:producto+" | Entrega: "+tipo+" - "+(zonaSeleccionada?zonaSeleccionada.n:"Local")+" - Mensajería $"+men.final,precio:document.getElementById('v-precio').value,cliente,estado:"PENDIENTE",fecha}; if(navigator.onLine){await post({accion:"crear_vale",gestor:usuario.nombre,producto:valeObj.producto,precio:valeObj.precio,cliente,nota:"Pedido: "+codigo+" Pago:"+document.getElementById('v-pago').value+" Dir:"+document.getElementById('v-direccion').value+" Mensajería:"+men.final});} let locales=getValesLocales(); locales.push(valeObj); setValesLocales(locales); guardarEnListadoMensajeria("VALE "+codigo, codigo+" - Cliente: "+cliente+" - $"+valeObj.precio+" "+document.getElementById('v-pago').value+" - Mensajería $"+men.final+" - Zona: "+(zonaSeleccionada?zonaSeleccionada.n:"Local")+" - Dir: "+document.getElementById('v-direccion').value+" - "+(navigator.onLine?"CON INTERNET":"SIN INTERNET")); alert("✅ VALE ENVIADO: "+codigo+" - Mensajería $"+men.final); vaciarCarrito(); cargarEstadoVale(); ir('estado-vale'); }
-// === ESTADO DEL VALE CON 4 BOTONES + SINCRONIZACIÓN AL GESTOR ===
 async function cargarEstadoVale(){
   if(navigator.onLine){
     try{
@@ -276,8 +281,12 @@ async function cargarEstadoVale(){
         res.vales.forEach(vw=>{
           let codigo=vw.codigo||vw.pedido||("K-"+vw.fila);
           let idx=locales.findIndex(l=>l.codigo===codigo);
-          if(idx>=0){ if(vw.estado) locales[idx].estado=vw.estado; }
-          else { locales.push({codigo,gestor:vw.gestor||"",producto:vw.producto||"",precio:vw.precio||"",cliente:vw.cliente||"",estado:vw.estado||"PENDIENTE",fecha:vw.fecha||""}); }
+          if(idx>=0){
+            if(vw.estado && locales[idx].estado==="PENDIENTE") locales[idx].estado=vw.estado;
+            if(vw.estado==="PAGADO" || vw.estado==="ENTREGADO") locales[idx].estado=vw.estado;
+          } else {
+            locales.push({codigo,gestor:vw.gestor||"",producto:vw.producto||"",precio:vw.precio||"",cliente:vw.cliente||"",estado:vw.estado||"PENDIENTE",fecha:vw.fecha||""});
+          }
         });
         setValesLocales(locales);
       }
@@ -290,11 +299,11 @@ async function cargarEstadoVale(){
     let botones="";
     if(esAdmin()){
       botones=`<div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
-        <button class="estado-btn" style="background:${v.estado==='PENDIENTE'?'#f5c518':'#ddd'};color:#000" onclick="cambiarEstadoVale('${v.codigo}','PENDIENTE')">⏳ PENDIENTE</button>
-        <button class="estado-btn" style="background:${v.estado==='APROBADO'?'#007bff':'#ddd'};color:${v.estado==='APROBADO'?'#fff':'#000'}" onclick="cambiarEstadoVale('${v.codigo}','APROBADO')">✅ APROBADO</button>
-        <button class="estado-btn" style="background:${v.estado==='ENTREGADO'?'#0a7a30':'#ddd'};color:${v.estado==='ENTREGADO'?'#fff':'#000'}" onclick="cambiarEstadoVale('${v.codigo}','ENTREGADO')">🚚 ENTREGADO</button>
-        <button class="estado-btn" style="background:${v.estado==='PAGADO'?'#0a7a30':'#ddd'};color:${v.estado==='PAGADO'?'#fff':'#000'}" onclick="cambiarEstadoVale('${v.codigo}','PAGADO')">💰 PAGADO</button>
-      </div><p class="small">Toca para cambiar el estado. Al gestor se le actualiza solo cuando se conecte.</p>`;
+        <button class="estado-btn" data-codigo="${v.codigo}" data-estado="PENDIENTE" style="background:${v.estado==='PENDIENTE'?'#f5c518':'#ddd'};color:#000" onclick="cambiarEstadoVale('${v.codigo}','PENDIENTE')">⏳ PENDIENTE</button>
+        <button class="estado-btn" data-codigo="${v.codigo}" data-estado="APROBADO" style="background:${v.estado==='APROBADO'?'#007bff':'#ddd'};color:${v.estado==='APROBADO'?'#fff':'#000'}" onclick="cambiarEstadoVale('${v.codigo}','APROBADO')">✅ APROBADO</button>
+        <button class="estado-btn" data-codigo="${v.codigo}" data-estado="ENTREGADO" style="background:${v.estado==='ENTREGADO'?'#0a7a30':'#ddd'};color:${v.estado==='ENTREGADO'?'#fff':'#000'}" onclick="cambiarEstadoVale('${v.codigo}','ENTREGADO')">🚚 ENTREGADO</button>
+        <button class="estado-btn" data-codigo="${v.codigo}" data-estado="PAGADO" style="background:${v.estado==='PAGADO'?'#0a7a30':'#ddd'};color:${v.estado==='PAGADO'?'#fff':'#000'}" onclick="cambiarEstadoVale('${v.codigo}','PAGADO')">💰 PAGADO</button>
+      </div><p class="small">El que toques se queda con color, los demás en gris. Al gestor se le actualiza solo cuando se conecte.</p>`;
     } else {
       botones=`<p><b>Estado: ${v.estado}</b> ${v.estado==='APROBADO'?'✅ Tu vale fue aprobado':''} ${v.estado==='ENTREGADO'?'🚚 Ya fue entregado':''} ${v.estado==='PAGADO'?'💰 Ya está pagado':''}</p>`;
     }
@@ -303,11 +312,18 @@ async function cargarEstadoVale(){
 }
 async function cambiarEstadoVale(codigo, nuevoEstado){
   if(!esAdmin()){ alert("⛔ Solo el Admin puede cambiar el estado"); return; }
+  let btns=document.querySelectorAll('button[data-codigo="'+codigo+'"]');
+  btns.forEach(b=>{
+    let esEste=b.getAttribute('data-estado')===nuevoEstado;
+    if(nuevoEstado==='PENDIENTE'){ b.style.background=esEste?'#f5c518':'#ddd'; b.style.color='#000'; }
+    else if(nuevoEstado==='APROBADO'){ b.style.background=esEste?'#007bff':'#ddd'; b.style.color=esEste?'#fff':'#000'; }
+    else { b.style.background=esEste?'#0a7a30':'#ddd'; b.style.color=esEste?'#fff':'#000'; }
+  });
   let locales=getValesLocales();
   let idx=locales.findIndex(v=>v.codigo===codigo);
   if(idx>=0){ locales[idx].estado=nuevoEstado; setValesLocales(locales); }
-  if(navigator.onLine){ await post({accion:"actualizar_vale_estado", codigo, estado: nuevoEstado}); await post({accion:"crear_vale", gestor:"ADMIN", producto:"CAMBIO ESTADO "+codigo+" -> "+nuevoEstado, precio:"0", cliente:"SISTEMA", nota:"ESTADO:"+nuevoEstado}); }
-  cargarEstadoVale();
+  if(navigator.onLine){ await post({accion:"actualizar_vale_estado", codigo, estado: nuevoEstado}); }
+  setTimeout(()=>cargarEstadoVale(),300);
   alert("✅ "+codigo+" ahora está: "+nuevoEstado+" - Al gestor se le va a actualizar cuando se conecte.");
 }
 async function generarCatalogoPDF(){ let listaChiquita=[]; for(let p of productosCache){ let f=await achicarFoto(p.foto); listaChiquita.push({...p,fotoChiquita:f}); } let w=window.open('','_blank');let items=listaChiquita.map(p=>`<div style="display:flex;gap:12px;border:1px solid #ddd;padding:10px;margin:8px 0"><img src="${p.fotoChiquita||''}" style="width:80px;height:80px;object-fit:cover"><div><b>${p.nombre}</b><br>${p.caracteristica||''}<br><b>$${p.precio} USD</b></div></div>`).join('');w.document.write(`<html><body><h1>KAIROS SHOP - CATÁLOGO</h1><p>Toque: ${toque}</p>${items}<button onclick="window.print()">Imprimir</button></body></html>`);w.document.close(); }
