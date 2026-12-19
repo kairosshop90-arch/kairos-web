@@ -75,7 +75,7 @@ let usuario=null, carrito={}, toque=970, productosCache=[], siguientePedido=259,
 // POST CON FRENO DE 10 SEGUNDOS - YA NO SE QUEDA 5 MINUTOS PEGADO
 async function post(d){
   try{
-    let c=new AbortController(); setTimeout(()=>c.abort(),10000);
+    setTimeout(()=>c.abort(),100000);
     let r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d),signal:c.signal});
     return await r.json();
   }catch(e){ return {}; }
