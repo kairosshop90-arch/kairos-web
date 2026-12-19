@@ -78,8 +78,11 @@ input[type="checkbox"]{width:20px;height:20px;margin:0;accent-color:#f5c518}
 </div>
 <div id="sec-catalogo">
 <div style="display:flex;gap:8px;padding:0 12px"><button id="btn-agregar-prod" class="btn-yellow" style="flex:1" onclick="mostrarFormProducto()">+ Agregar Producto</button><button class="btn-gray" style="width:auto" onclick="cargarProductos()">🔄</button></div>
-<div id="box-admin-salva" style="padding:8px 12px"><button class="btn-dark" onclick="descargarSalvaAutomatica()">⬇️ DESCARGAR SALVA AHORA</button></div>
-<div id="box-admin-peso" style="padding:0 12px"><button class="btn-dark" onclick="verPesoSalva()" style="background:#0a7a30">⚖️ VER CUÁNTO PESA MI SALVA</button></div>
+<div id="box-admin-salva" style="padding:8px 12px">
+  <button class="btn-dark" onclick="descargarSalvaAutomatica()">⬇️ DESCARGAR SALVA AHORA</button>
+  <button class="btn-dark" onclick="guardarSalvaRapida()" style="background:#0a7a30;margin-top:6px">💾 GUARDAR LO QUE VEO COMO SALVA - RÁPIDO</button>
+  <button class="btn-dark" onclick="borrarSalvaAdmin()" style="background:#ff3b30;margin-top:6px">🗑️ BORRAR SALVA - SOLO ADMIN</button>
+</div><div id="box-admin-peso" style="padding:0 12px"><button class="btn-dark" onclick="verPesoSalva()" style="background:#0a7a30">⚖️ VER CUÁNTO PESA MI SALVA</button></div>
 <div id="peso-salva" style="background:#fff;color:#000;text-align:center;padding:10px;margin:8px 12px;border-radius:10px;font-weight:700">Todavía no se ha calculado</div>
 <div class="card"><button class="btn-dark" onclick="generarCatalogoPDF()">📄 GENERAR CATÁLOGO PDF</button><p class="small">💱 Toque hoy: <b id="toque-hoy">...</b></p></div>
 <div id="form-producto" class="card hidden"><h3>Agregar Producto - Solo Admin</h3><input id="p-nombre" placeholder="Nombre"><input id="p-car" placeholder="Característica"><input id="p-precio" placeholder="Precio USD" inputmode="numeric"><select id="p-almacen"><option value="Almacén 1">Almacén 1 - Toque + 5</option><option value="Almacén 2">Almacén 2 - Toque + 10</option></select><select id="p-tamano"><option value="PEQUENO">Equipo PEQUEÑO - Comisión $1,200</option><option value="GRANDE">Equipo GRANDE - Comisión $2,500</option></select><p><b>Foto:</b></p><button type="button" class="btn-dark" onclick="document.getElementById('p-foto-file').click()">📷 AÑADIR FOTO</button><input type="file" id="p-foto-file" accept="image/*" style="display:none" onchange="subirFotoProducto(this)"><img id="preview-foto" style="width:100%;max-height:200px;object-fit:cover;border-radius:10px;margin-top:8px;display:none"><input id="p-foto" placeholder="O pega un link" style="margin-top:8px"><button class="btn-yellow" onclick="guardarProducto()">GUARDAR</button></div>
