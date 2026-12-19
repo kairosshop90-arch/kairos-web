@@ -9,7 +9,7 @@ header{background:#111;color:#fff;padding:14px 16px;display:flex;justify-content
 header b{font-size:20px;letter-spacing:2px} header b span{color:#f5c518}
 button{border:0;border-radius:10px;padding:12px 14px;font-weight:700;cursor:pointer}
 .btn-yellow{background:#f5c518;color:#000;width:100%} .btn-dark{background:#222;color:#fff;width:100%;border:1px solid #444}
-.btn-green{background:#1a9c4a;color:#fff} .btn-red{background:#d33;color:#fff} .btn-gray{background:#ddd;color:#333}
+.btn-gray{background:#ddd;color:#333}
 input,select,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0;font-size:15px;background:#fff;color:#000}
 .card{background:#fff;color:#000;border-radius:14px;padding:14px;margin:12px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -55,10 +55,10 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radiu
 </div>
 <div id="sec-catalogo">
 <div style="display:flex;gap:8px;padding:0 12px"><button id="btn-agregar-prod" class="btn-yellow" style="flex:1" onclick="mostrarFormProducto()">+ Agregar Producto</button><button class="btn-gray" style="width:auto" onclick="cargarProductos()">🔄</button></div>
-<div style="padding:8px 12px"><button class="btn-dark" onclick="descargarSalvaAutomatica()">⬇️ DESCARGAR SALVA AHORA</button></div>
+<div style="padding:8px 12px"><button class="btn-dark" onclick="descargarSalvaAutomatica()">⬇️ DESCARGAR SALVA AHORA - Achica sola las fotos viejas</button></div>
 <div style="padding:0 12px"><button class="btn-dark" onclick="verPesoSalva()" style="background:#0a7a30">⚖️ VER CUÁNTO PESA MI SALVA</button></div>
 <div id="peso-salva" style="background:#fff;color:#000;text-align:center;padding:10px;margin:8px 12px;border-radius:10px;font-weight:700">Todavía no se ha calculado</div>
-<div class="card"><button class="btn-dark" onclick="generarCatalogoPDF()">📄 GENERAR CATÁLOGO PDF</button><p class="small">💱 Toque hoy: <b id="toque-hoy">...</b></p></div>
+<div class="card"><button class="btn-dark" onclick="generarCatalogoPDF()">📄 GENERAR CATÁLOGO PDF - Ya sale chiquito, no 67 MB</button><p class="small">💱 Toque hoy: <b id="toque-hoy">...</b></p></div>
 <div id="form-producto" class="card hidden"><h3>Agregar Producto - Solo Admin</h3><input id="p-nombre" placeholder="Nombre"><input id="p-car" placeholder="Característica"><input id="p-precio" placeholder="Precio USD" inputmode="numeric"><select id="p-almacen"><option value="Almacén 1">Almacén 1 - Toque + 5</option><option value="Almacén 2">Almacén 2 - Toque + 10</option></select><select id="p-tamano"><option value="PEQUENO">Equipo PEQUEÑO - Comisión $1,200</option><option value="GRANDE">Equipo GRANDE - Comisión $2,500</option></select><p><b>Foto:</b></p><button type="button" class="btn-dark" onclick="document.getElementById('p-foto-file').click()">📷 AÑADIR FOTO - Se achica sola a 30KB</button><input type="file" id="p-foto-file" accept="image/*" style="display:none" onchange="subirFotoProducto(this)"><img id="preview-foto" style="width:100%;max-height:200px;object-fit:cover;border-radius:10px;margin-top:8px;display:none"><input id="p-foto" placeholder="O pega un link" style="margin-top:8px"><button class="btn-yellow" onclick="guardarProducto()">GUARDAR</button></div>
 <div id="lista-productos"></div>
 </div>
@@ -74,7 +74,6 @@ input,select,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radiu
 const API="https://kairos.kairosshop90.workers.dev";
 let usuario=null, carrito={}, toque=970, productosCache=[], siguientePedido=259, fotoSubida="";
 
-// POST CON FRENO DE 60 SEGUNDOS - PARA INTERNET LENTO DE 14 KB/s
 async function post(d){
   try{
     let c=new AbortController(); setTimeout(()=>c.abort(),60000);
@@ -105,26 +104,56 @@ function salir(){localStorage.removeItem('kairos_user');location.reload();}
 function ir(s){['catalogo','vales','usuarios','config','comisiones','estado-vale'].forEach(x=>document.getElementById('sec-'+x).classList.toggle('hidden',x!==s));if(s==='vales'){generarNumeroPedido();actualizarResumen();}if(s==='catalogo')cargarProductos();}
 function mostrarFormProducto(){document.getElementById('form-producto').classList.toggle('hidden');}
 
-// === INDEXEDDB ===
+// === ACHICADOR - 200KB WEBP -> 30KB JPG, SOLO, SIN BORRAR NADA ===
+async function achicarFoto(dataUrl){
+  if(!dataUrl || !dataUrl.startsWith('data:')) return dataUrl;
+  // Si ya es chiquita, no la toca
+  if(dataUrl.length < 50000) return dataUrl;
+  return new Promise(res => {
+    let img = new Image();
+    img.onload = () => {
+      try{
+        let c = document.createElement('canvas');
+        let max = 500;
+        let w = img.width, h = img.height;
+        if(w > h && w > max){ h = h * max / w; w = max; }
+        else if(h >= w && h > max){ w = w * max / h; h = max; }
+        c.width = w; c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        res(c.toDataURL('image/jpeg', 0.6));
+      }catch(e){ res(dataUrl); }
+    };
+    img.onerror = () => res(dataUrl);
+    img.src = dataUrl;
+  });
+}
+
+// === INDEXEDDB - AGUANTA 50-200 FOTOS ===
 function abrirDB(cb){ let req=indexedDB.open('kairos_db',1); req.onupgradeneeded=e=>{ try{e.target.result.createObjectStore('salva');}catch(err){} }; req.onsuccess=e=>cb(e.target.result); req.onerror=()=>cb(null); }
 function guardarSalvaIndexedDB(salva){
   abrirDB((db)=>{ if(!db) return; try{ let tx=db.transaction('salva','readwrite'); tx.objectStore('salva').put(salva,'ultima'); tx.oncomplete=()=>{ document.getElementById('estado-salva').innerText="✅ Base de datos descargada - "+salva.productos.length+" productos - "+salva.fecha; }; }catch(e){} });
 }
 function leerSalvaIndexedDB(cb){
-  // PRIMERO: BUSCAR SALVA VIEJA EN LOCALSTORAGE SI NO HAY EN INDEXEDDB
   let vieja=localStorage.getItem('kairos_salva');
   if(vieja){ try{ let s=JSON.parse(vieja); cb(s); return; }catch(e){} }
   abrirDB((db)=>{ if(!db) return cb(null); try{ let tx=db.transaction('salva','readonly'); let req=tx.objectStore('salva').get('ultima'); req.onsuccess=()=>cb(req.result||null); req.onerror=()=>cb(null); }catch(e){ cb(null); } });
 }
 
-// === SALVA AUTOMATICA ===
+// === SALVA AUTOMATICA - ACHICA LAS VIEJAS SOLA ===
 async function descargarSalvaAutomatica(){
-  document.getElementById('estado-salva').innerText="⏳ Descargando base de datos... 50 productos, espera 1-2 min si internet lento";
+  document.getElementById('estado-salva').innerText="⏳ Descargando y achicando fotos viejas... espera, no cierres";
   let res=await post({accion:"listar_productos"});
   if(res.productos){
+    // AQUÍ ACHICA TODAS LAS VIEJAS SIN QUE TÚ HAGAS NADA
+    for(let i=0;i<res.productos.length;i++){
+      document.getElementById('estado-salva').innerText="⏳ Achicando foto "+(i+1)+" de "+res.productos.length+"...";
+      res.productos[i].foto = await achicarFoto(res.productos[i].foto);
+    }
     let ahora=new Date().toLocaleString();
     let salva={fecha:ahora,toque:toque,productos:res.productos};
     guardarSalvaIndexedDB(salva);
+    productosCache=res.productos;
+    mostrarProductosDesdeCache();
     return;
   }
   leerSalvaIndexedDB((salva)=>{ if(salva) document.getElementById('estado-salva').innerText="📂 Mostrando SALVA del "+salva.fecha+" - "+salva.productos.length+" productos (sin internet)"; else document.getElementById('estado-salva').innerText="❌ No hay salva todavía, conéctate para descargar"; });
@@ -142,8 +171,6 @@ function verSalva(){
 function verSalvaSinAlerta(){
   leerSalvaIndexedDB((salva)=>{ if(!salva) return; toque=salva.toque; productosCache=salva.productos; document.getElementById('toque-hoy').innerText=toque+" CUP (SALVA "+salva.fecha+")"; mostrarProductosDesdeCache(); });
 }
-
-// === BOTON PESO DE LA SALVA ===
 function verPesoSalva(){
   document.getElementById('peso-salva').innerText="⏳ Calculando...";
   leerSalvaIndexedDB((salva)=>{
@@ -158,7 +185,6 @@ function verPesoSalva(){
     alert("⚖️ TU SALVA PESA:\n\n"+cant+" productos\n"+mb+" MB total\n"+promedio+" KB por foto\nFecha: "+salva.fecha);
   });
 }
-
 function mostrarProductosDesdeCache(){
   let html="";
   if(!productosCache.length) html="<div class='card center'>No hay productos guardados.</div>";
@@ -193,7 +219,11 @@ function getValesLocales(){return JSON.parse(localStorage.getItem('kairos_vales_
 function setValesLocales(v){localStorage.setItem('kairos_vales_local',JSON.stringify(v));}
 async function crearVale(){ let cliente=document.getElementById('v-cliente').value.trim(),producto=document.getElementById('v-producto').value.trim(); if(!cliente||!producto){alert("Pon nombre y productos");return;} let codigo="K-"+siguientePedido; let fecha=new Date().toISOString().slice(0,10); let valeObj={codigo,gestor:usuario.nombre,producto,precio:document.getElementById('v-precio').value,cliente,estado:"PENDIENTE",fecha}; if(navigator.onLine){await post({accion:"crear_vale",gestor:usuario.nombre,producto,precio:valeObj.precio,cliente,nota:"Pedido: "+codigo});} let locales=getValesLocales(); locales.push(valeObj); setValesLocales(locales); alert("✅ VALE ENVIADO: "+codigo); vaciarCarrito(); cargarEstadoVale(); ir('estado-vale'); }
 function cargarEstadoVale(){let locales=getValesLocales();let mis=usuario.rol==="ADMINISTRADOR"?locales:locales.filter(v=>v.gestor===usuario.nombre);document.getElementById('lista-estado-vale').innerHTML=mis.length?mis.slice().reverse().map(v=>`<div class="card"><b>${v.codigo}</b> - ${v.estado}<br>${v.cliente}<br>${v.producto}</div>`).join(''):"<div class='card center'>Todavía no tienes vales.</div>";}
-function generarCatalogoPDF(){let w=window.open('','_blank');let items=productosCache.map(p=>`<div style="display:flex;gap:12px;border:1px solid #ddd;padding:10px;margin:8px 0"><img src="${p.foto||''}" style="width:80px;height:80px;object-fit:cover"><div><b>${p.nombre}</b><br>${p.caracteristica||''}<br><b>$${p.precio} USD</b></div></div>`).join('');w.document.write(`<html><body><h1>KAIROS SHOP - CATÁLOGO</h1><p>Toque: ${toque}</p>${items}<button onclick="window.print()">Imprimir</button></body></html>`);w.document.close();}
+async function generarCatalogoPDF(){
+  let listaChiquita=[];
+  for(let p of productosCache){ let f=await achicarFoto(p.foto); listaChiquita.push({...p,fotoChiquita:f}); }
+  let w=window.open('','_blank');let items=listaChiquita.map(p=>`<div style="display:flex;gap:12px;border:1px solid #ddd;padding:10px;margin:8px 0"><img src="${p.fotoChiquita||''}" style="width:80px;height:80px;object-fit:cover"><div><b>${p.nombre}</b><br>${p.caracteristica||''}<br><b>$${p.precio} USD</b></div></div>`).join('');w.document.write(`<html><body><h1>KAIROS SHOP - CATÁLOGO</h1><p>Toque: ${toque}</p>${items}<button onclick="window.print()">Imprimir</button></body></html>`);w.document.close();
+}
 async function guardarMoneda(){let valor=document.getElementById('cfg-moneda').value.trim();await post({accion:"guardar_moneda",valor});toque=parseFloat(valor);alert("Guardado: "+valor);cargarProductos();}
 let guardado=localStorage.getItem('kairos_user');
 if(guardado){try{usuario=JSON.parse(guardado);entrarPanel();}catch(e){}}
