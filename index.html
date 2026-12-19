@@ -233,8 +233,7 @@ function generarCodigoSMS(){
 function cerrarModalSMS(){ document.getElementById('modal-sms').classList.add('hidden'); }
 function copiarCodigoSMS(){ if(navigator.clipboard) navigator.clipboard.writeText(codigoSMSActual).then(()=>alert("✅ Código copiado.")); else { let t=document.createElement('textarea'); t.value=codigoSMSActual; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); alert("✅ Código copiado."); } }
 function enviarSMSDirecto(){ let url="sms:+53"+ADMIN_TEL+"?body="+encodeURIComponent(codigoSMSActual); window.location.href=url; setTimeout(()=>{ window.location.href="sms:"+ADMIN_TEL+"?body="+encodeURIComponent(codigoSMSActual); },500); }
-// === ARREGLO WHATSAPP: ANTES SE IBA DE LA PÁGINA ANTES DE GUARDAR EN EL WORKER ===
-async function enviarPorWhatsApp(){
+function enviarPorWhatsApp(){
   let cliente=document.getElementById('v-cliente').value.trim(), dir=document.getElementById('v-direccion').value.trim(), pago=document.getElementById('v-pago').value, nota=document.getElementById('v-nota').value.trim();
   let sel=productosCache.filter(p=>carrito[p.fila]); if(!sel.length){alert("Carrito vacío");return;}
   let men=calcularMensajeria();
@@ -243,11 +242,9 @@ async function enviarPorWhatsApp(){
   let locales=getValesLocales();
   if(!locales.some(v=>v.codigo===codigo)){ locales.push(valeObj); setValesLocales(locales); }
   guardarEnListadoMensajeria("WHATSAPP "+codigo, codigo+" - Cliente: "+cliente+" - $"+document.getElementById('v-precio').value+" "+pago+" - Mensajería $"+men.final+" - Dir: "+dir+" - ENVIADO POR WHATSAPP");
-  // 1. PRIMERO ESPERA A QUE EL WORKER LO GUARDE - ANTES NO ESPERABA Y SE CANCELABA
-  if(navigator.onLine){ await post({accion:"crear_vale",gestor:usuario.nombre,producto:valeObj.producto,precio:valeObj.precio,cliente,nota:"Pedido: "+codigo+" Pago:"+pago+" Dir:"+dir+" Mensajería:"+men.final}); }
   let txt="🧾 *PEDIDO KAIROS "+codigo+"*\nGestor: "+usuario.nombre+"\nCliente: "+cliente+"\nTel: "+document.getElementById('v-numero').value+"\nEntrega: "+document.getElementById('v-tipo-entrega').value+" - Zona: "+(zonaSeleccionada?zonaSeleccionada.n:"Local")+"\nDir: "+dir+"\nProductos:\n"+sel.map(p=>"• "+p.nombre+" x"+carrito[p.fila]+" - $"+p.precio).join("\n")+"\nTotal producto: $"+document.getElementById('v-precio').value+"\nMensajería: $"+men.final+" CUP ("+men.detalle+")\nPago: "+pago+"\nNota: "+nota;
-  // 2. DESPUÉS ABRE WHATSAPP EN VENTANA NUEVA, SIN SALIRSE DE LA PÁGINA
   window.open("https://wa.me/53"+ADMIN_TEL+"?text="+encodeURIComponent(txt),"_blank");
+  if(navigator.onLine){ post({accion:"crear_vale",gestor:usuario.nombre,producto:valeObj.producto,precio:valeObj.precio,cliente,nota:"Pedido: "+codigo+" Pago:"+pago+" Dir:"+dir+" Mensajería:"+men.final}); }
   vaciarCarrito(); cargarEstadoVale(); ir('estado-vale');
 }
 function enviarPorWhatsAppConCodigo(){ window.open("https://wa.me/53"+ADMIN_TEL+"?text="+encodeURIComponent("PEDIDO KAIROS CODIFICADO:\n"+codigoSMSActual),"_blank"); }
