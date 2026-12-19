@@ -124,6 +124,11 @@ function guardarSalvaIndexedDB(salva){
   });
 }
 function leerSalvaIndexedDB(cb){
+  // Si no hay en IndexedDB, buscar la vieja en localStorage
+let vieja = localStorage.getItem('kairos_salva');
+if(vieja){
+  try{ let s = JSON.parse(vieja); cb(s); return; }catch(e){}
+}
   abrirDB((db)=>{
     if(!db) return cb(null);
     try{
