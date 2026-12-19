@@ -89,8 +89,8 @@ input[type="checkbox"]{width:20px;height:20px;margin:0;accent-color:#f5c518}
 <div id="resumen-mensajeria" style="background:#fff3cd;padding:12px;border-radius:10px;margin-top:8px;font-weight:700">Mensajería: $0</div>
 <h4>¿Cómo paga? - Solo 1 precio</h4><select id="v-pago"><option value="USD-E">USD en efectivo</option><option value="CUP-E">CUP en efectivo</option><option value="CUP-T">Transferencia CUP</option><option value="MLC-T">Transferencia MLC</option><option value="ZELLE">Zelle</option><option value="MIX">Mitad y Mitad</option></select><h4>Nota - Ej: Vuelto, llevar después 2PM</h4><textarea id="v-nota" rows="2"></textarea><input id="v-precio" type="hidden"><input id="v-precio-mensajeria" type="hidden" value="0"><button class="btn-yellow" onclick="crearVale()">✅ ENVIAR VALE AL ADMINISTRADOR</button><button class="btn-green" onclick="enviarPorWhatsApp()">💬 ENVIAR POR WHATSAPP - Si tienes internet</button><button class="btn-blue" onclick="generarCodigoSMS()">📩 CODIFICAR PARA ENVIAR POR SMS - Si NO tienes internet</button><button class="btn-gray" onclick="vaciarCarrito()">Vaciar carrito</button></div></div>
 
-<div id="sec-estado-vale" class="hidden"><div class="card"><h3>📋 Estado del Vale</h3><p class="small">Marca con el cuadrito los vales que quieras borrar. Solo Admin puede borrar.</p><button class="btn-dark" onclick="cargarEstadoVale()">🔄 Actualizar estados</button><button class="btn-dark" onclick="marcarTodosVales()" style="margin-top:8px">☑️ MARCAR TODOS</button><button class="btn-red" onclick="borrarValesMarcados()" style="margin-top:8px">🗑️ BORRAR MARCADOS</button><button class="btn-red" onclick="borrarValesPagados()" style="margin-top:8px">🗑️ BORRAR TODOS LOS QUE YA PAGUÉ (PAGADOS)</button></div><div id="lista-estado-vale"></div></div>
-<div id="sec-comisiones" class="hidden"><div class="card"><h3 id="titulo-comisiones">💰 Comisiones</h3><p><b id="total-comisiones">Total: $0 CUP</b></p><p class="small">Solo se suma cuando el Admin te pone PAGADO. Si está en PENDIENTE o APROBADO todavía no se suma.</p><button class="btn-dark" onclick="cargarComisiones()">🔄 Actualizar comisiones</button></div><div id="lista-comisiones"></div></div>
+<div id="sec-estado-vale" class="hidden"><div class="card"><h3>📋 Estado del Vale</h3><p class="small">Marca con el cuadrito los vales que quieras borrar. Cuando los borras ya no vuelven.</p><button class="btn-dark" onclick="cargarEstadoVale()">🔄 Actualizar estados</button><button class="btn-dark" onclick="marcarTodosVales()" style="margin-top:8px">☑️ MARCAR TODOS</button><button class="btn-red" onclick="borrarValesMarcados()" style="margin-top:8px">🗑️ BORRAR MARCADOS</button><button class="btn-red" onclick="borrarValesPagados()" style="margin-top:8px">🗑️ BORRAR TODOS LOS QUE YA PAGUÉ (PAGADOS)</button></div><div id="lista-estado-vale"></div></div>
+<div id="sec-comisiones" class="hidden"><div class="card"><h3 id="titulo-comisiones">💰 Comisiones</h3><p><b id="total-comisiones">Total: $0 CUP</b></p><p class="small">Solo se suma cuando el Admin te pone PAGADO.</p><button class="btn-dark" onclick="cargarComisiones()">🔄 Actualizar comisiones</button></div><div id="lista-comisiones"></div></div>
 <div id="sec-usuarios" class="hidden"><div class="card"><b>Usuarios - Solo Admin</b><button class="btn-yellow" onclick="cargarUsuarios()">🔄 Actualizar</button></div><div id="lista-usuarios"></div></div>
 <div id="sec-config" class="hidden"><div class="card"><h3>💱 Toque Hoy - Solo Admin</h3><input id="cfg-moneda" placeholder="Ej: 970" inputmode="numeric"><button class="btn-yellow" onclick="guardarMoneda()">GUARDAR TOQUE</button></div></div>
 
@@ -204,8 +204,10 @@ async function irAlVale(){let sel=productosCache.filter(p=>carrito[p.fila]);if(!
 function subirFotoProducto(input){ if(bloquearSiNoAdmin()) return; let file=input.files[0]; if(!file) return; let reader=new FileReader(); reader.onload=function(e){ let img=new Image(); img.onload=function(){ let canvas=document.createElement('canvas'); let max=500; let w=img.width,h=img.height; if(w>h&&w>max){h=h*max/w;w=max;} else if(h>=w&&h>max){w=w*max/h;h=max;} canvas.width=w; canvas.height=h; canvas.getContext('2d').drawImage(img,0,0,w,h); fotoSubida=canvas.toDataURL('image/jpeg',0.6); document.getElementById('p-foto').value="Foto subida (achicada)"; let prev=document.getElementById('preview-foto'); prev.src=fotoSubida; prev.style.display="block"; }; img.src=e.target.result; }; reader.readAsDataURL(file); }
 async function guardarProducto(){ if(bloquearSiNoAdmin()) return; let nombre=document.getElementById('p-nombre').value.trim(),caracteristica=document.getElementById('p-car').value.trim(),precio=document.getElementById('p-precio').value.trim(),almacen=document.getElementById('p-almacen').value,tamano=document.getElementById('p-tamano').value,foto=fotoSubida||document.getElementById('p-foto').value.trim();if(foto==="Foto subida (achicada)"&&!fotoSubida)foto="";if(!nombre||!precio){alert("Pon nombre y precio");return;}let res=await post({accion:"agregar_producto",nombre,caracteristica,precio,almacen,foto,tamano});if(res.ok){alert("Guardado");document.getElementById('form-producto').classList.add('hidden');fotoSubida="";document.getElementById('preview-foto').style.display="none";document.getElementById('p-foto').value="";cargarProductos();descargarSalvaAutomatica();}}
 async function cargarUsuarios(){ if(bloquearSiNoAdmin()) return; let res=await post({accion:"listar_usuarios"});let lista=res.usuarios||[];document.getElementById('lista-usuarios').innerHTML=lista.map(u=>`<div class="card"><b>${u.nombre}</b><br><span class="small">${u.telefono} • ${u.rol} • ${u.estado}</span></div>`).join('')||"<div class='card center'>Nadie.</div>";}
-function getValesLocales(){return JSON.parse(localStorage.getItem('kairos_vales_local')||'[]');}
-function setValesLocales(v){localStorage.setItem('kairos_vales_local',JSON.stringify(v));}
+function getValesLocales(){return JSON.parse(localStorage.getItem('kairos_vales_local')||'[]').filter(v=>!getBorrados().includes(v.codigo));}
+function setValesLocales(v){let borrados=getBorrados(); let limpios=v.filter(x=>!borrados.includes(x.codigo)); localStorage.setItem('kairos_vales_local',JSON.stringify(limpios));}
+function getBorrados(){return JSON.parse(localStorage.getItem('kairos_vales_borrados')||'[]');}
+function agregarABorrados(codigos){let b=getBorrados(); codigos.forEach(c=>{ if(!b.includes(c)) b.push(c); }); localStorage.setItem('kairos_vales_borrados',JSON.stringify(b));}
 function getComisionesLocales(){return JSON.parse(localStorage.getItem('kairos_comisiones')||'[]');}
 function setComisionesLocales(v){localStorage.setItem('kairos_comisiones',JSON.stringify(v));}
 function construirCodigoSMS(){
@@ -278,44 +280,38 @@ function decodificarSMS(yaGuardado){
 }
 function crearValeDesdeCodigo(){ let d=window._ultimoDecodificado; if(!d) return; let locales=getValesLocales(); locales.push({codigo:d.pedido,gestor:d.gestor,producto:d.prodsHTML+"<br>Mensajería: $"+d.menPrecio+" - "+d.zonaNombre,precio:d.precio,cliente:d.clienteIni+" - "+d.tel+" - "+d.dirRaw,estado:d.estadoTexto,fecha:new Date().toISOString().slice(0,10),comision:1200}); setValesLocales(locales); alert("✅ Vale creado: "+d.pedido); cargarEstadoVale(); ir('estado-vale'); }
 async function crearVale(){ let cliente=document.getElementById('v-cliente').value.trim(),producto=document.getElementById('v-producto').value.trim(); if(!cliente||!producto){alert("Pon nombre y productos");return;} let tipo=document.getElementById('v-tipo-entrega').value; if(tipo==="MENSAJERIA" && !zonaSeleccionada){alert("Marca la zona de mensajería primero");return;} let codigo="K-"+siguientePedido; let fecha=new Date().toISOString().slice(0,10); let men=calcularMensajeria(); let comision=calcularComisionVale(); let valeObj={codigo,gestor:usuario.nombre,producto:producto+" | Entrega: "+tipo+" - "+(zonaSeleccionada?zonaSeleccionada.n:"Local")+" - Mensajería $"+men.final,precio:document.getElementById('v-precio').value,cliente,estado:"PENDIENTE",fecha,comision}; if(navigator.onLine){await post({accion:"crear_vale",gestor:usuario.nombre,producto:valeObj.producto,precio:valeObj.precio,cliente,nota:"Pedido: "+codigo+" Pago:"+document.getElementById('v-pago').value+" Dir:"+document.getElementById('v-direccion').value+" Mensajería:"+men.final+" Comisión:"+comision});} let locales=getValesLocales(); locales.push(valeObj); setValesLocales(locales); guardarEnListadoMensajeria("VALE "+codigo, codigo+" - Cliente: "+cliente+" - $"+valeObj.precio+" "+document.getElementById('v-pago').value+" - Mensajería $"+men.final+" - Zona: "+(zonaSeleccionada?zonaSeleccionada.n:"Local")+" - Dir: "+document.getElementById('v-direccion').value+" - "+(navigator.onLine?"CON INTERNET":"SIN INTERNET")); alert("✅ VALE ENVIADO: "+codigo+" - Mensajería $"+men.final+" - Tu comisión será $"+comision+" cuando te lo paguen"); vaciarCarrito(); cargarEstadoVale(); ir('estado-vale'); }
-// === COMISIONES: SE CALCULAN DE LOS VALES EN PAGADO, EN CADA TELÉFONO ===
 async function cargarComisiones(){
-  // Primero baja los vales del Worker para que el gestor tenga los PAGADOS aunque no los tenía
   if(navigator.onLine){
     try{
       let res=await post({accion:"listar_vales"});
       if(res.vales && res.vales.length){
         let locales=getValesLocales();
+        let borrados=getBorrados();
         res.vales.forEach(vw=>{
           let codigo=vw.codigo||vw.pedido||("K-"+vw.fila);
+          if(borrados.includes(codigo)) return;
           let idx=locales.findIndex(l=>l.codigo===codigo);
-          if(idx>=0){
-            if(vw.estado) locales[idx].estado=vw.estado;
-            if(vw.comision) locales[idx].comision=vw.comision;
-          } else {
-            locales.push({codigo,gestor:vw.gestor||"",producto:vw.producto||"",precio:vw.precio||"",cliente:vw.cliente||"",estado:vw.estado||"PENDIENTE",fecha:vw.fecha||"",comision:vw.comision||1200});
-          }
+          if(idx>=0){ if(vw.estado) locales[idx].estado=vw.estado; if(vw.comision) locales[idx].comision=vw.comision; }
+          else locales.push({codigo,gestor:vw.gestor||"",producto:vw.producto||"",precio:vw.precio||"",cliente:vw.cliente||"",estado:vw.estado||"PENDIENTE",fecha:vw.fecha||"",comision:vw.comision||1200});
         });
         setValesLocales(locales);
       }
     }catch(e){}
   }
-  // Ahora la comisión sale de los vales en PAGADO, no de otra lista que solo está en tu teléfono
   let vales=getValesLocales();
   let pagados=vales.filter(v=>v.estado==="PAGADO");
   let mis=esAdmin()?pagados:pagados.filter(v=>v.gestor===usuario.nombre);
-  // Para vales viejos que no tienen comisión guardada, 1200 por defecto
   mis.forEach(v=>{ if(!v.comision) v.comision=1200; });
   let total=mis.reduce((s,v)=>s+(parseInt(v.comision)||1200),0);
   document.getElementById('total-comisiones').innerText="Total: $"+total+" CUP";
   if(!mis.length){ document.getElementById('lista-comisiones').innerHTML="<div class='card center'>Todavía no tienes comisiones. Cuando el Admin te ponga PAGADO, aquí te aparece.</div>"; return; }
   document.getElementById('lista-comisiones').innerHTML=mis.slice().reverse().map(v=>`<div class="card"><b>${v.codigo}</b> - ${v.gestor}<br>✅ Usted ha ganado por esta venta <b>$${v.comision||1200} CUP</b><br><span class="small">${v.fecha||""} - ${v.cliente||""}</span></div>`).join('');
 }
-// === BORRAR VALES: MARCAR + BORRAR - SOLO ADMIN ===
 function marcarTodosVales(){ document.querySelectorAll('.chk-vale').forEach(c=>c.checked=true); }
 function borrarVale(codigo){
   if(!esAdmin()) return;
-  if(!confirm("¿Borrar el vale "+codigo+"?")) return;
+  if(!confirm("¿Borrar el vale "+codigo+"? Ya no va a volver.")) return;
+  agregarABorrados([codigo]);
   setValesLocales(getValesLocales().filter(v=>v.codigo!==codigo));
   if(navigator.onLine){ post({accion:"borrar_vale", codigo}); }
   cargarEstadoVale();
@@ -324,10 +320,11 @@ function borrarValesMarcados(){
   if(!esAdmin()) return;
   let marcados=[...document.querySelectorAll('.chk-vale:checked')].map(c=>c.value);
   if(!marcados.length){ alert("Marca primero con el cuadrito los vales que quieres borrar."); return; }
-  if(!confirm("¿Borrar los "+marcados.length+" vales marcados?")) return;
+  if(!confirm("¿Borrar los "+marcados.length+" vales marcados? Ya no van a volver.")) return;
+  agregarABorrados(marcados);
   setValesLocales(getValesLocales().filter(v=>!marcados.includes(v.codigo)));
   marcados.forEach(codigo=>{ if(navigator.onLine) post({accion:"borrar_vale", codigo}); });
-  alert("✅ Se borraron "+marcados.length+" vales.");
+  alert("✅ Se borraron "+marcados.length+" vales y ya no van a volver.");
   cargarEstadoVale();
 }
 function borrarValesPagados(){
@@ -335,10 +332,12 @@ function borrarValesPagados(){
   let locales=getValesLocales();
   let pagados=locales.filter(v=>v.estado==="PAGADO");
   if(!pagados.length){ alert("No tienes vales en PAGADO para borrar."); return; }
-  if(!confirm("¿Borrar los "+pagados.length+" vales que ya pagaste? Las comisiones quedan guardadas porque salen de los vales, pero si los borras ya no salen en Comisiones. Si quieres que el gestor siga viendo su comisión, usa BORRAR MARCADOS solo para los que ya le pagaste y él ya vio.")) return;
+  if(!confirm("¿Borrar los "+pagados.length+" vales que ya pagaste? Ya no van a volver.")) return;
+  let codigos=pagados.map(v=>v.codigo);
+  agregarABorrados(codigos);
   setValesLocales(locales.filter(v=>v.estado!=="PAGADO"));
-  pagados.forEach(v=>{ if(navigator.onLine) post({accion:"borrar_vale", codigo:v.codigo}); });
-  alert("✅ Se borraron "+pagados.length+" vales PAGADOS.");
+  codigos.forEach(codigo=>{ if(navigator.onLine) post({accion:"borrar_vale", codigo}); });
+  alert("✅ Se borraron "+pagados.length+" vales PAGADOS y ya no van a volver.");
   cargarEstadoVale();
 }
 async function cargarEstadoVale(){
@@ -347,8 +346,10 @@ async function cargarEstadoVale(){
       let res=await post({accion:"listar_vales"});
       if(res.vales && res.vales.length){
         let locales=getValesLocales();
+        let borrados=getBorrados();
         res.vales.forEach(vw=>{
           let codigo=vw.codigo||vw.pedido||("K-"+vw.fila);
+          if(borrados.includes(codigo)) return;
           let idx=locales.findIndex(l=>l.codigo===codigo);
           if(idx>=0){
             if(vw.estado && locales[idx].estado==="PENDIENTE") locales[idx].estado=vw.estado;
