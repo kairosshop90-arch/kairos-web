@@ -56,7 +56,15 @@ body.on #form-kairos{opacity:1;transform:none;pointer-events:auto}
 </div>
 <div id="pantalla-panel" class="hidden">
 <header><b>KAI<span>ROS</span></b><span id="header-user" style="font-size:12px"></span><button onclick="salir()" style="background:#f5c518;color:#000;padding:8px 12px;width:auto">Salir</button></header>
-//para el boton de guardar salva
+//para el boto de guardar
+  <div id="estado-salva" style="background:#e8ffe8;color:#0a7a30;text-align:center;padding:8px;font-size:13px;font-weight:700">⏳ Cargando salva...</div>
+  
+  
+  
+  
+  
+  
+  //para el boton de guardar salva
   <div id="barra-offline" class="hidden" style="background:#ff3b30;color:#fff;text-align:center;padding:8px;font-weight:700">📴 ESTÁS OFFLINE - Mostrando catálogo guardado</div>
 <button onclick="verSalva()">📂 CARGAR SALVA PARA TRABAJAR OFFLINE</button>
   
@@ -191,6 +199,33 @@ function verSalva(){
   toque = salva.toque;
   // aquí muestra los productos
   cargarProductosDesdeSalva();
+}
+
+  //salva automatica
+
+
+  async function descargarSalvaAutomatica(){
+  document.getElementById('estado-salva').innerText = "⏳ Descargando base de datos...";
+  let res = await post({accion:"listar_productos"});
+  if(res.productos){
+    let ahora = new Date().toLocaleString();
+    localStorage.setItem('kairos_salva', JSON.stringify({
+      fecha: ahora,
+      toque: toque,
+      productos: res.productos
+    }));
+    document.getElementById('estado-salva').innerText = "✅ Base de datos descargada - " + res.productos.length + " productos - " + ahora;
+    alert("✅ Base de datos descargada: " + res.productos.length + " productos");
+  } else {
+    // No hay internet, muestra la última que había
+    let s = localStorage.getItem('kairos_salva');
+    if(s){
+      let salva = JSON.parse(s);
+      document.getElementById('estado-salva').innerText = "📂 Mostrando SALVA del " + salva.fecha + " - " + salva.productos.length + " productos";
+    } else {
+      document.getElementById('estado-salva').innerText = "❌ No hay salva todavía, conéctate para descargar";
+    }
+  }
 }
   </script>
 </body>
