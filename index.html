@@ -78,11 +78,18 @@ input[type="checkbox"]{width:20px;height:20px;margin:0;accent-color:#f5c518}
 </div>
 <div id="sec-catalogo">
 <div style="display:flex;gap:8px;padding:0 12px"><button id="btn-agregar-prod" class="btn-yellow" style="flex:1" onclick="mostrarFormProducto()">+ Agregar Producto</button><button class="btn-gray" style="width:auto" onclick="cargarProductos()">🔄</button></div>
+
+<!-- ARREGLADO: RECIBIR le sale a TODOS, ENVIAR/BORRAR solo Admin -->
 <div id="box-admin-salva" style="padding:8px 12px">
   <button class="btn-dark" onclick="descargarSalvaAutomatica()">⬇️ DESCARGAR SALVA AHORA</button>
-  <button class="btn-dark" onclick="guardarSalvaRapida()" style="background:#0a7a30;margin-top:6px">💾 GUARDAR LO QUE VEO COMO SALVA - RÁPIDO</button>
-  <button class="btn-dark" onclick="borrarSalvaAdmin()" style="background:#ff3b30;margin-top:6px">🗑️ BORRAR SALVA - SOLO ADMIN</button>
-</div><div id="box-admin-peso" style="padding:0 12px"><button class="btn-dark" onclick="verPesoSalva()" style="background:#0a7a30">⚖️ VER CUÁNTO PESA MI SALVA</button></div>
+  <button class="btn-dark" onclick="recibirSalvaDeAdmin()" style="background:#00a884;margin-top:6px">📥 RECIBIR SALVA DEL ADMIN - RÁPIDO</button>
+  <div id="box-solo-admin" style="display:none">
+    <button class="btn-dark" onclick="enviarSalvaAOtros()" style="background:#7b2ff7;margin-top:6px">📤 ENVIAR MI SALVA A LOS OTROS TELÉFONOS</button>
+    <button class="btn-dark" onclick="guardarSalvaRapida()" style="background:#0a7a30;margin-top:6px">💾 GUARDAR LO QUE VEO COMO SALVA - RÁPIDO</button>
+    <button class="btn-dark" onclick="borrarSalvaAdmin()" style="background:#ff3b30;margin-top:6px">🗑️ BORRAR SALVA - SOLO ADMIN</button>
+  </div>
+</div>
+<div id="box-admin-peso" style="padding:0 12px"><button class="btn-dark" onclick="verPesoSalva()" style="background:#0a7a30">⚖️ VER CUÁNTO PESA MI SALVA</button></div>
 <div id="peso-salva" style="background:#fff;color:#000;text-align:center;padding:10px;margin:8px 12px;border-radius:10px;font-weight:700">Todavía no se ha calculado</div>
 <div class="card"><button class="btn-dark" onclick="generarCatalogoPDF()">📄 GENERAR CATÁLOGO PDF</button><p class="small">💱 Toque hoy: <b id="toque-hoy">...</b></p></div>
 <div id="form-producto" class="card hidden"><h3>Agregar Producto - Solo Admin</h3><input id="p-nombre" placeholder="Nombre"><input id="p-car" placeholder="Característica"><input id="p-precio" placeholder="Precio USD" inputmode="numeric"><select id="p-almacen"><option value="Almacén 1">Almacén 1 - Toque + 5</option><option value="Almacén 2">Almacén 2 - Toque + 10</option></select><select id="p-tamano"><option value="PEQUENO">Equipo PEQUEÑO - Comisión $1,200</option><option value="GRANDE">Equipo GRANDE - Comisión $2,500</option></select><p><b>Foto:</b></p><button type="button" class="btn-dark" onclick="document.getElementById('p-foto-file').click()">📷 AÑADIR FOTO</button><input type="file" id="p-foto-file" accept="image/*" style="display:none" onchange="subirFotoProducto(this)"><img id="preview-foto" style="width:100%;max-height:200px;object-fit:cover;border-radius:10px;margin-top:8px;display:none"><input id="p-foto" placeholder="O pega un link" style="margin-top:8px"><button class="btn-yellow" onclick="guardarProducto()">GUARDAR</button></div>
@@ -117,21 +124,77 @@ function filtrarZonas(){ let q=(document.getElementById('v-buscar-zona').value||
 function seleccionarZona(idx){ zonaSeleccionada=ZONAS[idx]; document.getElementById('v-buscar-zona').value=zonaSeleccionada.n; document.getElementById('zona-seleccionada').innerText="✅ Marcaste: "+zonaSeleccionada.n+" - Base $"+zonaSeleccionada.p; actualizarResumen(); }
 function calcularMensajeria(){ if(document.getElementById('v-tipo-entrega').value==="LOCAL") return {base:0,final:0,detalle:"Recogida Local - $0"}; if(!zonaSeleccionada) return {base:0,final:0,detalle:"No has marcado zona todavía"}; let base=zonaSeleccionada.p; let sel=productosCache.filter(p=>carrito[p.fila]); let totalEquipos=Object.values(carrito).reduce((a,b)=>a+b,0); let hayGrande=sel.some(p=>p.tamano==="GRANDE"); let texto=sel.map(p=> (p.nombre+" "+(p.caracteristica||"")).toLowerCase()).join(" "); let esNevera=texto.includes("nevera") && (texto.includes("11")||texto.includes("16")); let esExhibidora=texto.includes("exhibidora"); let esFrioGrande=texto.includes("frío")||texto.includes("frio"); let final=base, detalle="Base "+zonaSeleccionada.n+" $"+base; let doble=false; if(hayGrande){ doble=true; detalle+=" + Equipo GRANDE = doble"; } if(totalEquipos>=3){ doble=true; detalle+=" + 3 o más equipos = doble"; } if(doble) final=base*2; if(esNevera){ final+=500; detalle+=" + Nevera 11/16 pies +500"; } if(esExhibidora){ final+=1000; detalle+=" + Exhibidora +1000"; } if(esFrioGrande && texto.includes("15")){ final+=800; detalle+=" + Frío 15 pies +800"; } return {base,final,detalle}; }
 function calcularComisionVale(){ let sel=productosCache.filter(p=>carrito[p.fila]); if(sel.some(p=>p.tamano==="GRANDE")) return 2500; return 1200; }
-async function post(d){ try{ let c=new AbortController(); setTimeout(()=>c.abort(),60000); let r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d),signal:c.signal}); return await r.json(); }catch(e){ return {}; } }
+async function post(d){ try{ let c=new AbortController(); setTimeout(()=>c.abort(),30000); let r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(d),signal:c.signal}); return await r.json(); }catch(e){ return {}; } }
 function mostrarRegistro(){document.getElementById('form-login').classList.add('hidden');document.getElementById('form-registro').classList.remove('hidden');}
 function mostrarLogin(){document.getElementById('form-registro').classList.add('hidden');document.getElementById('form-login').classList.remove('hidden');}
 async function hacerRegistro(){let nombre=document.getElementById('reg-nombre').value.trim(),telefono=document.getElementById('reg-tel').value.trim(),password=document.getElementById('reg-pass').value.trim();if(!nombre||!telefono||!password){document.getElementById('auth-msg').innerText="Llena todo";return;}let res=await post({accion:"registro",nombre,telefono,password,rol:"GESTOR"});if(res.ok){alert("Registro enviado.");mostrarLogin();}else document.getElementById('auth-msg').innerText=res.error||"Error";}
 function entrarAdminDirecto(){usuario={nombre:"ADMIN",telefono:"56947882",rol:"ADMINISTRADOR",estado:"APROBADO"};localStorage.setItem('kairos_user',JSON.stringify(usuario));taparReina();setTimeout(entrarPanel,600);}
 async function hacerLogin(){let telefono=document.getElementById('login-tel').value.trim(),password=document.getElementById('login-pass').value.trim();if(telefono==="56947882"&&password==="1234"){entrarAdminDirecto();return;}let res=await post({accion:"login",telefono,password});if(!res.ok){document.getElementById('auth-msg').innerText=res.error||"Error - Revisa internet";return;}usuario=res.usuario;localStorage.setItem('kairos_user',JSON.stringify(usuario));taparReina();setTimeout(entrarPanel,600);}
-function entrarPanel(){ document.getElementById('pantalla-auth').classList.add('hidden'); document.getElementById('pantalla-panel').classList.remove('hidden'); document.getElementById('saludo').innerText="Hola, "+usuario.nombre; document.getElementById('saludo-rol').innerText=usuario.rol+" • "+usuario.telefono; document.getElementById('header-user').innerText=usuario.rol; document.getElementById('btn-agregar-prod').classList.toggle('hidden',!esAdmin()); document.getElementById('tile-usuarios').classList.toggle('hidden',!esAdmin()); document.getElementById('tile-config').classList.toggle('hidden',!esAdmin()); document.getElementById('tile-decodificador').classList.toggle('hidden',!esAdmin()); document.getElementById('tile-mensajeria').classList.remove('hidden'); document.getElementById('box-decodificador').classList.toggle('hidden',!esAdmin()); document.getElementById('box-admin-salva').classList.toggle('hidden',!esAdmin()); document.getElementById('box-admin-peso').classList.toggle('hidden',!esAdmin()); document.getElementById('peso-salva').classList.toggle('hidden',!esAdmin()); document.getElementById('titulo-comisiones').innerText = esAdmin() ? "💰 Comisiones - Todos (Solo Admin)" : "💰 Mis Comisiones"; let dondeEstaba = localStorage.getItem('kairos_last') || 'catalogo'; ir(dondeEstaba); chequearOffline(); leerSalvaIndexedDB((salva)=>{ if(salva){ toque=salva.toque||970; productosCache=salva.productos||[]; document.getElementById('toque-hoy').innerText=toque+" CUP (SALVA "+salva.fecha+")"; document.getElementById('estado-salva').innerText="📂 Mostrando SALVA del "+salva.fecha+" - "+productosCache.length+" productos"; mostrarProductosDesdeCache(); } }); cargarListadoMensajeria(); filtrarZonas(); setTimeout(()=>{ cargarMoneda(); cargarProductos(); cargarEstadoVale(); if(esAdmin()) cargarUsuarios(); },800); }
+function entrarPanel(){ document.getElementById('pantalla-auth').classList.add('hidden'); document.getElementById('pantalla-panel').classList.remove('hidden'); document.getElementById('saludo').innerText="Hola, "+usuario.nombre; document.getElementById('saludo-rol').innerText=usuario.rol+" • "+usuario.telefono; document.getElementById('header-user').innerText=usuario.rol; document.getElementById('btn-agregar-prod').classList.toggle('hidden',!esAdmin()); document.getElementById('tile-usuarios').classList.toggle('hidden',!esAdmin()); document.getElementById('tile-config').classList.toggle('hidden',!esAdmin()); document.getElementById('tile-decodificador').classList.toggle('hidden',!esAdmin()); document.getElementById('tile-mensajeria').classList.remove('hidden'); document.getElementById('box-decodificador').classList.toggle('hidden',!esAdmin()); document.getElementById('box-admin-salva').classList.remove('hidden'); document.getElementById('box-solo-admin').style.display = esAdmin() ? 'block' : 'none'; document.getElementById('box-admin-peso').classList.toggle('hidden',!esAdmin()); document.getElementById('peso-salva').classList.toggle('hidden',!esAdmin()); document.getElementById('titulo-comisiones').innerText = esAdmin() ? "💰 Comisiones - Todos (Solo Admin)" : "💰 Mis Comisiones"; let dondeEstaba = localStorage.getItem('kairos_last') || 'catalogo'; ir(dondeEstaba); chequearOffline(); leerSalvaIndexedDB((salva)=>{ if(salva){ toque=salva.toque||970; productosCache=salva.productos||[]; document.getElementById('toque-hoy').innerText=toque+" CUP (SALVA "+salva.fecha+")"; document.getElementById('estado-salva').innerText="📂 Mostrando SALVA del "+salva.fecha+" - "+productosCache.length+" productos"; mostrarProductosDesdeCache(); } }); cargarListadoMensajeria(); filtrarZonas(); setTimeout(()=>{ cargarMoneda(); cargarProductos(); cargarEstadoVale(); if(esAdmin()) cargarUsuarios(); },800); }
 function salir(){localStorage.removeItem('kairos_user');localStorage.removeItem('kairos_last');location.reload();}
 function ir(s){ localStorage.setItem('kairos_last', s); if(!esAdmin() && (s==='usuarios' || s==='config')){ alert("⛔ Solo el Administrador puede ver eso"); return; } ['catalogo','vales','usuarios','config','comisiones','estado-vale','decodificador'].forEach(x=>document.getElementById('sec-'+x).classList.toggle('hidden',x!==s)); if(s==='vales'){generarNumeroPedido();actualizarResumen();} if(s==='catalogo')cargarProductos(); if(s==='decodificador') cargarListadoMensajeria(); if(s==='estado-vale') cargarEstadoVale(); if(s==='comisiones') cargarComisiones(); }
 function mostrarFormProducto(){ if(bloquearSiNoAdmin()) return; document.getElementById('form-producto').classList.toggle('hidden'); }
 async function achicarFoto(d){ if(!d || !d.startsWith('data:')) return d; if(d.length < 50000) return d; return new Promise(res => { let img = new Image(); img.onload = () => { try{ let c = document.createElement('canvas'); let max = 500; let w = img.width, h = img.height; if(w > h && w > max){ h = h * max / w; w = max; } else if(h >= w && h > max){ w = w * max / h; h = max; } c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h); res(c.toDataURL('image/jpeg', 0.6)); }catch(e){ res(d); } }; img.onerror = () => res(d); img.src = d; }); }
-function abrirDB(cb){ let req=indexedDB.open('kairos_db',1); req.onupgradeneeded=e=>{ try{e.target.result.createObjectStore('salva');}catch(err){} }; req.onsuccess=e=>cb(e.target.result); req.onerror=()=>cb(null); }
-function guardarSalvaIndexedDB(salva){ abrirDB((db)=>{ if(!db) return; try{ let tx=db.transaction('salva','readwrite'); tx.objectStore('salva').put(salva,'ultima'); tx.oncomplete=()=>{ document.getElementById('estado-salva').innerText="✅ Base de datos descargada - "+salva.productos.length+" productos - "+salva.fecha; }; }catch(e){} }); }
-function leerSalvaIndexedDB(cb){ let vieja=localStorage.getItem('kairos_salva'); if(vieja){ try{ let s=JSON.parse(vieja); cb(s); return; }catch(e){} } abrirDB((db)=>{ if(!db) return cb(null); try{ let tx=db.transaction('salva','readonly'); let req=tx.objectStore('salva').get('ultima'); req.onsuccess=()=>cb(req.result||null); req.onerror=()=>cb(null); }catch(e){ cb(null); } }); }
-async function descargarSalvaAutomatica(){ if(bloquearSiNoAdmin()) return; document.getElementById('estado-salva').innerText="⏳ Descargando... espera, no cierres"; let res=await post({accion:"listar_productos"}); if(res.productos && res.productos.length){ for(let i=0;i<res.productos.length;i++){ document.getElementById('estado-salva').innerText="⏳ Achicando foto "+(i+1)+" de "+res.productos.length+"..."; res.productos[i].foto = await achicarFoto(res.productos[i].foto); } let ahora=new Date().toLocaleString(); let salva={fecha:ahora,toque:toque,productos:res.productos}; guardarSalvaIndexedDB(salva); productosCache=res.productos; mostrarProductosDesdeCache(); return; } alert("❌ El Worker no tiene productos. No borré tu salva."); }
+function abrirDB(cb){ let req=indexedDB.open('kairos_db',1); req.onupgradeneeded=e=>{ try{ if(!e.target.result.objectStoreNames.contains('salva')) e.target.result.createObjectStore('salva'); }catch(err){} }; req.onsuccess=e=>cb(e.target.result); req.onerror=()=>cb(null); }
+function guardarSalvaIndexedDB(salva){ try{ localStorage.setItem('kairos_salva', JSON.stringify(salva)); }catch(e){} abrirDB((db)=>{ if(!db) return; try{ let tx=db.transaction('salva','readwrite'); tx.objectStore('salva').put(salva,'ultima'); tx.oncomplete=()=>{ document.getElementById('estado-salva').innerText="✅ Base de datos descargada - "+salva.productos.length+" productos - "+salva.fecha; }; }catch(e){} }); }
+function leerSalvaIndexedDB(cb){ abrirDB((db)=>{ if(!db){ let v=localStorage.getItem('kairos_salva'); return cb(v?JSON.parse(v):null); } try{ let tx=db.transaction('salva','readonly'); let req=tx.objectStore('salva').get('ultima'); req.onsuccess=()=>{ if(req.result) cb(req.result); else { let v=localStorage.getItem('kairos_salva'); cb(v?JSON.parse(v):null); } }; req.onerror=()=>{ let v=localStorage.getItem('kairos_salva'); cb(v?JSON.parse(v):null); }; }catch(e){ let v=localStorage.getItem('kairos_salva'); cb(v?JSON.parse(v):null); } }); }
+
+// ===== SALVA ARREGLADA - SIN BLOQUEO PARA GESTOR, SIN ACHICAR =====
+async function descargarSalvaAutomatica(){
+  document.getElementById('estado-salva').innerText="⏳ Descargando salva... no cierres";
+  let res=await post({accion:"listar_productos"});
+  if(res.productos && res.productos.length){
+    let ahora=new Date().toLocaleString();
+    let salva={fecha:ahora,toque:toque,productos:res.productos};
+    guardarSalvaIndexedDB(salva);
+    productosCache=res.productos;
+    mostrarProductosDesdeCache();
+    document.getElementById('estado-salva').innerText="✅ Salva descargada - "+res.productos.length+" productos - "+ahora;
+    return;
+  }
+  alert("❌ El Worker no tiene productos o no hay internet. No borré tu salva vieja.");
+  document.getElementById('estado-salva').innerText="❌ No se pudo descargar - revisa internet";
+}
+function guardarSalvaRapida(){
+  if(!productosCache.length){ alert("❌ Todavía no hay productos en pantalla. Espera que cargue el catálogo primero."); return; }
+  let ahora=new Date().toLocaleString();
+  let salva={fecha:ahora,toque:toque,productos:productosCache};
+  guardarSalvaIndexedDB(salva);
+  alert("✅ Salva guardada: "+productosCache.length+" productos.");
+}
+function borrarSalvaAdmin(){
+  if(bloquearSiNoAdmin()) return;
+  if(!confirm("¿Borrar la salva de ESTE teléfono? Los productos del Worker NO se borran.")) return;
+  localStorage.removeItem('kairos_salva');
+  try{ indexedDB.deleteDatabase('kairos_db'); }catch(e){}
+  productosCache=[];
+  document.getElementById('lista-productos').innerHTML="<div class='card center'>Salva borrada. Recarga para descargar de nuevo.</div>";
+  document.getElementById('estado-salva').innerText="🗑️ Salva borrada - Descarga de nuevo";
+  setTimeout(()=>{ location.reload(); }, 800);
+}
+async function enviarSalvaAOtros(){
+  if(bloquearSiNoAdmin()) return;
+  if(!productosCache.length){ alert("❌ Primero espera que tu catálogo cargue."); return; }
+  document.getElementById('estado-salva').innerText="⏳ Enviando tu salva al servidor...";
+  let res = await post({accion:"guardar_salva", productos: productosCache});
+  if(res.ok){ document.getElementById('estado-salva').innerText="✅ Salva enviada. Los otros solo dan a RECIBIR SALVA."; alert("✅ Ya la mandaste. Dile a los otros que le den a 📥 RECIBIR SALVA DEL ADMIN"); }
+  else alert("❌ No se pudo enviar: "+(res.error||"error"));
+}
+async function recibirSalvaDeAdmin(){
+  document.getElementById('estado-salva').innerText="⏳ Recibiendo salva del Admin...";
+  let res = await post({accion:"cargar_salva_servidor"});
+  if(!res.salva || !res.salva.productos || !res.salva.productos.length){
+    // Si el Admin nunca envió, baja directo de productos - también es rápido
+    return descargarSalvaAutomatica();
+  }
+  let salva = { fecha: res.salva.fecha, toque: toque, productos: res.salva.productos };
+  guardarSalvaIndexedDB(salva);
+  productosCache = res.salva.productos;
+  mostrarProductosDesdeCache();
+  document.getElementById('estado-salva').innerText="✅ Salva recibida del Admin - "+productosCache.length+" productos - "+salva.fecha;
+  alert("✅ Listo! Ya tienes la salva, "+productosCache.length+" productos.");
+}
+
 function verSalva(){ leerSalvaIndexedDB((salva)=>{ if(!salva) return alert("No tienes salva todavía. Conéctate y toca DESCARGAR SALVA AHORA."); toque=salva.toque; productosCache=salva.productos; document.getElementById('toque-hoy').innerText=toque+" CUP (SALVA "+salva.fecha+")"; document.getElementById('estado-salva').innerText="📂 Mostrando SALVA del "+salva.fecha; mostrarProductosDesdeCache(); alert("📂 Salva cargada: "+salva.productos.length+" productos del "+salva.fecha); }); }
 function verSalvaSinAlerta(){ leerSalvaIndexedDB((salva)=>{ if(!salva) return; toque=salva.toque; productosCache=salva.productos; document.getElementById('toque-hoy').innerText=toque+" CUP (SALVA "+salva.fecha+")"; mostrarProductosDesdeCache(); }); }
 function verPesoSalva(){ if(bloquearSiNoAdmin()) return; document.getElementById('peso-salva').innerText="⏳ Calculando..."; leerSalvaIndexedDB((salva)=>{ if(!salva){ document.getElementById('peso-salva').innerText="❌ No tienes salva guardada todavía"; return; } let texto=JSON.stringify(salva); let bytes=new Blob([texto]).size; let kb=(bytes/1024).toFixed(1); let mb=(bytes/1024/1024).toFixed(2); let cant=salva.productos.length; let promedio=cant?(bytes/cant/1024).toFixed(1):0; document.getElementById('peso-salva').innerText="📦 "+cant+" productos • Peso total: "+mb+" MB ("+kb+" KB) • Promedio: "+promedio+" KB • Fecha: "+salva.fecha; }); }
@@ -142,7 +205,8 @@ function chequearOffline(){ let offline=!navigator.onLine; document.getElementBy
 window.addEventListener('online',()=>{document.getElementById('barra-offline').classList.add('hidden');cargarProductos();cargarEstadoVale();});
 window.addEventListener('offline',chequearOffline);
 async function cargarMoneda(){ if(!navigator.onLine) return; let res=await post({accion:"listar_monedas"}); if(res.monedas&&res.monedas.length){toque=parseFloat(res.monedas[0].valor||970);} document.getElementById('toque-hoy').innerText=toque+" CUP"; document.getElementById('cfg-moneda').value=toque; }
-async function cargarProductos(){ if(productosCache.length){ mostrarProductosDesdeCache(); } if(!navigator.onLine){ verSalvaSinAlerta(); return; } let res=await post({accion:"listar_productos"}); if(!res.productos){ verSalvaSinAlerta(); return; } if(res.productos.length===0 && productosCache.length>0){ return; } if(res.productos.length===0 && productosCache.length===0){ verSalvaSinAlerta(); return; } if(JSON.stringify(res.productos)===JSON.stringify(productosCache)) return; productosCache=res.productos; mostrarProductosDesdeCache(); actualizarResumen(); }
+// ARREGLADO: ahora sí guarda la salva sola cuando baja del Worker
+async function cargarProductos(){ if(productosCache.length){ mostrarProductosDesdeCache(); } if(!navigator.onLine){ verSalvaSinAlerta(); return; } let res=await post({accion:"listar_productos"}); if(!res.productos){ verSalvaSinAlerta(); return; } if(res.productos.length===0 && productosCache.length>0){ return; } if(res.productos.length===0 && productosCache.length===0){ verSalvaSinAlerta(); return; } if(JSON.stringify(res.productos)===JSON.stringify(productosCache)) return; productosCache=res.productos; mostrarProductosDesdeCache(); actualizarResumen(); let ahora=new Date().toLocaleString(); guardarSalvaIndexedDB({fecha:ahora,toque:toque,productos:res.productos}); }
 function agregarAlCarrito(fila){let p=productosCache.find(x=>x.fila===fila); if(p && p.agotado){ alert("🚫 Este producto está AGOTADO"); return; }carrito[fila]=(carrito[fila]||0)+1;actualizarCarrito();actualizarResumen();}
 function actualizarCarrito(){let total=Object.values(carrito).reduce((a,b)=>a+b,0);document.getElementById('carrito-count').innerText=total;document.getElementById('barra-carrito').classList.toggle('hidden',!(total>0&&usuario&&usuario.rol!=="ADMINISTRADOR"));}
 function vaciarCarrito(){carrito={};zonaSeleccionada=null;precioMensajeriaFinal=0;document.getElementById('zona-seleccionada').innerText="No has marcado zona todavía";document.getElementById('v-buscar-zona').value="";actualizarCarrito();document.getElementById('v-producto').value="";actualizarResumen();}
