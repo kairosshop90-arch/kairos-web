@@ -227,8 +227,38 @@ function actualizarResumen(){ let sel=productosCache.filter(p=>carrito[p.fila]);
 async function generarNumeroPedido(){ let locales=getValesLocales(); let base=259+locales.length; document.getElementById('num-pedido').innerText="K-"+base; siguientePedido=base; if(!navigator.onLine) return; let res=await post({accion:"listar_vales"}); let lista=res.vales||[]; if(lista.length){ siguientePedido=259+lista.length; document.getElementById('num-pedido').innerText="K-"+siguientePedido; } }
 async function irAlVale(){let sel=productosCache.filter(p=>carrito[p.fila]);if(!sel.length){alert("Carrito vacío");return;}document.getElementById('v-producto').value=sel.map(p=>`${p.nombre} x${carrito[p.fila]} - $${p.precio}`).join("\n");actualizarResumen();ir('vales');}
 function subirFotoProducto(input){ if(bloquearSiNoAdmin()) return; let file=input.files[0]; if(!file) return; let reader=new FileReader(); reader.onload=function(e){ let img=new Image(); img.onload=function(){ let canvas=document.createElement('canvas'); let max=500; let w=img.width,h=img.height; if(w>h&&w>max){h=h*max/w;w=max;} else if(h>=w&&h>max){w=w*max/h;h=max;} canvas.width=w; canvas.height=h; canvas.getContext('2d').drawImage(img,0,0,w,h); fotoSubida=canvas.toDataURL('image/jpeg',0.6); document.getElementById('p-foto').value="Foto subida (achicada)"; let prev=document.getElementById('preview-foto'); prev.src=fotoSubida; prev.style.display="block"; }; img.src=e.target.result; }; reader.readAsDataURL(file); }
-async function guardarProducto(){ if(bloquearSiNoAdmin()) return; let nombre=document.getElementById('p-nombre').value.trim(),caracteristica=document.getElementById('p-car').value.trim(),precio=document.getElementById('p-precio').value.trim(),almacen=document.getElementById('p-almacen').value,tamano=document.getElementById('p-tamano').value,foto=fotoSubida||document.getElementById('p-foto').value.trim();if(foto==="Foto subida (achicada)"&&!fotoSubida)foto="";if(!nombre||!precio){alert("Pon nombre y precio");return;}let res=await post({accion:"agregar_producto",nombre,caracteristica,precio,almacen,foto,tamano});if(res.ok){alert("Guardado");document.getElementById('form-producto').classList.add('hidden');fotoSubida="";document.getElementById('preview-foto').style.display="none";document.getElementById('p-foto').value="";cargarProductos();descargarSalvaAutomatica();}}
-async function cargarUsuarios(){ if(bloquearSiNoAdmin()) return; let res=await post({accion:"listar_usuarios"});let lista=res.usuarios||[];window._listaUsuarios=lista;document.getElementById('lista-usuarios').innerHTML=lista.map(u=>`<div class="card"><b>${u.nombre}</b><br><span class="small">${u.telefono} • ${u.rol} • ${u.estado}</span></div>`).join('')||"<div class='card center'>Nadie.</div>";}
+async function guardarProducto(){
+  if(bloquearSiNoAdmin()) return;
+  let nombre=document.getElementById('p-nombre').value.trim();
+  let caracteristica=document.getElementById('p-car').value.trim();
+  let precio=document.getElementById('p-precio').value.trim();
+  let almacen=document.getElementById('p-almacen').value;
+  let tamano=document.getElementById('p-tamano').value;
+  let foto=fotoSubida||document.getElementById('p-foto').value.trim();
+  if(foto==="Foto subida (achicada)" && !fotoSubida) foto="";
+  if(!nombre || !precio){
+    document.getElementById('msg-guardar').innerText="❌ Pon nombre y precio";
+    alert("Pon nombre y precio");
+    return;
+  }
+  document.getElementById('msg-guardar').innerText="⏳ Guardando... no cierres";
+  let res=await post({accion:"agregar_producto",nombre,caracteristica,precio,almacen,foto,tamano});
+  if(res.ok){
+    document.getElementById('msg-guardar').innerText="✅ Guardado";
+    alert("✅ Guardado: "+nombre);
+    document.getElementById('form-producto').classList.add('hidden');
+    fotoSubida="";
+    document.getElementById('preview-foto').style.display="none";
+    document.getElementById('p-foto').value="";
+    document.getElementById('p-nombre').value="";
+    document.getElementById('p-car').value="";
+    document.getElementById('p-precio').value="";
+    cargarProductos();
+  } else {
+    document.getElementById('msg-guardar').innerText="❌ NO SE GUARDÓ: "+(res.error||"Sin conexión o Worker sin Deploy");
+    alert("❌ NO SE GUARDÓ: "+(res.error||"Sin conexión o Worker sin Deploy con KAIROS_DB"));
+  }
+}async function cargarUsuarios(){ if(bloquearSiNoAdmin()) return; let res=await post({accion:"listar_usuarios"});let lista=res.usuarios||[];window._listaUsuarios=lista;document.getElementById('lista-usuarios').innerHTML=lista.map(u=>`<div class="card"><b>${u.nombre}</b><br><span class="small">${u.telefono} • ${u.rol} • ${u.estado}</span></div>`).join('')||"<div class='card center'>Nadie.</div>";}
 function getValesLocales(){return JSON.parse(localStorage.getItem('kairos_vales_local')||'[]').filter(v=>!getBorrados().includes(v.codigo));}
 function setValesLocales(v){let borrados=getBorrados(); let limpios=v.filter(x=>!borrados.includes(x.codigo)); localStorage.setItem('kairos_vales_local',JSON.stringify(limpios));}
 function getBorrados(){return JSON.parse(localStorage.getItem('kairos_vales_borrados')||'[]');}
