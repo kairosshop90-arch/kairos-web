@@ -92,8 +92,21 @@ input[type="checkbox"]{width:20px;height:20px;margin:0;accent-color:#f5c518}
 <div id="box-admin-peso" style="padding:0 12px"><button class="btn-dark" onclick="verPesoSalva()" style="background:#0a7a30">⚖️ VER CUÁNTO PESA MI SALVA</button></div>
 <div id="peso-salva" style="background:#fff;color:#000;text-align:center;padding:10px;margin:8px 12px;border-radius:10px;font-weight:700">Todavía no se ha calculado</div>
 <div class="card"><button class="btn-dark" onclick="generarCatalogoPDF()">📄 GENERAR CATÁLOGO PDF</button><p class="small">💱 Toque hoy: <b id="toque-hoy">...</b></p></div>
-<div id="form-producto" class="card hidden"><h3>Agregar Producto - Solo Admin</h3><input id="p-nombre" placeholder="Nombre"><input id="p-car" placeholder="Característica"><input id="p-precio" placeholder="Precio USD" inputmode="numeric"><select id="p-almacen"><option value="Almacén 1">Almacén 1 - Toque + 5</option><option value="Almacén 2">Almacén 2 - Toque + 10</option></select><select id="p-tamano"><option value="PEQUENO">Equipo PEQUEÑO - Comisión $1,200</option><option value="GRANDE">Equipo GRANDE - Comisión $2,500</option></select><p><b>Foto:</b></p><button type="button" class="btn-dark" onclick="document.getElementById('p-foto-file').click()">📷 AÑADIR FOTO</button><input type="file" id="p-foto-file" accept="image/*" style="display:none" onchange="subirFotoProducto(this)"><img id="preview-foto" style="width:100%;max-height:200px;object-fit:cover;border-radius:10px;margin-top:8px;display:none"><input id="p-foto" placeholder="O pega un link" style="margin-top:8px"><button class="btn-yellow" onclick="guardarProducto()">GUARDAR</button></div>
-<div id="lista-productos"></div>
+<div id="form-producto" class="card hidden">
+  <h3>Agregar Producto - Solo Admin</h3>
+  <input id="p-nombre" placeholder="Nombre">
+  <input id="p-car" placeholder="Característica">
+  <input id="p-precio" placeholder="Precio USD" inputmode="numeric">
+  <select id="p-almacen"><option value="Almacén 1">Almacén 1 - Toque + 5</option><option value="Almacén 2">Almacén 2 - Toque + 10</option></select>
+  <select id="p-tamano"><option value="PEQUENO">Equipo PEQUEÑO - Comisión $1,200</option><option value="GRANDE">Equipo GRANDE - Comisión $2,500</option></select>
+  <p><b>Foto:</b></p>
+  <button type="button" class="btn-dark" onclick="document.getElementById('p-foto-file').click()">📷 AÑADIR FOTO</button>
+  <input type="file" id="p-foto-file" accept="image/*" style="display:none" onchange="subirFotoProducto(this)">
+  <img id="preview-foto" style="width:100%;max-height:200px;object-fit:cover;border-radius:10px;margin-top:8px;display:none">
+  <input id="p-foto" placeholder="O pega un link" style="margin-top:8px">
+  <button class="btn-yellow" onclick="guardarProducto()">GUARDAR</button>
+  <p id="msg-guardar" class="center small" style="color:#ff7777;font-weight:700"></p>
+</div><div id="lista-productos"></div>
 </div>
 <div id="sec-vales" class="hidden"><div class="card"><h3>🧾 Vale de Pedido</h3><p><b>Pedido: <span id="num-pedido">K-...</span></b></p><input id="v-cliente" placeholder="Nombre y Apellido"><input id="v-carnet" placeholder="Carné" inputmode="numeric"><input id="v-numero" placeholder="Número 1 - Móvil Cliente" inputmode="numeric">
 <h4>🚚 ¿Cómo lo recoge?</h4><select id="v-tipo-entrega" onchange="cambiarTipoEntrega()"><option value="MENSAJERIA">🛵 Mensajería</option><option value="LOCAL">🏠 Recogida Local</option></select>
