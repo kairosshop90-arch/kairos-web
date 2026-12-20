@@ -38,9 +38,9 @@ input[type="checkbox"]{width:20px;height:20px;margin:0;accent-color:#f5c518}
 <div class="card" style="background:#141414;color:#fff;border:1px solid #333">
 <div style="text-align:center"><h2 style="margin:0">Entrar a KAIROS-SHOP</h2></div>
 <div id="form-login">
-<p><b>Nombre</b></p><input id="login-nombre" placeholder="Tu nombre">
-<p><b>Teléfono</b></p><input id="login-tel" placeholder="Teléfono" inputmode="numeric" value="56947882">
-<p><b>Contraseña</b></p><input id="login-pass" type="password" placeholder="Contraseña" value="1234">
+<p><b>Nombre</b></p><input id="login-nombre" placeholder="Tu nombre" autocomplete="off" value="">
+<p><b>Teléfono</b></p><input id="login-tel" placeholder="Teléfono" inputmode="numeric" autocomplete="off" value="">
+<p><b>Contraseña</b></p><input id="login-pass" type="password" placeholder="Contraseña" autocomplete="new-password" value="">
 <button class="btn-yellow" onclick="hacerLogin()">ENTRAR</button>
 <p class="center small"><a href="#" onclick="mostrarRegistro();return false" style="color:#f5c518"><b>REGISTRARSE</b></a></p>
 </div>
