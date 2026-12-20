@@ -141,8 +141,27 @@ async function post(d){ try{ let c=new AbortController(); setTimeout(()=>c.abort
 function mostrarRegistro(){document.getElementById('form-login').classList.add('hidden');document.getElementById('form-registro').classList.remove('hidden');}
 function mostrarLogin(){document.getElementById('form-registro').classList.add('hidden');document.getElementById('form-login').classList.remove('hidden');}
 async function hacerRegistro(){let nombre=document.getElementById('reg-nombre').value.trim(),telefono=document.getElementById('reg-tel').value.trim(),password=document.getElementById('reg-pass').value.trim();if(!nombre||!telefono||!password){document.getElementById('auth-msg').innerText="Llena todo";return;}let res=await post({accion:"registro",nombre,telefono,password,rol:"GESTOR"});if(res.ok){alert("Registro enviado.");mostrarLogin();}else document.getElementById('auth-msg').innerText=res.error||"Error";}
-function entrarAdminDirecto(){usuario={nombre:"ADMIN",telefono:"56947882",rol:"ADMINISTRADOR",estado:"APROBADO"};localStorage.setItem('kairos_user',JSON.stringify(usuario));taparReina();setTimeout(entrarPanel,600);}
+// SEGURIDAD: La página NO sabe ninguna contraseña.
+// Solo le pregunta al Worker si es correcta. El Worker es el único que la sabe.
 async function hacerLogin(){
+  let telefono = document.getElementById('login-tel').value.trim();
+  let password = document.getElementById('login-pass').value.trim();
+  if(!telefono || !password){
+    document.getElementById('auth-msg').innerText = "Pon teléfono y contraseña";
+    return;
+  }
+  document.getElementById('auth-msg').innerText = "Entrando...";
+  localStorage.removeItem('kairos_user');
+  let res = await post({accion:"login", telefono, password});
+  if(!res.ok){
+    document.getElementById('auth-msg').innerText = res.error || "Error - Revisa internet";
+    return;
+  }
+  usuario = res.usuario;
+  localStorage.setItem('kairos_user', JSON.stringify(usuario));
+  taparReina();
+  setTimeout(entrarPanel, 600);
+}async function hacerLogin(){
   let telefono=document.getElementById('login-tel').value.trim(),password=document.getElementById('login-pass').value.trim();
   if(!telefono || !password){ document.getElementById('auth-msg').innerText="Pon teléfono y contraseña"; return; }
   document.getElementById('auth-msg').innerText="Entrando...";
