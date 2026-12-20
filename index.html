@@ -48,13 +48,13 @@ input[type="checkbox"]{width:20px;height:20px;margin:0;accent-color:#f5c518}
 <div style="flex:1.3">
 <div style="text-align:center"><h2 style="margin:0">Entrar a KAIROS</h2></div>
 <div id="form-login">
-<p><b>Nombre</b></p><input id="login-nombre" placeholder="Tu nombre">
-<p><b>Teléfono</b></p><input id="login-tel" placeholder="Teléfono" inputmode="numeric" value="56947882">
-<p><b>Contraseña</b></p><input id="login-pass" type="password" placeholder="Contraseña" value="1234">
+<p><b>Nombre</b></p><input id="login-nombre" placeholder="Tu nombre" autocomplete="off">
+<p><b>Teléfono</b></p><input id="login-tel" placeholder="Teléfono" inputmode="numeric" value="" autocomplete="off">
+<p><b>Contraseña</b></p><input id="login-pass" type="password" placeholder="Contraseña" value="" autocomplete="new-password">
 <button class="btn-yellow" onclick="hacerLogin()">ENTRAR - TAPAR LA REINA 🫕</button>
 <p class="center small"><a href="#" onclick="mostrarRegistro();return false" style="color:#f5c518"><b>REGISTRARSE</b></a></p>
 </div>
-<div id="form-registro" class="hidden"><h3>Crear Cuenta</h3><input id="reg-nombre" placeholder="Tu nombre"><input id="reg-tel" placeholder="Teléfono" inputmode="numeric"><input id="reg-pass" type="password" placeholder="Contraseña"><button class="btn-dark" onclick="hacerRegistro()">REGISTRARSE</button><p class="center small"><a href="#" onclick="mostrarLogin();return false">Ya tengo cuenta</a></p></div>
+<div id="form-registro" class="hidden"><h3>Crear Cuenta</h3><input id="reg-nombre" placeholder="Tu nombre" autocomplete="off"><input id="reg-tel" placeholder="Teléfono" inputmode="numeric" autocomplete="off"><input id="reg-pass" type="password" placeholder="Contraseña" autocomplete="new-password"><button class="btn-dark" onclick="hacerRegistro()">REGISTRARSE</button><p class="center small"><a href="#" onclick="mostrarLogin();return false">Ya tengo cuenta</a></p></div>
 <p id="auth-msg" class="center small" style="color:#ff7777;font-weight:700"></p>
 </div>
 </div>
@@ -142,9 +142,24 @@ function mostrarRegistro(){document.getElementById('form-login').classList.add('
 function mostrarLogin(){document.getElementById('form-registro').classList.add('hidden');document.getElementById('form-login').classList.remove('hidden');}
 async function hacerRegistro(){let nombre=document.getElementById('reg-nombre').value.trim(),telefono=document.getElementById('reg-tel').value.trim(),password=document.getElementById('reg-pass').value.trim();if(!nombre||!telefono||!password){document.getElementById('auth-msg').innerText="Llena todo";return;}let res=await post({accion:"registro",nombre,telefono,password,rol:"GESTOR"});if(res.ok){alert("Registro enviado.");mostrarLogin();}else document.getElementById('auth-msg').innerText=res.error||"Error";}
 function entrarAdminDirecto(){usuario={nombre:"ADMIN",telefono:"56947882",rol:"ADMINISTRADOR",estado:"APROBADO"};localStorage.setItem('kairos_user',JSON.stringify(usuario));taparReina();setTimeout(entrarPanel,600);}
-async function hacerLogin(){let telefono=document.getElementById('login-tel').value.trim(),password=document.getElementById('login-pass').value.trim();if(telefono==="56947882"&&password==="1234"){entrarAdminDirecto();return;}let res=await post({accion:"login",telefono,password});if(!res.ok){document.getElementById('auth-msg').innerText=res.error||"Error - Revisa internet";return;}usuario=res.usuario;localStorage.setItem('kairos_user',JSON.stringify(usuario));taparReina();setTimeout(entrarPanel,600);}
+async function hacerLogin(){
+  let telefono=document.getElementById('login-tel').value.trim(),password=document.getElementById('login-pass').value.trim();
+  if(!telefono || !password){ document.getElementById('auth-msg').innerText="Pon teléfono y contraseña"; return; }
+  document.getElementById('auth-msg').innerText="Entrando...";
+  // SEGURIDAD: limpiar cualquier sesión vieja antes de entrar
+  localStorage.removeItem('kairos_user');
+  if(telefono==="56947882"&&password==="1234"){entrarAdminDirecto();return;}
+  let res=await post({accion:"login",telefono,password});
+  if(!res.ok){document.getElementById('auth-msg').innerText=res.error||"Error - Revisa internet";return;}
+  usuario=res.usuario;localStorage.setItem('kairos_user',JSON.stringify(usuario));taparReina();setTimeout(entrarPanel,600);
+}
 function entrarPanel(){ document.getElementById('pantalla-auth').classList.add('hidden'); document.getElementById('pantalla-panel').classList.remove('hidden'); document.getElementById('saludo').innerText="Hola, "+usuario.nombre; document.getElementById('saludo-rol').innerText=usuario.rol+" • "+usuario.telefono; document.getElementById('header-user').innerText=usuario.rol; document.getElementById('btn-agregar-prod').classList.toggle('hidden',!esAdmin()); document.getElementById('tile-usuarios').classList.toggle('hidden',!esAdmin()); document.getElementById('tile-config').classList.toggle('hidden',!esAdmin()); document.getElementById('tile-decodificador').classList.toggle('hidden',!esAdmin()); document.getElementById('tile-mensajeria').classList.remove('hidden'); document.getElementById('box-decodificador').classList.toggle('hidden',!esAdmin()); document.getElementById('box-admin-salva').classList.remove('hidden'); document.getElementById('box-solo-admin').style.display = esAdmin() ? 'block' : 'none'; document.getElementById('box-admin-peso').classList.toggle('hidden',!esAdmin()); document.getElementById('peso-salva').classList.toggle('hidden',!esAdmin()); document.getElementById('titulo-comisiones').innerText = esAdmin() ? "💰 Comisiones - Todos (Solo Admin)" : "💰 Mis Comisiones"; let dondeEstaba = localStorage.getItem('kairos_last') || 'catalogo'; ir(dondeEstaba); chequearOffline(); leerSalvaIndexedDB((salva)=>{ if(salva){ toque=salva.toque||970; productosCache=salva.productos||[]; document.getElementById('toque-hoy').innerText=toque+" CUP (SALVA "+salva.fecha+")"; document.getElementById('estado-salva').innerText="📂 Mostrando SALVA del "+salva.fecha+" - "+productosCache.length+" productos"; mostrarProductosDesdeCache(); } }); cargarListadoMensajeria(); filtrarZonas(); setTimeout(()=>{ cargarMoneda(); cargarProductos(); cargarEstadoVale(); if(esAdmin()) cargarUsuarios(); },800); }
-function salir(){localStorage.removeItem('kairos_user');localStorage.removeItem('kairos_last');location.reload();}
+function salir(){
+  // SEGURIDAD: al salir, borrar TODO y dejar los campos vacíos
+  localStorage.removeItem('kairos_user');localStorage.removeItem('kairos_last');
+  document.getElementById('login-tel').value=""; document.getElementById('login-pass').value=""; document.getElementById('login-nombre').value="";
+  location.reload();
+}
 function ir(s){ localStorage.setItem('kairos_last', s); if(!esAdmin() && (s==='usuarios' || s==='config')){ alert("⛔ Solo el Administrador puede ver eso"); return; } ['catalogo','vales','usuarios','config','comisiones','estado-vale','decodificador'].forEach(x=>document.getElementById('sec-'+x).classList.toggle('hidden',x!==s)); if(s==='vales'){generarNumeroPedido();actualizarResumen();} if(s==='catalogo')cargarProductos(); if(s==='decodificador') cargarListadoMensajeria(); if(s==='estado-vale') cargarEstadoVale(); if(s==='comisiones') cargarComisiones(); }
 function mostrarFormProducto(){ if(bloquearSiNoAdmin()) return; document.getElementById('form-producto').classList.toggle('hidden'); }
 async function achicarFoto(d){ if(!d || !d.startsWith('data:')) return d; if(d.length < 50000) return d; return new Promise(res => { let img = new Image(); img.onload = () => { try{ let c = document.createElement('canvas'); let max = 500; let w = img.width, h = img.height; if(w > h && w > max){ h = h * max / w; w = max; } else if(h >= w && h > max){ w = w * max / h; h = max; } c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h); res(c.toDataURL('image/jpeg', 0.6)); }catch(e){ res(d); } }; img.onerror = () => res(d); img.src = d; }); }
@@ -212,8 +227,6 @@ async function recibirSalvaDeAdmin(){
 function verSalva(){ leerSalvaIndexedDB((salva)=>{ if(!salva) return alert("No tienes salva todavía."); toque=salva.toque; productosCache=salva.productos; document.getElementById('toque-hoy').innerText=toque+" CUP (SALVA "+salva.fecha+")"; document.getElementById('estado-salva').innerText="📂 Mostrando SALVA del "+salva.fecha; mostrarProductosDesdeCache(); alert("📂 Salva cargada: "+salva.productos.length+" productos del "+salva.fecha); }); }
 function verSalvaSinAlerta(){ leerSalvaIndexedDB((salva)=>{ if(!salva) return; toque=salva.toque; productosCache=salva.productos; document.getElementById('toque-hoy').innerText=toque+" CUP (SALVA "+salva.fecha+")"; mostrarProductosDesdeCache(); }); }
 function verPesoSalva(){ if(bloquearSiNoAdmin()) return; document.getElementById('peso-salva').innerText="⏳ Calculando..."; leerSalvaIndexedDB((salva)=>{ if(!salva){ document.getElementById('peso-salva').innerText="❌ No tienes salva guardada todavía"; return; } let texto=JSON.stringify(salva); let bytes=new Blob([texto]).size; let kb=(bytes/1024).toFixed(1); let mb=(bytes/1024/1024).toFixed(2); let cant=salva.productos.length; let promedio=cant?(bytes/cant/1024).toFixed(1):0; document.getElementById('peso-salva').innerText="📦 "+cant+" productos • Peso total: "+mb+" MB ("+kb+" KB) • Promedio: "+promedio+" KB • Fecha: "+salva.fecha; }); }
-
-// ===== CATALOGO ARREGLADO - BORRAR Y EDITAR POR FILA + NOMBRE, SIN PILA =====
 function mostrarProductosDesdeCache(){
   let html="";
   if(!productosCache.length) html="<div class='card center'>No hay productos guardados. Dale a CARGAR SALVA o a DESCARGAR SALVA AHORA.</div>";
@@ -233,8 +246,6 @@ function mostrarProductosDesdeCache(){
   document.getElementById('lista-productos').innerHTML=html;
   actualizarCarrito();
 }
-
-// BORRAR QUE SI BORRA EN WORKER + TELEFONO + SALVA
 async function borrarProducto(fila, nombre){
   if(bloquearSiNoAdmin()) return;
   let p = productosCache.find(x=>String(x.fila)===String(fila));
@@ -253,8 +264,6 @@ async function borrarProducto(fila, nombre){
   });
   alert("✅ Borrado: " + nom + " | Antes: " + (r.antes ?? "?") + " Ahora: " + (r.ahora ?? productosCache.length));
 }
-
-// EDITAR EN CATALOGO
 function editarProducto(fila){
   if(bloquearSiNoAdmin()) return;
   let p = productosCache.find(x=>String(x.fila)===String(fila));
@@ -281,14 +290,11 @@ function cancelarEditar(){
   document.getElementById('p-foto').value=""; document.getElementById('preview-foto').style.display="none";
   document.getElementById('form-producto').classList.add('hidden');
 }
-
 function toggleAgotado(fila){ if(bloquearSiNoAdmin()) return; let p=productosCache.find(x=>String(x.fila)===String(fila)); if(!p) return; p.agotado=!p.agotado; if(p.agotado) delete carrito[fila]; mostrarProductosDesdeCache(); actualizarResumen(); if(navigator.onLine){ post({accion:"cambiar_agotado", fila, agotado:p.agotado}); } leerSalvaIndexedDB((salva)=>{ if(salva){ let s=salva.productos.find(x=>String(x.fila)===String(fila)); if(s) s.agotado=p.agotado; guardarSalvaIndexedDB(salva); } }); alert(p.agotado?"🚫 "+p.nombre+" ahora está AGOTADO":"✅ "+p.nombre+" activado de nuevo"); }
 function chequearOffline(){ let offline=!navigator.onLine; document.getElementById('barra-offline').classList.toggle('hidden',!offline); if(offline) verSalvaSinAlerta(); }
 window.addEventListener('online',()=>{document.getElementById('barra-offline').classList.add('hidden');cargarProductos();cargarEstadoVale();});
 window.addEventListener('offline',chequearOffline);
 async function cargarMoneda(){ if(!navigator.onLine) return; let res=await post({accion:"listar_monedas"}); if(res.monedas&&res.monedas.length){toque=parseFloat(res.monedas[0].valor||970);} document.getElementById('toque-hoy').innerText=toque+" CUP"; document.getElementById('cfg-moneda').value=toque; }
-
-// ARREGLADO: ya no bloquea cuando Worker está en 0, y no hace pila
 async function cargarProductos(){
   if(!navigator.onLine){ verSalvaSinAlerta(); return; }
   let res=await post({accion:"listar_productos"});
@@ -326,7 +332,6 @@ async function guardarProducto(){
   if(filaEditando){
     res = await post({accion:"editar_producto", fila: filaEditando, nombre, caracteristica, precio, almacen, foto, tamano});
     if(!res.ok){
-      // Si tu Worker es viejo y no tiene editar_producto, borra y vuelve a agregar
       await post({accion:"borrar_producto", fila: filaEditando, nombre: nombre});
       res = await post({accion:"agregar_producto", nombre, caracteristica, precio, almacen, foto, tamano});
     }
@@ -381,8 +386,31 @@ async function cargarEstadoVale(){ if(navigator.onLine){ try{ let res=await post
 async function cambiarEstadoVale(codigo, nuevoEstado){ if(!esAdmin()){ alert("⛔ Solo el Admin puede cambiar el estado"); return; } let locales=getValesLocales(); let idx=locales.findIndex(v=>v.codigo===codigo); let vale=idx>=0?locales[idx]:null; if(idx>=0){ locales[idx].estado=nuevoEstado; setValesLocales(locales); } if(navigator.onLine){ await post({accion:"actualizar_vale_estado", codigo, estado: nuevoEstado}); } setTimeout(()=>{cargarEstadoVale(); cargarComisiones();},300); alert("✅ "+codigo+" ahora está: "+nuevoEstado); }
 async function generarCatalogoPDF(){ let listaChiquita=[]; for(let p of productosCache){ let f=await achicarFoto(p.foto); listaChiquita.push({...p,fotoChiquita:f}); } let w=window.open('','_blank');let items=listaChiquita.map(p=>`<div style="display:flex;gap:12px;border:1px solid #ddd;padding:10px;margin:8px 0"><img src="${p.fotoChiquita||''}" style="width:80px;height:80px;object-fit:cover"><div><b>${p.nombre}</b><br>${p.caracteristica||''}<br><b>$${p.precio} USD</b></div></div>`).join('');w.document.write(`<html><body><h1>KAIROS SHOP - CATÁLOGO</h1><p>Toque: ${toque}</p>${items}<button onclick="window.print()">Imprimir</button></body></html>`);w.document.close(); }
 async function guardarMoneda(){ if(bloquearSiNoAdmin()) return; let valor=document.getElementById('cfg-moneda').value.trim();await post({accion:"guardar_moneda",valor});toque=parseFloat(valor);alert("Guardado: "+valor);cargarProductos();}
-let guardado=localStorage.getItem('kairos_user');
-if(guardado){ try{ usuario=JSON.parse(guardado); entrarPanel(); setTimeout(()=>{ verSalvaSinAlerta(); }, 500); }catch(e){} }
+
+// ===== SEGURIDAD: ADMIN NUNCA ENTRA SOLO =====
+let guardado = localStorage.getItem('kairos_user');
+if(guardado){
+  try{
+    let u = JSON.parse(guardado);
+    if(u.rol === "ADMINISTRADOR"){
+      // Si el último fue Admin, borrar sesión y pedir contraseña de nuevo
+      localStorage.removeItem('kairos_user');
+      document.getElementById('login-tel').value = "";
+      document.getElementById('login-pass').value = "";
+    } else {
+      usuario = u;
+      entrarPanel();
+      setTimeout(()=>{ verSalvaSinAlerta(); }, 500);
+    }
+  }catch(e){ localStorage.removeItem('kairos_user'); }
+}
+// Al cerrar la página, si es Admin, borrar sesión
+window.addEventListener('beforeunload', ()=>{
+  try{
+    let u = JSON.parse(localStorage.getItem('kairos_user')||"{}");
+    if(u.rol === "ADMINISTRADOR") localStorage.removeItem('kairos_user');
+  }catch(e){}
+});
 
 async function limpiarDuplicados(){
   alert("✅ Buscando duplicados...");
