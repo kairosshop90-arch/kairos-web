@@ -290,6 +290,55 @@ async function generarCatalogoPDF(){ let listaChiquita=[]; for(let p of producto
 async function guardarMoneda(){ if(bloquearSiNoAdmin()) return; let valor=document.getElementById('cfg-moneda').value.trim();await post({accion:"guardar_moneda",valor});toque=parseFloat(valor);alert("Guardado: "+valor);cargarProductos();}
 let guardado=localStorage.getItem('kairos_user');
 if(guardado){ try{ usuario=JSON.parse(guardado); entrarPanel(); setTimeout(()=>{ verSalvaSinAlerta(); }, 500); }catch(e){} }
+//PARA BORRAR DUPLICADOS
+// ===== BORRAR DUPLICADOS - ESTA ES LA QUE FALTABA =====
+async function limpiarDuplicados(){
+  alert("✅ El botón SÍ funciona, buscando duplicados...");
+  if(!esAdmin()){
+    alert("⛔ Entra como Admin 56947882 / 1234");
+    return;
+  }
+  if(!productosCache.length){
+    alert("❌ Espera que cargue el catálogo primero");
+    return;
+  }
+  let vistos = {};
+  let limpios = [];
+  let borrados = 0;
+  productosCache.forEach(p=>{
+    let clave = (p.nombre||"").toLowerCase().trim() + "|" + (p.precio||"") + "|" + (p.caracteristica||"").toLowerCase().trim();
+    if(!vistos[clave]){
+      vistos[clave]=true;
+      limpios.push(p);
+    } else {
+      borrados++;
+    }
+  });
+  if(borrados===0){
+    alert("✅ No hay duplicados. Tienes "+limpios.length+" productos, todos distintos.");
+    return;
+  }
+  if(!confirm("Encontré "+borrados+" duplicados. ¿Los borro? De "+productosCache.length+" te van a quedar "+limpios.length)){
+    return;
+  }
+  document.getElementById('estado-salva').innerText="⏳ Borrando duplicados del Worker...";
+  // Borra TODO de una vez y pone solo los limpios - así no falla por la fila repetida
+  let res = await post({accion:"reemplazar_productos", productos: limpios});
+  if(!res.ok){
+    alert("❌ El Worker no tiene la acción reemplazar_productos. Tienes que pegarle el Worker nuevo de abajo y darle Deploy.");
+    return;
+  }
+  productosCache = limpios;
+  let ahora=new Date().toLocaleString();
+  guardarSalvaIndexedDB({fecha:ahora,toque:toque,productos:limpios});
+  await post({accion:"guardar_salva", productos: limpios});
+  mostrarProductosDesdeCache();
+  alert("✅ Listo. Borré "+borrados+" duplicados. Ahora tienes "+limpios.length+" productos. Ya no van a volver.");
+}
+
+
+
+
 </script>
 </body>
 </html>
